@@ -86,4 +86,4 @@ The smoke check covers the desktop session and configs, apps including Codex, Pi
 - The Arch base and some upstream applications are large downloads. Let downloads finish before interrupting an installer.
 - After installation, check Wi-Fi, Bluetooth, microphone input, audio output, display brightness, suspend, and resume on the laptop.
 
-For optional pre-upgrade recovery on the ext4 layout above, see [Timeshift setup](timeshift-recovery.md).
+For pre-upgrade snapshots and backups, see [System upgrade backups](system-upgrade-backups.md).

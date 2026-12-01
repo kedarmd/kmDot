@@ -71,21 +71,37 @@ plan_summary() {
   ' "$installed_file" "$targets_file"
 }
 
+TIMESHIFT_DEVICE_UUID=""
+TIMESHIFT_BACKUP_MOUNT=""
+
+timeshift_is_configured() {
+  local config=/etc/timeshift/timeshift.json device_uuid backup_mount
+
+  command -v timeshift >/dev/null 2>&1 || return 1
+  command -v jq >/dev/null 2>&1 || return 1
+  command -v rsync >/dev/null 2>&1 || return 1
+  [[ -f "$config" ]] || return 1
+
+  device_uuid=$(sudo jq -er '.backup_device_uuid | strings | select(test("^[0-9a-fA-F-]+$"))' "$config" 2>/dev/null) || return 1
+  backup_mount=$(findmnt -rn --first-only --source "UUID=$device_uuid" --output TARGET 2>/dev/null) || return 1
+  [[ -n "$backup_mount" && "$backup_mount" != / && "$backup_mount" != *\\x* ]] || return 1
+
+  TIMESHIFT_DEVICE_UUID=$device_uuid
+  TIMESHIFT_BACKUP_MOUNT=$backup_mount
+}
+
 create_timeshift_snapshot() {
-  local config=/etc/timeshift/timeshift.json
-  local device_uuid backup_mount comment snapshot_name snapshot_dir boot_mount boot_changes
+  local comment snapshot_name snapshot_dir boot_mount boot_changes
   local log_file="$preflight_tmp_dir/timeshift"
 
-  if ! device_uuid=$(sudo jq -er '.backup_device_uuid | strings | select(test("^[0-9a-fA-F-]+$"))' "$config") ||
-    ! backup_mount=$(findmnt -rn --first-only --source "UUID=$device_uuid" --output TARGET) ||
-    [[ "$backup_mount" == / || "$backup_mount" == *\\x* ]]; then
-    printf 'Mount the configured Timeshift backup filesystem at a path without spaces before upgrading.\n'
+  if ! timeshift_is_configured; then
+    printf 'Timeshift is not configured with a mounted backup filesystem.\n'
     return 1
   fi
 
   for boot_mount in /boot /boot/efi; do
-    if findmnt --fstab --mountpoint "$boot_mount" >/dev/null &&
-      ! findmnt --mountpoint "$boot_mount" >/dev/null; then
+    if findmnt --fstab --mountpoint "$boot_mount" >/dev/null 2>&1 &&
+      ! findmnt --mountpoint "$boot_mount" >/dev/null 2>&1; then
       printf 'Mount %s before creating the Timeshift restore point.\n' "$boot_mount"
       return 1
     fi
@@ -93,17 +109,16 @@ create_timeshift_snapshot() {
 
   comment="Before full system upgrade (${preflight_tmp_dir##*/}-$(date +%s%N))"
   if ! sudo env LC_ALL=C timeshift --create --rsync --scripted --quiet \
-    --snapshot-device "$device_uuid" --comments "$comment" 2>&1 | tee "$log_file"; then
+    --snapshot-device "$TIMESHIFT_DEVICE_UUID" --comments "$comment" 2>&1 | tee "$log_file"; then
     return 1
   fi
-  # Some Timeshift failures return zero. Check the new snapshot on disk.
+
   snapshot_name=$(sed -nE "s/^Tagged snapshot '([0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}-[0-9]{2})':.*$/\1/p" "$log_file")
   [[ "$snapshot_name" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}_[0-9]{2}-[0-9]{2}-[0-9]{2}$ ]] || return 1
-  snapshot_dir="$backup_mount/timeshift/snapshots/$snapshot_name"
+  snapshot_dir="$TIMESHIFT_BACKUP_MOUNT/timeshift/snapshots/$snapshot_name"
   sudo jq -e --arg comment "$comment" '.type == "rsync" and .comments == $comment' "$snapshot_dir/info.json" >/dev/null || return 1
   sudo test -d "$snapshot_dir/localhost/var/lib/pacman/local" || return 1
 
-  # Compare file contents without changing either the live boot tree or the backup.
   if ! boot_changes=$(sudo rsync --recursive --links --checksum --dry-run --delete --itemize-changes \
     /boot/ "$snapshot_dir/localhost/boot/") || [[ -n "$boot_changes" ]]; then
     printf 'The saved boot files could not be verified.\n%s\n' "$boot_changes"
@@ -112,10 +127,29 @@ create_timeshift_snapshot() {
   printf 'Created Timeshift restore point %s and verified /boot.\n' "$snapshot_name"
 }
 
+confirm_without_backup() {
+  local answer
+
+  while true; do
+    read -r -p 'Proceed with the system update without a snapshot or backup? [y/N] ' answer || return 1
+    case "${answer,,}" in
+      y|yes)
+        printf 'Continuing without a snapshot or backup, as requested.\n'
+        return 0
+        ;;
+      ''|n|no|e|exit)
+        printf 'Exited. No packages were changed.\n'
+        return 1
+        ;;
+      *) printf 'Enter Y to proceed without a backup, or N to exit.\n' ;;
+    esac
+  done
+}
+
 run_preflight() {
   local preview_file dbcheck_file installed_file targets_file disk_file preview_status db_status target_count known_notice_errors
   local root_kib boot_kib efi_kib root_space boot_space efi_space pending_configs summary snapshot_choice proceed_choice snapshot_id
-  local snapshot_default snapshot_prompt snapshot_provider
+  local has_snapper has_timeshift snapshot_provider snapshot_created
   preflight_tmp_dir=$(mktemp -d)
   preview_file="$preflight_tmp_dir/pacman-preview"
   dbcheck_file="$preflight_tmp_dir/pacman-db-check"
@@ -200,57 +234,62 @@ run_preflight() {
     esac
   done
 
+  has_snapper=0
   if command -v snapper >/dev/null 2>&1 && snapper list-configs 2>/dev/null | awk '$1 == "root" { found=1 } END { exit !found }'; then
-    snapshot_provider='Snapper root snapshot'
-  elif command -v timeshift >/dev/null 2>&1 && command -v jq >/dev/null 2>&1 &&
-    command -v rsync >/dev/null 2>&1 && [[ -f /etc/timeshift/timeshift.json ]]; then
-    snapshot_provider='Timeshift restore point'
-  else
-    snapshot_provider=''
+    has_snapper=1
   fi
-  if [[ -n "$snapshot_provider" ]]; then
-    snapshot_default=y
-    snapshot_prompt="[Y] Create a $snapshot_provider, [n] continue without a backup, or [e] exit: "
-  else
-    printf 'No Snapper root configuration or Timeshift setup is available.\n'
-    snapshot_default=e
-    snapshot_prompt='[n] Continue without a backup or [E] exit: '
-  fi
+  has_timeshift=0
+  if timeshift_is_configured; then has_timeshift=1; fi
 
-  while true; do
-    read -r -p "$snapshot_prompt" snapshot_choice || return 0
-    snapshot_choice=${snapshot_choice:-$snapshot_default}
-    case "${snapshot_choice,,}" in
-      y|yes)
-        if [[ "$snapshot_default" == e ]]; then
-          printf 'Choose N to continue without a backup or E to exit.\n'
-          continue
-        fi
-        if [[ "$snapshot_provider" == 'Timeshift restore point' ]]; then
-          if ! create_timeshift_snapshot; then
-            printf 'Timeshift could not create a verified restore point. No packages were changed.\n'
-            continue
+  if (( has_snapper == 0 && has_timeshift == 0 )); then
+    printf 'No usable Snapper root configuration or Timeshift backup is available.\n'
+    confirm_without_backup || return 0
+  else
+    if (( has_snapper == 1 )); then
+      snapshot_provider='Snapper root snapshot'
+    else
+      snapshot_provider='Timeshift restore point'
+    fi
+
+    while true; do
+      read -r -p "Create a $snapshot_provider? [Y] create, [n] continue without backup, or [e] exit: " snapshot_choice || return 0
+      snapshot_choice=${snapshot_choice,,}
+      case "$snapshot_choice" in
+        ''|y|yes)
+          snapshot_created=0
+          if (( has_snapper == 1 )); then
+            if snapshot_id=$(sudo snapper -c root create --print-number --type single --description 'Before full system upgrade' 2>&1) &&
+              [[ "$snapshot_id" =~ ^[0-9]+$ ]]; then
+              printf 'Created Snapper root snapshot #%s. Separate subvolumes such as /home and /var are not included.\n' "$snapshot_id"
+              snapshot_created=1
+            else
+              printf 'Snapper could not create a verified root snapshot.\n%s\n' "$snapshot_id"
+              if (( has_timeshift == 1 )); then
+                printf 'Trying the configured Timeshift backup instead.\n'
+                if create_timeshift_snapshot; then snapshot_created=1; fi
+              fi
+            fi
+          elif create_timeshift_snapshot; then
+            snapshot_created=1
+          else
+            printf 'Timeshift could not create a verified restore point.\n'
           fi
-        elif ! snapshot_id=$(sudo snapper -c root create --print-number --type single --description 'Before full system upgrade' 2>&1) ||
-          [[ ! "$snapshot_id" =~ ^[0-9]+$ ]]; then
-          printf 'Snapper could not create a verified root snapshot. No packages were changed.\n%s\n' "$snapshot_id"
-          continue
-        else
-          printf 'Created Snapper root snapshot #%s. Separate subvolumes such as /home and /var are not included.\n' "$snapshot_id"
-        fi
-        break
-        ;;
-      n|no)
-        printf 'Continuing without a pre-upgrade backup, as requested.\n'
-        break
-        ;;
-      e|exit)
-        printf 'Exited. No packages were changed.\n'
-        return 0
-        ;;
-      *) printf 'Choose one of the options shown.\n' ;;
-    esac
-  done
+
+          if (( snapshot_created == 1 )); then break; fi
+          if confirm_without_backup; then break; else return 0; fi
+          ;;
+        n|no)
+          printf 'Continuing without a pre-upgrade snapshot, as requested.\n'
+          break
+          ;;
+        e|exit)
+          printf 'Exited. No packages were changed.\n'
+          return 0
+          ;;
+        *) printf 'Choose Y to create the backup, N to continue without one, or E to exit.\n' ;;
+      esac
+    done
+  fi
 
   printf '\nStarting Pacman. Review its final transaction summary and confirm there to apply the upgrade.\n\n'
   sudo pacman -Syu

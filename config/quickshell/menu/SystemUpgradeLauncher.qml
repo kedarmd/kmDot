@@ -14,7 +14,7 @@ LauncherBase {
   items: [
     {
       label: "Upgrade the whole system",
-      subtitle: "Pacman preflight · optional recovery backup · official repositories",
+      subtitle: "Pacman preflight · Snapper or Timeshift backup · official repositories",
       glyph: "\uf021"
     }
   ]
