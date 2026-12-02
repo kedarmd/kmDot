@@ -181,7 +181,7 @@ sed -i '/^\[options\]/a DisableDownloadTimeout' /etc/pacman.conf
 
 ### Apps, sources, and extra dependencies
 
-- Codex CLI (`@openai/codex`) v0.171.0 and Pi (`@mariozechner/pi-coding-agent`) v0.73.1 install through mise from official npm packages.
+- Codex CLI (`@openai/codex`) v0.171.0 installs through mise from the official npm package. OpenCode installs/updates to the latest official CLI release with its official installer. Pi installs through the official managed installer, which pins its dependencies and supports updates with `pi update` (kmDot exposes that as `./install.sh --update-pi`).
 - Herdr App installs using Herdr's [official installer](https://herdr.dev/download/). Its binary required `libxcb` and `libxkbcommon`, which `install.sh` installs from official repositories.
 - Zen Browser installs from the pinned, checksum-verified upstream tarball in `install.sh`. Its [official Linux guide](https://docs.zen-browser.app/guides/install-linux) also offers an AppImage; the tarball route was the one tested.
 - Firefox is not part of the desired setup; Zen Browser is used instead.

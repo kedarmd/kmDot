@@ -9,12 +9,13 @@ hl.env("XDG_CURRENT_DESKTOP", "Hyprland")
 -- the folder itself.
 hl.env("HYPRSHOT_DIR", os.getenv("HOME") .. "/Pictures/Screenshots")
 
--- mise shims + user bin first: GUI-launched quickshell never sources a shell
--- rc, so this is what puts mise Node (and npm globals like opencode) on PATH
--- for quickshell, keybind-spawned toggle.sh (node -e) and #!/usr/bin/env node
--- scripts. install.sh pins node globally (`mise use -g node@24`) so the shims
+-- OpenCode's official installer stores the CLI in ~/.opencode/bin. mise shims
+-- + user bin are also required: GUI-launched quickshell never sources a shell
+-- rc, so this puts Node and user-installed tools on PATH for desktop processes
+-- such as keybind-spawned toggle.sh and #!/usr/bin/env node scripts. install.sh
+-- pins node globally (`mise use -g node@24`) so the shims
 -- resolve outside the repo too.
-hl.env("PATH", os.getenv("HOME") .. "/.local/share/mise/shims:" .. os.getenv("HOME") .. "/.local/bin:" .. (os.getenv("PATH") or ""))
+hl.env("PATH", os.getenv("HOME") .. "/.opencode/bin:" .. os.getenv("HOME") .. "/.local/share/mise/shims:" .. os.getenv("HOME") .. "/.local/bin:" .. (os.getenv("PATH") or ""))
 
 -- Export env vars to systemd user services (portals, etc.)
 hl.on("hyprland.start", function()

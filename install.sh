@@ -8,6 +8,7 @@ set -o pipefail
 REPO_DIR="$(cd "$(dirname "$0")" && pwd)"
 
 # Usage: ./install.sh                          (interactive gum choose over all groups)
+#        ./install.sh --update-pi               (update Pi's official managed install)
 #        ./install.sh --all                     (non-interactive, default groups only —
 #                                               includes upstream installers for Herdr App,
 #                                               OpenCode, Codex, Pi, and Zed;
@@ -31,21 +32,29 @@ echo ""
 
 # --- Args (parsed before any bootstrap so --help/usage is side-effect free) ---
 
-MODE="interactive"
+MODE="default"
 SELECTED=()
 OPT_INS=()
 
 for arg in "$@"; do
   case "$arg" in
-    --all) MODE="all" ;;
-    --themed-extras|--server) OPT_INS+=("${arg#--}") ;;
+    --all)
+      [[ "$MODE" == "default" ]] && MODE="all"
+      ;;
+    --update-pi)
+      [[ "$MODE" == "default" ]] && MODE="update-pi"
+      ;;
+    --themed-extras|--server)
+      if [[ "$MODE" == "default" ]]; then MODE="interactive"; fi
+      OPT_INS+=("${arg#--}")
+      ;;
     -h|--help)
       sed -n '/^# Usage:/,/^$/p' "$0" | sed 's/^# \?//'
       exit 0
       ;;
     *)
       echo "Unknown option: $arg" >&2
-      echo "Usage: ./install.sh [--all] [--themed-extras] [--server]" >&2
+      echo "Usage: ./install.sh [--all] [--update-pi] [--themed-extras] [--server]" >&2
       exit 2
       ;;
   esac
@@ -77,11 +86,11 @@ fi
 # Non-interactive throughout: shell activation only fires at prompt time, so
 # everything here uses plain `mise` / `mise exec`, never activation.
 
-export PATH="$HOME/.local/bin:$PATH"
+export PATH="$HOME/.opencode/bin:$HOME/.local/bin:$PATH"
 
 # Bootstrap: mise via the upstream install pipe. curl|sh here is an accepted
 # risk (mise publishes no versioned checksums for the bootstrap script);
-# every versioned payload below (opencode, zed installer) is pinned and the
+# every versioned payload below (zed installer) is pinned and the
 # zed install script is hash-verified.
 ensure_mise() {
   if command -v mise &>/dev/null; then
@@ -129,6 +138,19 @@ ensure_node_via_mise() {
 
 ensure_mise
 ensure_node_via_mise
+
+if [[ "$MODE" == "update-pi" ]]; then
+  if [[ ! -f "$HOME/.pi/agent/install/managed-install.json" ]] \
+    || ! grep -Eq '"kind"[[:space:]]*:[[:space:]]*"pi-managed-install"' "$HOME/.pi/agent/install/managed-install.json"; then
+    echo "Pi does not have a verified managed installation. Run ./install.sh and select Pi first." >&2
+    exit 1
+  fi
+  if ! command -v pi >/dev/null 2>&1; then
+    echo "Pi's managed install is not on PATH. Add ~/.local/bin to PATH, then retry." >&2
+    exit 1
+  fi
+  exec mise exec -- pi update
+fi
 
 # --- Package mapping ---
 # Key = config directory name (matches sync/<name>.sh)
@@ -384,41 +406,63 @@ EOF
 }
 
 install_opencode() {
+  local tmp err version
   if pacman -Qi opencode-bin &>/dev/null; then
-    echo "  WARNING: legacy package opencode-bin may shadow the npm install."
+    echo "  WARNING: legacy package opencode-bin may shadow OpenCode from ~/.opencode/bin."
     echo "  Remove it with: sudo pacman -Rns opencode-bin"
   fi
-  if (cd "$REPO_DIR" && mise exec -- opencode --version &>/dev/null); then
-    echo "  opencode: already installed."
+
+  # Official installer is non-interactive with --no-modify-path. It resolves
+  # the latest release and installs the native binary under ~/.opencode/bin.
+  echo "  Installing/updating OpenCode to the latest official release..."
+  tmp=$(mktemp) || { echo "FAILED (mktemp)"; FAILED_PKGS+=("opencode"); return 0; }
+  if err=$(curl -fSL -o "$tmp" https://opencode.ai/v2/install 2>&1) \
+    && bash "$tmp" --no-modify-path \
+    && [[ -x "$HOME/.opencode/bin/opencode" ]] \
+    && version=$("$HOME/.opencode/bin/opencode" --version 2>&1); then
+    rm -f "$tmp"
+    echo "  OpenCode latest installed ($version)."
+  else
+    rm -f "$tmp"
+    echo "  FAILED to install/update OpenCode."
+    head -5 <<<"${err:-Official installer did not produce a working OpenCode binary.}" >&2
+    FAILED_PKGS+=("opencode")
+  fi
+}
+
+install_pi() {
+  local err current_version pi_bin managed_marker="$HOME/.pi/agent/install/managed-install.json"
+
+  # Update valid managed installs with Pi's updater. Legacy npm installs are
+  # passed through Pi's installer, which defaults to migrating them in a
+  # non-interactive run and removes the npm install only after verification.
+  if [[ -f "$managed_marker" ]] && grep -Eq '"kind"[[:space:]]*:[[:space:]]*"pi-managed-install"' "$managed_marker"; then
+    pi_bin="$(command -v pi 2>/dev/null || true)"
+    if [[ -n "$pi_bin" ]] && err=$("$pi_bin" update 2>&1) \
+      && current_version=$("$pi_bin" --version 2>&1); then
+      echo "  pi: latest managed release ready ($current_version)."
+      return 0
+    fi
+    echo "  FAILED to update managed Pi."
+    head -5 <<<"${err:-Pi command is missing or failed.}" >&2
+    FAILED_PKGS+=("pi")
     return 0
   fi
 
-  echo -n "  Installing opencode v$OPENCODE_VERSION (npm -g)... "
-  # Never --ignore-scripts: the shipped bin is a stub until postinstall
-  # copies the platform binary over it.
-  npm_err=""
-  postinstall_err=""
-  npm_err=$(cd "$REPO_DIR" && mise exec -- npm install -g "opencode-ai@$OPENCODE_VERSION" 2>&1) || true
-  if (cd "$REPO_DIR" && mise exec -- opencode --version &>/dev/null); then
-    echo "done."
-    return 0
-  fi
-  # npm may fail after extracting the package (postinstall stub left
-  # behind) — retry postinstall whenever the package dir is present,
-  # even when the npm step itself failed.
-  if npm_root=$(cd "$REPO_DIR" && mise exec -- npm root -g 2>/dev/null) \
-    && [[ -f "$npm_root/opencode-ai/postinstall.mjs" ]] \
-    && postinstall_err=$(cd "$REPO_DIR" && mise exec -- node "$npm_root/opencode-ai/postinstall.mjs" 2>&1) \
-    && (cd "$REPO_DIR" && mise exec -- opencode --version &>/dev/null); then
-    echo "done (postinstall retried)."
+  echo "  Installing or migrating Pi with the official managed installer..."
+  # Pi exports these when it launches child processes; unset them so this
+  # invocation cannot accidentally target the running agent's managed install.
+  if err=$(curl -fsSL https://pi.dev/install.sh | env -u PI_MANAGED_INSTALL_ROOT -u PI_CODING_AGENT_DIR sh 2>&1) \
+    && [[ -f "$managed_marker" ]] \
+    && grep -Eq '"kind"[[:space:]]*:[[:space:]]*"pi-managed-install"' "$managed_marker" \
+    && pi_bin="$(command -v pi 2>/dev/null || true)" \
+    && [[ -n "$pi_bin" ]] \
+    && current_version=$("$pi_bin" --version 2>&1); then
+    echo "  pi: managed install ready ($current_version)."
   else
-    echo "FAILED (postinstall recovery failed)"
-    if [[ -n "$postinstall_err" ]]; then
-      head -5 <<<"$postinstall_err"
-    else
-      head -5 <<<"$npm_err"
-    fi
-    FAILED_PKGS+=("opencode")
+    echo "  FAILED to install Pi with the official managed installer."
+    head -5 <<<"${err:-Installer did not create a working managed Pi installation.}" >&2
+    FAILED_PKGS+=("pi")
   fi
 }
 
@@ -472,9 +516,8 @@ install_zed() {
   fi
 }
 
-# Pinned — never resolve "latest" at install time.
-# OPENCODE_VERSION: latest opencode-ai on npm as of 2026-10-03
-#   (`npm view opencode-ai versions`); re-verify on bump.
+# Pinned payloads; OpenCode and Pi deliberately follow their official latest
+# installers when selected.
 # ZED_INSTALL_SHA256: https://zed.dev/install.sh fetched 2026-10-03. Pins the
 #   installer logic; the script itself tracks Zed stable (Zed publishes no
 #   versioned checksums for the script path) — accepted residual risk.
@@ -482,11 +525,10 @@ install_zed() {
 # verifies the downloaded binary against Herdr's release manifest.
 # HERDR_APP_INSTALL_SHA256 pins Herdr App's official installer script. That
 # installer verifies the app archive against the official latest.json manifest.
-# CODEX_VERSION and PI_VERSION pin the official npm packages for the coding agents.
+# CODEX_VERSION pins the official npm package for Codex. Pi uses its official
+# managed installer, which pins its dependency tree and updates via `pi update`.
 # ZEN_VERSION + ZEN_SHA256 pin the official x86_64 release asset.
-OPENCODE_VERSION="1.18.34"
 CODEX_VERSION="0.171.0"
-PI_VERSION="0.73.1"
 ZED_INSTALL_SHA256="c42e96c9e3da1fae61ac11b0922ad033e8fcac3c34b44303805ad3796081b502"
 HERDR_INSTALL_SHA256="bf83668c944cff30b3365eee5a4fe15ff61a4b749ab0c73b98e7a203f70893dd"
 HERDR_APP_INSTALL_SHA256="b636d66cf54eb42e16e47fb2be419a9ff2ded0dc1ecc3db46fb2cc193dda92c2"
@@ -497,7 +539,7 @@ for app in "${SELECTED[@]}"; do
     opencode) install_opencode; continue ;;
     herdr-app) install_herdr_app; continue ;;
     codex) install_npm_agent "codex" "@openai/codex" "codex" "$CODEX_VERSION"; continue ;;
-    pi) install_npm_agent "pi" "@mariozechner/pi-coding-agent" "pi" "$PI_VERSION"; continue ;;
+    pi) install_pi; continue ;;
     zed)
       for pkg in ${PKGS[zed]}; do
         install_pkg "$pkg"

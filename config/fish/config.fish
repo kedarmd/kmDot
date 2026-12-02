@@ -16,6 +16,9 @@ fish_add_path $ANDROID_HOME/platform-tools
 set -gx JAVA_HOME /usr/lib/jvm/java-17-openjdk
 fish_add_path $JAVA_HOME/bin
 
+# OpenCode official installer location; also inherited by CLI-launched tools.
+fish_add_path $HOME/.opencode/bin
+
 # mise (sole Node provider): interactive shells get full activation,
 # non-interactive ones get the shims dir (stable paths, no prompt hooks).
 # Prefer a PATH-resolved mise, fall back to the install location.

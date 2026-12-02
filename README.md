@@ -6,7 +6,7 @@ Dotfiles for CachyOS + Hyprland. Source of truth is this repo; sync copies confi
 
 codex · fish · ghostty · herdr · herdr-app · hyprland · nvim · pi · starship · tmux · xdg-desktop-portal · theme-switcher · battery · quickshell
 
-Codex CLI (`@openai/codex`) and Pi coding agent (`@mariozechner/pi-coding-agent`) install from their official npm packages. Their versions are pinned in the installer. No AUR packages or helpers are used.
+Codex CLI (`@openai/codex`) installs from its official pinned npm package. OpenCode installs/updates to the latest official release using OpenCode's installer; Pi uses its official managed installer and updates via `./install.sh --update-pi`. No AUR packages or helpers are used.
 
 ## Dictation
 
