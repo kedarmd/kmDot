@@ -28,6 +28,7 @@ fi
 . "$SCRIPT_DIR/hooks/sddm.sh" "$THEME"
 . "$SCRIPT_DIR/hooks/btop.sh" "$THEME"
 . "$SCRIPT_DIR/hooks/opencode.sh" "$THEME"
+. "$SCRIPT_DIR/hooks/pi.sh" "$THEME"
 . "$SCRIPT_DIR/hooks/zed.sh" "$THEME"
 # Headless runs (SSH, fresh --all before first login) have no notification
 # daemon; the theme files are all written by now, so never fail here.
