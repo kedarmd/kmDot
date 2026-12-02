@@ -1,47 +1,45 @@
-# Pi theme-switcher integration plan
+# Pi theme-switcher integration
 
 ## Status
 
-Research-backed implementation plan. This repository already has local Pi theme JSON files under `~/.pi/agent/themes/` (four themes), but they are not tracked in kmDot and are not connected to `theme-switcher/main.sh`.
+Implemented in the repository and synced to `~/.config/kmdot/`, but **not enabled in the live Pi config**. The switcher integration is opt-in at use time: when a configured Pi user runs the kmDot theme switcher, the hook installs/selects the corresponding `kmdot-*` theme. The live Pi setting remains `system` until the user chooses to switch themes.
+
+Pi's built-in `system` theme remains the default and automatically adapts to the terminal. The kmDot themes are separate user themes with names `kmdot-catppuccin`, `kmdot-everforest`, `kmdot-nord`, and `kmdot-tokyonight`; these names avoid replacing pre-existing user themes named after the palettes.
 
 ## Pi theming model
 
-Pi's first-party [Themes documentation](https://docs.pi.dev/latest/themes) confirms its TUI's color behavior and theme-resource contract. The default `system` theme derives colors from terminal-reported background and ANSI colors. Custom themes are named JSON resources in `<agent-dir>/themes/<name>.json` (default agent directory: `~/.pi/agent`). They have required `name` and `colors`, optional `appearance`, reusable `vars`, and optional HTML `export` colors; only documented fields and color tokens are accepted. Pi's schema is <https://pi.dev/schemas/theme.schema.json>.
+Pi's first-party [Themes documentation](https://docs.pi.dev/latest/themes) confirms its TUI color behavior and theme-resource contract. `system` derives colors from terminal-reported background and ANSI colors. Custom themes are JSON resources in `<agent-dir>/themes/<name>.json` (default `~/.pi/agent`). The schema requires `name` and `colors`; optional documented fields include `appearance`, `vars`, and HTML `export` colors. Pi's schema is <https://pi.dev/schemas/theme.schema.json>.
 
-Pi stores selection in the `theme` setting. A selected theme can be a single name or `light/dark`, where the first name is used for light terminal appearance and the second for dark. Theme names cannot contain `/`, and `system` is reserved. `/settings` selects a theme; `pi --use-theme` overrides the initial theme for one invocation without changing saved settings. Pi hot-reloads the active user theme only when it changes in the agent themes directory; after adding/changing a theme from another source, use `/reload`.
+Pi stores selection in the `theme` setting. `/settings` selects a theme, and `pi --use-theme` overrides the initial theme for one invocation without changing saved settings. Pi hot-reloads edits to the active user theme file; changing the saved selection from outside a running Pi process does not switch that process. Use `/settings` to switch an active session.
 
-The workstation has four existing Pi JSON theme files at `/home/kedarmd/.pi/agent/themes/{catppuccin,everforest,nord,tokyonight}.json`. They are machine-local examples, not kmDot source of truth and are not connected to `theme-switcher/main.sh`.
+## Color-design rules
 
-## Repo integration conventions
+Pi's roles are not interchangeable foreground swatches: `toolSuccessBg`, `toolErrorBg`, `toolPendingBg`, `userMessageBg`, and the other `*Bg` roles are **backgrounds**. The previous palette attempt assigned bright success/error foreground colors to these background roles, producing glaring panels (as seen in the user's screenshot). The new palettes use deliberately dark tinted surfaces and separate readable foreground colors.
 
-- Theme source files belong in `themes/<theme>/` and hooks live in `theme-switcher/hooks/`.
-- `theme-switcher/main.sh` sources each hook with the selected theme.
-- Theme switching updates app configuration through the hook; optional apps skip cleanly if they are not installed/configured.
-- `sync/theme-switcher.sh` deploys `themes/` and `theme-switcher/` to `~/.config/kmdot/`.
-- Pi itself is installed through the official managed installer (`https://pi.dev/install.sh`), and its user data lives under `~/.pi/agent`, outside the repo-managed config deployment. The installer pins dependencies and updates via `pi update`; kmDot exposes this as `./install.sh --update-pi`. Never use a sync script to overwrite Pi's whole user directory.
+- Source hues come from the corresponding existing kmDot palettes; Pi-specific foreground/background pairings are designed separately rather than copied role-for-role from another app.
+- All text-role colors are explicit opaque hex values and are checked against the terminal/base surface and every Pi panel surface. The validation requires at least 4.5:1 WCAG contrast for text and dark luminance for all panel backgrounds.
+- `scripts/validate-pi-themes.mjs` runs the deterministic contrast and role-completeness checks.
+- Existing files such as `~/.pi/agent/themes/catppuccin.json` are user-owned and are not overwritten: kmDot installs under the `kmdot-*` names.
 
-## Proposed implementation
+## Repo integration
 
-1. **Check installed-version compatibility.** Compare the installed managed Pi version's source/schema to the current docs, particularly hot reload and accepted roles, and avoid relying on features newer than the managed install.
-2. **Add four tracked theme files.** Add `themes/{catppuccin,everforest,nord,tokyonight}/pi.json`. Preserve the complete Pi semantic role set and `export` colors, with palettes mapped consistently from each theme's existing sources. Ensure correct `appearance`, stable `name` values, valid JSON, and contrast/readability. Avoid copying the workstation's live files blindly: review all four values against the corresponding theme assets and Pi schema.
-3. **Add a Pi theme hook.** Create `theme-switcher/hooks/pi.sh`. Treat Pi as opt-in: if `~/.pi/agent` or its settings file is absent, print a skip message and `return 0`. For configured Pi, install the selected JSON as `~/.pi/agent/themes/<name>.json`, preserving unrelated themes. Update only the top-level `theme` setting to the selected name using a safe JSON tool/atomic replacement; preserve all unrelated settings. Pi documents hot reload for active user themes, so writing the new active theme file should update running sessions; test this against pinned `0.73.1`. Adding a theme file through the hook does not require `/reload` if the file is already in place before selection; the documented `/reload` is for changes from another source.
-4. **Wire into the switcher.** Source `hooks/pi.sh` from `theme-switcher/main.sh`. Validate missing theme source before modifying the Pi theme directory, and ensure a Pi-only failure does not leave temp files or corrupt settings. Keep behavior consistent with the other opt-in hooks.
-5. **Deploy lifecycle.** `sync/theme-switcher.sh` already deploys all theme files and hooks, so no dedicated Pi sync script should be needed. Check `config-uninstall.sh` implications only if adding any Pi-owned files to an install/sync lifecycle; do not delete Pi's agent data during uninstall.
-6. **Validate.** Run JSON parsing and schema validation for all four `pi.json` files; shell syntax-check the hook; test hook behavior in a temporary HOME with existing and absent Pi configs, preservation of unrelated settings/themes, repeated switches, and invalid theme input. Review the resulting diff and verify no live `~/.pi` files were edited during implementation.
+- Sources: `themes/{catppuccin,everforest,nord,tokyonight}/pi.json`.
+- Hook: `theme-switcher/hooks/pi.sh`, sourced from `theme-switcher/main.sh`.
+- `sync/theme-switcher.sh` deploys the hook and theme files to `~/.config/kmdot/`.
+- For an existing Pi agent directory with settings, the hook copies only the selected `kmdot-*` theme and updates only the top-level `theme` setting. It preserves other themes, settings, and settings-file permissions. Missing Pi configuration is skipped; invalid themes and malformed settings fail without corrupting settings.
+- The hook honors `PI_CODING_AGENT_DIR`; otherwise it uses `~/.pi/agent`.
 
-## Palette mapping considerations
+## Validation and deployment state
 
-Pi exposes more roles than a simple editor theme name: base text, muted/dim text, borders, selection, user/custom messages, tool states, Markdown roles, syntax roles, thinking levels, and export backgrounds. Derive each role from an intentional palette role rather than assigning one accent everywhere. Keep errors/destructive removals red, success/additions green, warnings yellow, and preserve readable foreground/background pairings. The current workstation's Catppuccin theme is a useful mapping reference, but each theme should be mapped from its own palette: Catppuccin Mocha, Everforest Dark, Nord, and Tokyo Night.
+- Each theme loaded through Pi 1.7's actual interactive startup benchmark in a disposable agent directory using `--use-theme kmdot-<name>`, without theme diagnostics.
+- Contrast validator passed for all four palettes; minimum text-role contrast across all panel backgrounds ranges from 4.91:1 to 5.15:1.
+- Temporary-HOME hook checks covered all four switches, preservation of unrelated settings and a pre-existing same-name user theme, custom agent directory paths containing spaces, settings permissions, absent Pi configuration, invalid theme names, and malformed settings.
+- `bash -n`, JSON parsing, executable-bit checks, and `git diff --check` pass.
+- The switcher and theme files are synced under `~/.config/kmdot/`. The live Pi setting remains `system`; no files under `~/.pi/agent` were changed during implementation.
 
-## Primary references and evidence
+## Primary references
 
-- Pi first-party Themes guide: <https://docs.pi.dev/latest/themes> (terminal-driven `system` behavior; theme settings and light/dark pairs; custom theme JSON format, search path, hot reload, and `/reload`).
-- Pi first-party theme JSON schema: <https://pi.dev/schemas/theme.schema.json> (the exact field/role contract; validate files against this schema).
-- Pi source repository: <https://github.com/earendil-works/pi/tree/main/packages/coding-agent> (docs link to built-in themes here; compare current docs to installed Pi behavior before implementation).
-- Local installed Pi theme examples: `/home/kedarmd/.pi/agent/themes/{catppuccin,everforest,nord,tokyonight}.json` (machine-local inspection only; not repository-managed).
-- Pi installation/version source: official [Quickstart](https://docs.pi.dev/latest/quickstart) says the managed installers pin dependencies and update with `pi update`; this repo invokes the official Linux installer and provides `./install.sh --update-pi`.
-- Repository theme-switcher conventions: `theme-switcher/main.sh`, `theme-switcher/hooks/opencode.sh`, `theme-switcher/hooks/zed.sh`, and `sync/theme-switcher.sh`.
-
-## Research note
-
-The web fetch service could not retrieve this URL, but the official page was accessible with `curl`; the model and behavior above are based on that first-party documentation. The remaining research check is compatibility with the repository's pinned `0.73.1` package, not uncertainty about the current documented contract.
+- Pi first-party Themes guide: <https://docs.pi.dev/latest/themes>.
+- Pi first-party theme JSON schema: <https://pi.dev/schemas/theme.schema.json>.
+- Pi source repository: <https://github.com/earendil-works/pi/tree/main/packages/coding-agent>.
+- Installed Pi 1.7 docs, schema validator, and theme loader under `~/.pi/agent/install/releases/1.7.0/`.
