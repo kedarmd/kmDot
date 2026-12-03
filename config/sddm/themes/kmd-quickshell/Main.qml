@@ -1,6 +1,5 @@
 import QtQuick 2.15
-import QtQuick.Shapes 1.12
-import QtQuick.Window 2.15
+import QtQuick.Shapes
 import QtQuick.Controls 2.15 as Controls
 import SddmComponents 2.0
 
@@ -146,16 +145,39 @@ Rectangle {
       anchors.margins: 24
       spacing: 0
 
-      // Approved Folded badge KMD mark, matching the canonical R1 vector.
-      Image {
+      // Draw the lockscreen mark as paths so Qt can antialias it at the greeter's scale.
+      Item {
         anchors.horizontalCenter: parent.horizontalCenter
-        width: 64; height: 64
-        // Rasterize the SVG at its displayed physical size, like R1Icon.qml.
-        sourceSize: Qt.size(width * Screen.devicePixelRatio, height * Screen.devicePixelRatio)
-        source: "data:image/svg+xml," + encodeURIComponent(
-          '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">' +
-          '<path d="M2 5V19M2 12L7.5 5M7.5 19V5L11 10L14.5 5V19M2 12L7.5 19M14.5 5H17L19 8V16L17 19H14.5" fill="none" stroke="' + textColor + '" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>' +
-          '<circle cx="22" cy="18" r="1.5" fill="' + primaryColor + '"/></svg>')
+        width: 64
+        height: 64
+
+        Shape {
+          width: 24
+          height: 24
+          scale: parent.width / width
+          transformOrigin: Item.TopLeft
+          preferredRendererType: Shape.CurveRenderer
+
+          ShapePath {
+            fillColor: "transparent"
+            strokeColor: root.textColor
+            strokeWidth: 1.8
+            capStyle: ShapePath.RoundCap
+            joinStyle: ShapePath.RoundJoin
+            PathSvg { path: "M2 5V19M2 12L7.5 5M7.5 19V5L11 10L14.5 5V19M2 12L7.5 19M14.5 5H17L19 8V16L17 19H14.5" }
+          }
+          ShapePath {
+            fillColor: root.primaryColor
+            strokeWidth: -1
+            PathAngleArc {
+              centerX: 22
+              centerY: 18
+              radiusX: 1.5
+              radiusY: 1.5
+              sweepAngle: 360
+            }
+          }
+        }
       }
 
       Item { width: 1; height: 16 }
