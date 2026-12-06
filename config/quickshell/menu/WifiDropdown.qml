@@ -1,67 +1,62 @@
 import QtQuick
-import Quickshell.Io
 import qs
 import "../components"
 
-PopupBase {
+RadioDropdown {
   id: root
   sockName: "kmdot-wifi-dropdown"
   title: "Wi-Fi"
-  cardRadius: 20
-  cardBorderWidth: 1
-  cardBorderColor: Colors.outline_variant
-  // Let the card follow the network count instead of leaving a large blank
-  // block below the join button. The list still grows up to its viewport cap.
-  cardMinHeight: !root.radioEnabled || (root.scanning && root.networks.length === 0) ? 400 : 0
-  // Match the standard panel close behavior for the new R1 overlay.
-  escapeCloses: true
 
-  // Thin adapter over the Wifi singleton (issue #61): all nmcli radio state
-  // binds here read-only; this view owns row/section rendering and activation.
+  // Thin adapter over the Wifi singleton: radio state binds read-only here.
   readonly property var networks: Wifi.networks
-  readonly property bool scanning: Wifi.scanning
   readonly property string busySsid: Wifi.busySsid
-  readonly property string busyAction: Wifi.busyAction
-  readonly property string errorText: Wifi.errorText
-  readonly property string connectedSsid: Wifi.connectedSsid
-  // Master gate: every secondary control is disabled unless the Wi-Fi radio is on.
-  readonly property bool radioEnabled: Wifi.enabled
-
   property var pendingNetwork: null
-  readonly property var connectedNetworks: root.networks.filter(n => n.active)
-  readonly property var availableNetworks: root.networks.filter(n => !n.active)
+
+  radioEnabled: Wifi.enabled
+  toggleEnabled: true
+  statusTitle: !radioEnabled ? "Wi-Fi is off" : loading ? "Looking for networks" : "Wi-Fi is on"
+  statusSubtitle: !radioEnabled ? "Turn on to see available networks"
+    : loading ? "This can take a few seconds"
+    : Wifi.connectedSsid ? "Connected to " + Wifi.connectedSsid : "Not connected"
+  sectionLabel: "YOUR NETWORKS"
+  model: networks
+  rowDelegate: networkDelegate
+  emptyText: Wifi.scanning ? "Refreshing available networks..." : "No available networks"
+  loading: Wifi.scanning && networks.length === 0
+  loadingText: "Scanning nearby networks…"
+  offlineIcon: "wifi-off"
+  offlineText: "Saved networks will be here when you reconnect."
+  errorText: Wifi.errorText
+  onToggleRequested: Wifi.toggleRadio()
+
+  headerIcon: WifiIcon { radioEnabled: root.radioEnabled; connected: Wifi.connectedSsid !== ""; font.pixelSize: Tokens.textTitle }
 
   function refreshItems() {
     Wifi.errorText = ""
     Wifi.scan()
   }
 
+  function openAddPopup(init) {
+    const popup = root.scope ? root.scope.wifiAddPopup : null
+    if (!popup) return
+    popup.begin(init)
+    root.openChild(popup)
+  }
+
   function activate(n) {
     if (!root.radioEnabled) return
     const saved = n.saved || Wifi.isSaved(n.ssid)
-    const network = Object.assign({}, n, { saved: saved })
     if (!n.open && !n.active && !saved) {
-      root.close()
-      if (root.scope && root.scope.wifiAddPopup) {
-        root.scope.wifiAddPopup.ssid = n.ssid
-        root.scope.wifiAddPopup.password = ""
-        root.scope.wifiAddPopup.editingExisting = false
-        root.scope.wifiAddPopup.failed = false
-        root.scope.wifiAddPopup.resultText = ""
-        root.inheritAnchor(root.scope.wifiAddPopup)
-        root.scope.wifiAddPopup.returnPopup = root
-        root.scope.wifiAddPopup.open()
-      }
+      root.openAddPopup({ ssid: n.ssid })
       return
     }
-    root.pendingNetwork = network
-    if (n.active) Wifi.disconnect(network)
-    else Wifi.connect(network)
+    root.pendingNetwork = Object.assign({}, n, { saved: saved })
+    if (n.active) Wifi.disconnect(root.pendingNetwork)
+    else Wifi.connect(root.pendingNetwork)
   }
 
-  // Failure UI stays view-shaped over the shared store errorText: a failed
-  // secured connect routes to the AddPopup (failed=true + error), a failed
-  // disconnect just surfaces inline via the bound errorText.
+  // A failed secured connect routes to the add popup with the error; a failed
+  // disconnect surfaces inline through the bound errorText.
   Connections {
     target: Wifi
     function onEnabledChanged() {
@@ -72,159 +67,52 @@ PopupBase {
       const pending = root.pendingNetwork
       root.pendingNetwork = null
       if (pending.active || !root.opened) return
-      root.close()
-      if (root.scope && root.scope.wifiAddPopup) {
-        root.scope.wifiAddPopup.ssid = pending.ssid
-        root.scope.wifiAddPopup.password = ""
-        root.scope.wifiAddPopup.editingExisting = !!pending.saved
-        root.scope.wifiAddPopup.failed = true
-        root.scope.wifiAddPopup.resultText = Wifi.errorText || "Connection failed"
-        root.inheritAnchor(root.scope.wifiAddPopup)
-        root.scope.wifiAddPopup.returnPopup = root
-        root.scope.wifiAddPopup.open()
-      }
+      root.openAddPopup({ ssid: pending.ssid, editing: !!pending.saved, error: Wifi.errorText || "Connection failed" })
     }
   }
 
   Component {
     id: networkDelegate
-    Rectangle {
-      id: networkRow
+    ListCard {
       required property var modelData
-      readonly property bool dimmed: !!root.busySsid && root.busySsid !== modelData.ssid
-      width: parent.width; height: 72; radius: 16
-      opacity: root.radioEnabled ? 1 : 0.55
-      color: modelData.active || root.busySsid === modelData.ssid ? Colors.primary_container : Colors.surface_alt
-      Row { anchors.fill: parent; anchors.margins: 16; spacing: 16
-        WifiIcon { width: 24; height: 24; radioEnabled: root.radioEnabled; connected: modelData.active; color: modelData.active || root.busySsid === modelData.ssid ? Tokens.on_primary_container : Colors.text_alt; anchors.verticalCenter: parent.verticalCenter }
-        Column { width: parent.width - 80; anchors.verticalCenter: parent.verticalCenter
-          Label { width: parent.width; text: modelData.ssid; elide: Text.ElideRight; font.weight: Font.DemiBold }
-          Label { text: root.busySsid === modelData.ssid ? (root.busyAction === "disconnect" ? "Disconnecting..." : "Connecting...") : (modelData.active ? "Connected · Secured" : modelData.open ? "Open network" : modelData.saved ? "Saved" : "Secured"); color: Colors.text_alt; font.pixelSize: Tokens.textCaption }
-        }
-        LoadingSpinner { visible: root.busySsid === modelData.ssid; color: Tokens.on_primary_container; size: 16; anchors.verticalCenter: parent.verticalCenter }
+      readonly property bool isBusy: root.busySsid === modelData.ssid
+      title: modelData.ssid
+      subtitle: isBusy ? (Wifi.busyAction === "disconnect" ? "Disconnecting..." : "Connecting...")
+        : modelData.active ? "Connected · Secured" : modelData.open ? "Open network" : modelData.saved ? "Saved" : "Secured"
+      highlighted: modelData.active
+      busy: isBusy
+      checked: modelData.active
+      enabled: root.radioEnabled && !root.busySsid
+      onClicked: root.activate(modelData)
+      leading: WifiIcon {
+        radioEnabled: root.radioEnabled
+        connected: modelData.active
+        color: modelData.active || isBusy ? Tokens.on_primary_container : Tokens.on_surface_variant
+        anchors.centerIn: parent
       }
-      MouseArea { anchors.fill: parent; enabled: root.radioEnabled && !root.busySsid; cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor; onClicked: root.activate(modelData) }
-      R1Icon { anchors.right: parent.right; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter; visible: modelData.active; glyph: "\uf00c"; color: Colors.text; font.family: Tokens.fontGlyph; font.pixelSize: Tokens.textSubtitle }
     }
   }
 
-  Column {
+  bottomContent: Row {
     width: parent.width
-    spacing: 12
-
-    Row {
-      width: parent.width; spacing: 10
-      WifiIcon { id: wifiIcon; width: 24; height: 24; radioEnabled: root.radioEnabled; connected: root.connectedSsid !== ""; color: Colors.text; anchors.verticalCenter: parent.verticalCenter }
-      Label { id: titleText; text: "Wi-Fi"; font.pixelSize: Tokens.textTitle; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
-      Item { width: 1; height: 1 }
+    spacing: 10
+    visible: root.radioEnabled
+    PillButton {
+      width: (parent.width - parent.spacing) / 2
+      filled: true
+      iconName: "refresh"
+      text: Wifi.scanning ? "Scanning…" : "Refresh networks"
+      enabled: !Wifi.scanning
+      onClicked: Wifi.scan()
     }
-
-    Row {
-      width: parent.width
-      height: 56
-      Column {
-        width: parent.width - 64
-        anchors.verticalCenter: parent.verticalCenter
-        spacing: 4
-        Label { text: !root.radioEnabled ? "Wi-Fi is off" : root.scanning && root.networks.length === 0 ? "Looking for networks" : "Wi-Fi is on"; font.pixelSize: Tokens.textSubtitle; font.weight: Font.DemiBold }
-        Label { text: !root.radioEnabled ? "Turn on to see available networks" : root.scanning && root.networks.length === 0 ? "This can take a few seconds" : root.connectedSsid ? "Connected to " + root.connectedSsid : "Not connected"; color: Colors.text_alt; font.pixelSize: Tokens.textCaption }
-      }
-      Rectangle {
-        width: 52; height: 32; radius: 16
-        anchors.verticalCenter: parent.verticalCenter
-        color: root.radioEnabled ? Colors.control : Colors.control_off
-        border.width: root.radioEnabled ? 0 : 1
-        border.color: Colors.control_off_outline
-        Rectangle { width: 24; height: 24; radius: 12; anchors.verticalCenter: parent.verticalCenter; x: root.radioEnabled ? parent.width - width - 4 : 4; color: root.radioEnabled ? Colors.on_control : Colors.on_control_off; Behavior on x { NumberAnimation { duration: Tokens.motionFast; easing.type: Tokens.motionEasing } } }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: Wifi.toggleRadio() }
-      }
-    }
-
-    Item {
-      width: parent.width; height: 200; visible: !root.radioEnabled
-      WifiIcon { y: 40; width: 24; height: 24; anchors.horizontalCenter: parent.horizontalCenter; radioEnabled: false; color: Colors.text }
-      Label { y: 84; width: parent.width; text: "A moment offline."; horizontalAlignment: Text.AlignHCenter; font.pixelSize: Tokens.textTitle; font.weight: Font.DemiBold; }
-      Label { y: 140; width: parent.width; text: "Saved networks will be here when you reconnect."; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; font.pixelSize: Tokens.textCaption; color: Colors.text_alt }
-    }
-    Column {
-      width: parent.width; spacing: 16; visible: root.radioEnabled && root.scanning && root.networks.length === 0
-      Repeater {
-        model: 2
-        Rectangle {
-          width: parent.width; height: 64; radius: 16; color: Colors.surface_alt
-          Rectangle { x: 64; y: 16; width: parent.width - 152; height: 8; color: Colors.outline_variant }
-          Rectangle { x: 64; y: 36; width: parent.width - 224; height: 8; color: Colors.outline_variant }
-        }
-      }
-      Label { text: "Scanning nearby networks…"; font.pixelSize: Tokens.textCaption; color: Colors.text_alt }
-    }
-    Label { visible: root.radioEnabled && !(root.scanning && root.networks.length === 0); text: "YOUR NETWORKS"; color: Colors.text_alt; font.pixelSize: Tokens.textCaption; font.weight: Font.DemiBold }
-
-    Item {
-      id: wifiViewport
-      visible: root.radioEnabled && !(root.scanning && root.networks.length === 0)
-      width: parent.width
-      height: Math.min(Math.max(wifiListContent.implicitHeight, 48), 232)
-      Flickable {
-      id: wifiList
-      anchors.fill: parent
-      clip: true
-      contentWidth: width
-      contentHeight: wifiListContent.implicitHeight
-      interactive: true
-      boundsBehavior: Flickable.StopAtBounds
-      Column {
-        id: wifiListContent
-        width: wifiList.width - 8
-        spacing: 8
-        Label { visible: !root.radioEnabled; width: parent.width; text: "Wi-Fi is turned off"; color: Tokens.mutedText; font.pixelSize: Tokens.textCaption }
-        Label { visible: root.scanning; width: parent.width; text: "Refreshing available networks..."; color: Tokens.mutedText; font.pixelSize: Tokens.textCaption }
-        Repeater { model: root.networks; delegate: networkDelegate }
-        Label { visible: !root.scanning && root.availableNetworks.length === 0; text: "No available networks"; color: Tokens.mutedText; font.pixelSize: Tokens.textCaption }
-      }
-      }
-      Rectangle {
-        visible: wifiList.contentHeight > wifiList.height
-        width: 4
-        radius: 2
-        color: Tokens.mutedText
-        opacity: 0.6
-        z: 2
-        anchors.right: parent.right
-        anchors.rightMargin: 1
-        y: wifiList.contentY * (wifiList.height - height) / Math.max(1, wifiList.contentHeight - wifiList.height)
-        height: Math.max(24, wifiList.height * wifiList.height / wifiList.contentHeight)
-      }
-    }
-
-    Label { visible: root.errorText !== ""; width: parent.width; text: root.errorText; wrapMode: Text.Wrap; color: Tokens.errorText; font.pixelSize: Tokens.textCaption }
-      Row {
-        width: parent.width
-        spacing: 10
-        visible: root.radioEnabled
-
-        PillButton {
-          width: (parent.width - parent.spacing) / 2
-          filled: true
-          iconName: "refresh"
-          text: root.scanning ? "Scanning…" : "Refresh networks"
-          textSize: 14
-          enabled: !root.scanning
-          onClicked: Wifi.scan()
-        }
-
-        PillButton {
-          width: (parent.width - parent.spacing) / 2
-          filled: true
-          active: true
-          glyph: "\uf067"
-          text: "Join network"
-          textSize: 14
-          enabled: root.radioEnabled && !root.scanning
-          opacity: root.radioEnabled && !root.scanning ? 1 : 0.5
-          onClicked: if (root.scope && root.scope.wifiAddPopup) { root.close(); root.scope.wifiAddPopup.ssid = ""; root.scope.wifiAddPopup.password = ""; root.scope.wifiAddPopup.editingExisting = false; root.scope.wifiAddPopup.failed = false; root.scope.wifiAddPopup.resultText = ""; root.inheritAnchor(root.scope.wifiAddPopup); root.scope.wifiAddPopup.returnPopup = root; root.scope.wifiAddPopup.open() }
-        }
+    PillButton {
+      width: (parent.width - parent.spacing) / 2
+      filled: true
+      active: true
+      glyph: "\uf067"
+      text: "Join network"
+      enabled: root.radioEnabled && !Wifi.scanning
+      onClicked: root.openAddPopup({})
     }
   }
-
 }

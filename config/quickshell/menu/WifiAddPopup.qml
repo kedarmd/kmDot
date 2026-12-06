@@ -51,6 +51,15 @@ PopupBase {
     else Wifi.errorText = ""
   }
 
+  // Reset the form for a new attempt. init: { ssid, editing, error }.
+  function begin(init) {
+    root.ssid = init.ssid || ""
+    root.password = ""
+    root.editingExisting = !!init.editing
+    root.failed = !!init.error
+    root.resultText = init.error || ""
+  }
+
   function goBack() {
     root.close()
     if (root.returnPopup) {
@@ -84,10 +93,10 @@ PopupBase {
 
   Column {
     width: parent.width; spacing: 12
-    Row { width: parent.width; spacing: 10
-      R1Icon { id: wifiIcon; iconName: "wifi"; font.pixelSize: Tokens.textHeading; color: Colors.primary }
-      Label { id: titleText; text: root.failed ? "Try again" : "Join a network"; font.pixelSize: Tokens.textHeading; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
-      Item { width: Math.max(1, parent.width - wifiIcon.implicitWidth - titleText.implicitWidth - 30); height: 1 }
+    PopupHeader {
+      title: root.failed ? "Try again" : "Join a network"
+      role: "heading"
+      icon: R1Icon { iconName: "wifi"; font.pixelSize: Tokens.textHeading; color: Colors.primary }
     }
     Label { visible: !root.enteringSsid; text: root.ssid; font.pixelSize: Tokens.textHeading; font.weight: Font.DemiBold }
     Label { visible: !root.enteringSsid; width: parent.width; text: root.failed ? "The connection failed. Check your password and retry." : "Enter the password for this secured network."; wrapMode: Text.Wrap; color: Colors.text_alt; font.pixelSize: Tokens.textCaption }

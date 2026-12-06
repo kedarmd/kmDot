@@ -110,6 +110,16 @@ PanelWindow {
   function refreshItems() {}
   function openedChange() {}
 
+  // Hand off to a sub-popup: it appears at this popup's anchor/screen and
+  // returns here (via its returnPopup) on back/success.
+  function openChild(popup) {
+    if (!popup) return
+    root.close()
+    root.inheritAnchor(popup)
+    popup.returnPopup = root
+    popup.open()
+  }
+
   function inheritAnchor(popup) {
     if (!popup) return
     popup.screen = root.screen
