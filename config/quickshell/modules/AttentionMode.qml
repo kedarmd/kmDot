@@ -35,8 +35,8 @@ Item {
       id: label
       anchors.centerIn: parent
       glyph: NerdIcons.glyph(root.attentionOn ? "eye" : "eye-off")
-      font.family: "JetBrainsMono Nerd Font Propo"
-      font.pixelSize: 20
+      font.family: Tokens.fontGlyph
+      font.pixelSize: Tokens.textHeading
       color: root.attentionOn ? Colors.success : Colors.text_alt
     }
   }

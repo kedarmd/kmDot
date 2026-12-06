@@ -295,23 +295,20 @@ PanelWindow {
               appName: card.modelData.appName
             }
 
-            Text {
+            Label {
               anchors.verticalCenter: parent.verticalCenter
               width: parent.width - 32
               text: (modelData.appName || "Notification") + " · now"
-              font.family: "JetBrainsMono Nerd Font"
-              font.pixelSize: 12
+              font.pixelSize: Tokens.textCaption
               font.weight: Font.DemiBold
-              color: Colors.text
               elide: Text.ElideRight
             }
 
-            Text {
+            Label {
               anchors.verticalCenter: parent.verticalCenter
               visible: false
               text: root.relativeTime(modelData.timestamp)
-              font.family: "JetBrainsMono Nerd Font"
-              font.pixelSize: 12
+              font.pixelSize: Tokens.textCaption
               color: Tokens.mutedText
             }
 
@@ -319,12 +316,12 @@ PanelWindow {
               anchors.right: parent.right
               anchors.verticalCenter: parent.verticalCenter
               glyph: "\uf00d"
-              font.family: "JetBrainsMono Nerd Font Propo"
+              font.family: Tokens.fontGlyph
               width: 24
               height: 24
               horizontalAlignment: Text.AlignHCenter
               verticalAlignment: Text.AlignVCenter
-              font.pixelSize: 16
+              font.pixelSize: Tokens.textSubtitle
               color: Tokens.mutedText
 
               MouseArea {
@@ -335,12 +332,10 @@ PanelWindow {
             }
           }
 
-          Text {
+          Label {
             width: parent.width
             visible: text !== ""
             text: modelData.summary
-            font.family: "JetBrainsMono Nerd Font"
-            font.pixelSize: 14
             font.weight: Font.Bold
             color: modelData.urgency === 2 ? Colors.error : Colors.text
             elide: Text.ElideRight
@@ -348,13 +343,12 @@ PanelWindow {
             wrapMode: Text.Wrap
           }
 
-          Text {
+          Label {
             id: bodyText
             width: parent.width
             visible: text !== ""
             text: modelData.body
-            font.family: "JetBrainsMono Nerd Font"
-            font.pixelSize: 12
+            font.pixelSize: Tokens.textCaption
             color: Colors.text_alt
             elide: Text.ElideRight
             maximumLineCount: 3

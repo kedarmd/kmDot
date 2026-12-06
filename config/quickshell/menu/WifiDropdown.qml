@@ -98,13 +98,13 @@ PopupBase {
       Row { anchors.fill: parent; anchors.margins: 16; spacing: 16
         WifiIcon { width: 24; height: 24; radioEnabled: root.radioEnabled; connected: modelData.active; color: modelData.active || root.busySsid === modelData.ssid ? Tokens.on_primary_container : Colors.text_alt; anchors.verticalCenter: parent.verticalCenter }
         Column { width: parent.width - 80; anchors.verticalCenter: parent.verticalCenter
-          Text { width: parent.width; text: modelData.ssid; color: Colors.text; elide: Text.ElideRight; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14; font.weight: Font.DemiBold }
-          Text { text: root.busySsid === modelData.ssid ? (root.busyAction === "disconnect" ? "Disconnecting..." : "Connecting...") : (modelData.active ? "Connected · Secured" : modelData.open ? "Open network" : modelData.saved ? "Saved" : "Secured"); color: Colors.text_alt; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12 }
+          Label { width: parent.width; text: modelData.ssid; elide: Text.ElideRight; font.weight: Font.DemiBold }
+          Label { text: root.busySsid === modelData.ssid ? (root.busyAction === "disconnect" ? "Disconnecting..." : "Connecting...") : (modelData.active ? "Connected · Secured" : modelData.open ? "Open network" : modelData.saved ? "Saved" : "Secured"); color: Colors.text_alt; font.pixelSize: Tokens.textCaption }
         }
         LoadingSpinner { visible: root.busySsid === modelData.ssid; color: Tokens.on_primary_container; size: 16; anchors.verticalCenter: parent.verticalCenter }
       }
       MouseArea { anchors.fill: parent; enabled: root.radioEnabled && !root.busySsid; cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor; onClicked: root.activate(modelData) }
-      R1Icon { anchors.right: parent.right; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter; visible: modelData.active; glyph: "\uf00c"; color: Colors.text; font.family: "JetBrainsMono Nerd Font Propo"; font.pixelSize: 16 }
+      R1Icon { anchors.right: parent.right; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter; visible: modelData.active; glyph: "\uf00c"; color: Colors.text; font.family: Tokens.fontGlyph; font.pixelSize: Tokens.textSubtitle }
     }
   }
 
@@ -115,7 +115,7 @@ PopupBase {
     Row {
       width: parent.width; spacing: 10
       WifiIcon { id: wifiIcon; width: 24; height: 24; radioEnabled: root.radioEnabled; connected: root.connectedSsid !== ""; color: Colors.text; anchors.verticalCenter: parent.verticalCenter }
-      Text { id: titleText; text: "Wi-Fi"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 24; font.weight: Font.DemiBold; color: Colors.text; anchors.verticalCenter: parent.verticalCenter }
+      Label { id: titleText; text: "Wi-Fi"; font.pixelSize: Tokens.textTitle; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
       Item { width: 1; height: 1 }
     }
 
@@ -126,8 +126,8 @@ PopupBase {
         width: parent.width - 64
         anchors.verticalCenter: parent.verticalCenter
         spacing: 4
-        Text { text: !root.radioEnabled ? "Wi-Fi is off" : root.scanning && root.networks.length === 0 ? "Looking for networks" : "Wi-Fi is on"; color: Colors.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 16; font.weight: Font.DemiBold }
-        Text { text: !root.radioEnabled ? "Turn on to see available networks" : root.scanning && root.networks.length === 0 ? "This can take a few seconds" : root.connectedSsid ? "Connected to " + root.connectedSsid : "Not connected"; color: Colors.text_alt; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12 }
+        Label { text: !root.radioEnabled ? "Wi-Fi is off" : root.scanning && root.networks.length === 0 ? "Looking for networks" : "Wi-Fi is on"; font.pixelSize: Tokens.textSubtitle; font.weight: Font.DemiBold }
+        Label { text: !root.radioEnabled ? "Turn on to see available networks" : root.scanning && root.networks.length === 0 ? "This can take a few seconds" : root.connectedSsid ? "Connected to " + root.connectedSsid : "Not connected"; color: Colors.text_alt; font.pixelSize: Tokens.textCaption }
       }
       Rectangle {
         width: 52; height: 32; radius: 16
@@ -143,8 +143,8 @@ PopupBase {
     Item {
       width: parent.width; height: 200; visible: !root.radioEnabled
       WifiIcon { y: 40; width: 24; height: 24; anchors.horizontalCenter: parent.horizontalCenter; radioEnabled: false; color: Colors.text }
-      Text { y: 84; width: parent.width; text: "A moment offline."; horizontalAlignment: Text.AlignHCenter; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 24; font.weight: Font.DemiBold; color: Colors.text }
-      Text { y: 140; width: parent.width; text: "Saved networks will be here when you reconnect."; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt }
+      Label { y: 84; width: parent.width; text: "A moment offline."; horizontalAlignment: Text.AlignHCenter; font.pixelSize: Tokens.textTitle; font.weight: Font.DemiBold; }
+      Label { y: 140; width: parent.width; text: "Saved networks will be here when you reconnect."; horizontalAlignment: Text.AlignHCenter; wrapMode: Text.WordWrap; font.pixelSize: Tokens.textCaption; color: Colors.text_alt }
     }
     Column {
       width: parent.width; spacing: 16; visible: root.radioEnabled && root.scanning && root.networks.length === 0
@@ -156,9 +156,9 @@ PopupBase {
           Rectangle { x: 64; y: 36; width: parent.width - 224; height: 8; color: Colors.outline_variant }
         }
       }
-      Text { text: "Scanning nearby networks…"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt }
+      Label { text: "Scanning nearby networks…"; font.pixelSize: Tokens.textCaption; color: Colors.text_alt }
     }
-    Text { visible: root.radioEnabled && !(root.scanning && root.networks.length === 0); text: "YOUR NETWORKS"; color: Colors.text_alt; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; font.weight: Font.DemiBold }
+    Label { visible: root.radioEnabled && !(root.scanning && root.networks.length === 0); text: "YOUR NETWORKS"; color: Colors.text_alt; font.pixelSize: Tokens.textCaption; font.weight: Font.DemiBold }
 
     Item {
       id: wifiViewport
@@ -177,10 +177,10 @@ PopupBase {
         id: wifiListContent
         width: wifiList.width - 8
         spacing: 8
-        Text { visible: !root.radioEnabled; width: parent.width; text: "Wi-Fi is turned off"; color: Tokens.mutedText; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12 }
-        Text { visible: root.scanning; width: parent.width; text: "Refreshing available networks..."; color: Tokens.mutedText; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12 }
+        Label { visible: !root.radioEnabled; width: parent.width; text: "Wi-Fi is turned off"; color: Tokens.mutedText; font.pixelSize: Tokens.textCaption }
+        Label { visible: root.scanning; width: parent.width; text: "Refreshing available networks..."; color: Tokens.mutedText; font.pixelSize: Tokens.textCaption }
         Repeater { model: root.networks; delegate: networkDelegate }
-        Text { visible: !root.scanning && root.availableNetworks.length === 0; text: "No available networks"; color: Tokens.mutedText; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12 }
+        Label { visible: !root.scanning && root.availableNetworks.length === 0; text: "No available networks"; color: Tokens.mutedText; font.pixelSize: Tokens.textCaption }
       }
       }
       Rectangle {
@@ -197,7 +197,7 @@ PopupBase {
       }
     }
 
-    Text { visible: root.errorText !== ""; width: parent.width; text: root.errorText; wrapMode: Text.Wrap; color: Tokens.errorText; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12 }
+    Label { visible: root.errorText !== ""; width: parent.width; text: root.errorText; wrapMode: Text.Wrap; color: Tokens.errorText; font.pixelSize: Tokens.textCaption }
       Row {
         width: parent.width
         spacing: 10

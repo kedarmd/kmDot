@@ -103,17 +103,17 @@ PopupBase {
     height: 528 + (root.errorText ? errorCard.height + 16 : 0)
     Row {
       spacing: 16
-      R1Icon { width: 28; height: 28; glyph: "\uf233"; font.pixelSize: 22; color: Colors.text; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; anchors.verticalCenter: parent.verticalCenter }
-      Text { text: "Server mode"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 24; font.weight: Font.DemiBold; color: Colors.text }
+      R1Icon { width: 28; height: 28; glyph: "\uf233"; font.pixelSize: Tokens.textTitle; color: Colors.text; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; anchors.verticalCenter: parent.verticalCenter }
+      Label { text: "Server mode"; font.pixelSize: Tokens.textTitle; font.weight: Font.DemiBold; }
     }
-    Text {
+    Label {
       y: 64; width: parent.width - 56
-      text: "Keep the laptop available"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 16; color: Colors.text
+      text: "Keep the laptop available"; font.pixelSize: Tokens.textSubtitle; 
     }
-    Text {
+    Label {
       y: 91; width: parent.width - 56
       text: "Sleep " + (root.inhibitor === "active" ? "blocked" : "allowed") + " · Screen follows idle"
-      font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt
+      font.pixelSize: Tokens.textCaption; color: Colors.text_alt
     }
     Rectangle {
       y: 68; anchors.right: parent.right; width: 48; height: 28; radius: 14
@@ -135,7 +135,7 @@ PopupBase {
         onClicked: root.toggleServerMode(true)
       }
     }
-    Text { y: 212; text: "SERVICES"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt }
+    Label { y: 212; text: "SERVICES"; font.pixelSize: Tokens.textCaption; color: Colors.text_alt }
     Column {
       y: 240; width: parent.width; spacing: 8
       Repeater {
@@ -145,12 +145,12 @@ PopupBase {
           required property var modelData
           width: parent.width; height: 72; radius: 16
           color: modelData.state === "active" ? Colors.primary_container : Colors.surface_alt
-          R1Icon { x: 16; width: 24; height: 24; anchors.verticalCenter: parent.verticalCenter; iconName: modelData.icon; font.pixelSize: 20; color: Colors.text; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-          Text { x: 56; y: 12; width: parent.width - 144; text: modelData.name; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14; font.weight: Font.DemiBold; color: Colors.text }
-          Text {
+          R1Icon { x: 16; width: 24; height: 24; anchors.verticalCenter: parent.verticalCenter; iconName: modelData.icon; font.pixelSize: Tokens.textHeading; color: Colors.text; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+          Label { x: 56; y: 12; width: parent.width - 144; text: modelData.name; font.weight: Font.DemiBold; }
+          Label {
             x: 56; y: 38; width: parent.width - 144
             text: (modelData.state === "active" ? "Running" : "Stopped") + " · " + modelData.detail
-            font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt; elide: Text.ElideRight
+            font.pixelSize: Tokens.textCaption; color: Colors.text_alt; elide: Text.ElideRight
           }
           PillButton {
             anchors { right: parent.right; rightMargin: 16; verticalCenter: parent.verticalCenter }
@@ -163,21 +163,21 @@ PopupBase {
     }
     Rectangle {
       y: 424; width: parent.width; height: 104; radius: 16; color: Colors.surface_alt
-      R1Icon { x: 16; y: 12; width: 24; height: 24; glyph: root.inhibitor === "active" ? "\uf023" : "\uf09c"; font.pixelSize: 20; color: Colors.text; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-      Text { x: 56; y: 16; text: "Sleep is " + (root.inhibitor === "active" ? "blocked" : "allowed"); font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14; color: Colors.text }
-      Text {
+      R1Icon { x: 16; y: 12; width: 24; height: 24; glyph: root.inhibitor === "active" ? "\uf023" : "\uf09c"; font.pixelSize: Tokens.textHeading; color: Colors.text; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+      Label { x: 56; y: 16; text: "Sleep is " + (root.inhibitor === "active" ? "blocked" : "allowed"); }
+      Label {
         x: 16; y: 48; width: parent.width - 32
         text: "Battery safeguards remain active.\nService controls are independent of the mode."
-        font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt; wrapMode: Text.WordWrap
+        font.pixelSize: Tokens.textCaption; color: Colors.text_alt; wrapMode: Text.WordWrap
       }
     }
     Rectangle {
       id: errorCard
       y: 544; width: parent.width; height: errorLabel.implicitHeight + 32; radius: 16; color: Colors.surface_alt; visible: !!root.errorText
-      Text {
+      Label {
         id: errorLabel
         x: 16; y: 16; width: parent.width - 32; text: root.errorText
-        font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14; color: Tokens.errorText; wrapMode: Text.Wrap
+        color: Tokens.errorText; wrapMode: Text.Wrap
       }
     }
   }
@@ -186,24 +186,24 @@ PopupBase {
     width: parent.width; height: 376
     Row {
       spacing: 16
-      R1Icon { width: 28; height: 28; iconName: "server"; font.pixelSize: 22; color: Colors.text; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; anchors.verticalCenter: parent.verticalCenter }
-      Text { text: "Server mode"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 24; font.weight: Font.DemiBold; color: Colors.text }
+      R1Icon { width: 28; height: 28; iconName: "server"; font.pixelSize: Tokens.textTitle; color: Colors.text; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter; anchors.verticalCenter: parent.verticalCenter }
+      Label { text: "Server mode"; font.pixelSize: Tokens.textTitle; font.weight: Font.DemiBold; }
     }
-    Text {
+    Label {
       y: 64; width: parent.width
       text: "Couldn't " + root.failedServiceAction + " " + (root.failedService === "jellyfin" ? "Jellyfin" : "Tailscale")
-      font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 20; font.weight: Font.DemiBold; color: Tokens.errorText; wrapMode: Text.WordWrap
+      font.pixelSize: Tokens.textHeading; font.weight: Font.DemiBold; color: Tokens.errorText; wrapMode: Text.WordWrap
     }
-    Text {
+    Label {
       y: 112; width: parent.width; height: 64
       text: "Server mode is still " + (root.on ? "on" : "off") + ". You can retry or leave the service unchanged.\n" + root.errorText
-      font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt; wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight
+      font.pixelSize: Tokens.textCaption; color: Colors.text_alt; wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight
     }
     Rectangle {
       y: 192; width: parent.width; height: 72; radius: 16; color: Colors.primary_container
-      R1Icon { x: 16; width: 24; height: 24; anchors.verticalCenter: parent.verticalCenter; iconName: root.failedService === "jellyfin" ? "globe" : "play-circle-outline"; font.pixelSize: 20; color: Colors.text; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-      Text { x: 56; y: 12; text: root.failedService === "jellyfin" ? "Tailscale" : "Jellyfin"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14; color: Colors.text }
-      Text { x: 56; y: 38; text: (root.failedService === "jellyfin" ? root.tailscale : root.jellyfin) === "active" ? "Running · Unaffected" : "Stopped · Unaffected"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt }
+      R1Icon { x: 16; width: 24; height: 24; anchors.verticalCenter: parent.verticalCenter; iconName: root.failedService === "jellyfin" ? "globe" : "play-circle-outline"; font.pixelSize: Tokens.textHeading; color: Colors.text; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+      Label { x: 56; y: 12; text: root.failedService === "jellyfin" ? "Tailscale" : "Jellyfin"; }
+      Label { x: 56; y: 38; text: (root.failedService === "jellyfin" ? root.tailscale : root.jellyfin) === "active" ? "Running · Unaffected" : "Stopped · Unaffected"; font.pixelSize: Tokens.textCaption; color: Colors.text_alt }
     }
     Row {
       y: 336; width: parent.width; spacing: 8

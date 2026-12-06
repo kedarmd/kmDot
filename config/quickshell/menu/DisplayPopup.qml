@@ -134,20 +134,20 @@ PopupBase {
       spacing: 12
       R1Icon {
         width: 24; height: 24; anchors.verticalCenter: parent.verticalCenter
-        iconName: "display"; font.pixelSize: 22; color: Colors.text
+        iconName: "display"; font.pixelSize: Tokens.textTitle; color: Colors.text
       }
-      Text {
+      Label {
         id: displayTitle
         anchors.verticalCenter: parent.verticalCenter
-        text: "Display"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 23
-        font.weight: Font.DemiBold; color: Colors.text
+        text: "Display"; font.pixelSize: Tokens.textTitle
+        font.weight: Font.DemiBold; 
       }
       Item { width: Math.max(0, parent.width - 36 - displayTitle.implicitWidth - 70); height: 1 }
-      Text {
+      Label {
         id: applyLabel
         width: 70; horizontalAlignment: Text.AlignRight; anchors.verticalCenter: parent.verticalCenter
         text: DisplayState.changeBusy ? "Applying…" : ""
-        font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.primary
+        font.pixelSize: Tokens.textCaption; color: Colors.primary
       }
     }
 
@@ -156,13 +156,13 @@ PopupBase {
       spacing: 8
       Row {
         width: parent.width; height: 18
-        Text { id: layoutLabel; text: "DISPLAY LAYOUT"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt }
+        Label { id: layoutLabel; text: "DISPLAY LAYOUT"; font.pixelSize: Tokens.textCaption; color: Colors.text_alt }
         Item { width: Math.max(0, parent.width - layoutLabel.implicitWidth - 180); height: 1 }
-        Text {
+        Label {
           id: dragHint
           width: 180; horizontalAlignment: Text.AlignRight
         text: root.canArrange ? "Drag a screen to reposition" : DisplayState.currentMode === "mirror" ? "Mirrored · arrange in Extend" : root.displays.length > 1 ? "Switch to Extend to arrange" : ""
-          font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10; color: Tokens.mutedText
+          font.pixelSize: Tokens.textCaption; color: Tokens.mutedText
         }
       }
       Rectangle {
@@ -203,22 +203,22 @@ PopupBase {
                 anchors.centerIn: parent
                 width: Math.max(1, parent.width - 12)
                 spacing: 3
-                Text {
+                Label {
                   width: parent.width; horizontalAlignment: Text.AlignHCenter
-                  text: String(index + 1); font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 22
+                  text: String(index + 1); font.pixelSize: Tokens.textTitle
                   color: screenTile.selected ? Colors.on_primary_container : Colors.text
                 }
-                Text {
+                Label {
                   width: parent.width; horizontalAlignment: Text.AlignHCenter
                   text: modelData.name; elide: Text.ElideRight
-                  font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10
+                  font.pixelSize: Tokens.textCaption
                   color: screenTile.selected ? Colors.on_primary_container : Colors.text_alt
                 }
-                Text {
+                Label {
                   visible: screenTile.height > 56
                   width: parent.width; horizontalAlignment: Text.AlignHCenter
                   text: modelData.width + " × " + modelData.height
-                  font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 9
+                  font.pixelSize: Tokens.textCaption
                   color: screenTile.selected ? Colors.on_primary_container : Tokens.mutedText
                 }
               }
@@ -248,10 +248,10 @@ PopupBase {
               }
             }
           }
-          Text {
+          Label {
             anchors.centerIn: parent
             visible: root.displays.length === 0
-            text: "No displays detected"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14; color: Colors.text_alt
+            text: "No displays detected"; color: Colors.text_alt
           }
         }
       }
@@ -261,26 +261,26 @@ PopupBase {
       width: parent.width; spacing: 4
       Row {
         width: parent.width
-        Text {
+        Label {
           id: selectedNameLabel
           width: parent.width - 70
           text: !root.selectedDisplay ? "No display selected"
             : /^(eDP|LVDS|DSI)/i.test(root.selectedDisplay.name) ? "Built-in display · " + root.selectedDisplay.name : root.selectedDisplay.name
-          font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 16; font.weight: Font.DemiBold
-          color: Colors.text; elide: Text.ElideRight
+          font.pixelSize: Tokens.textSubtitle; font.weight: Font.DemiBold
+          elide: Text.ElideRight
         }
         Item { width: Math.max(0, parent.width - selectedNameLabel.width - 70); height: 1 }
-        Text {
+        Label {
           id: displayStatus
           width: 70; horizontalAlignment: Text.AlignRight
           text: root.selectedDisplay ? (root.selectedDisplay.disabled ? "Disabled" : root.selectedDisplay.focused ? "This display" : "") : ""
-          font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 11
+          font.pixelSize: Tokens.textCaption
           color: root.selectedDisplay && root.selectedDisplay.disabled ? Tokens.mutedText : Colors.primary
         }
       }
-      Text {
+      Label {
         text: root.selectedDisplay ? root.selectedDisplay.width + " × " + root.selectedDisplay.height + " · " + root.selectedDisplay.refresh.toFixed(2) + " Hz" : ""
-        font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt
+        font.pixelSize: Tokens.textCaption; color: Colors.text_alt
       }
     }
 
@@ -288,7 +288,7 @@ PopupBase {
       id: resolutionSection
       width: parent.width; spacing: 8
       z: root.resolutionOpen ? 10 : 0
-      Text { text: "RESOLUTION · REFRESH RATE"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt }
+      Label { text: "RESOLUTION · REFRESH RATE"; font.pixelSize: Tokens.textCaption; color: Colors.text_alt }
       Item {
         id: resolutionControl
         width: parent.width
@@ -297,20 +297,19 @@ PopupBase {
           anchors.fill: parent
           radius: 8; color: Colors.surface_alt
           border.width: 1; border.color: root.resolutionOpen ? Colors.focus : Colors.outline_variant
-          Text {
+          Label {
             anchors.left: parent.left; anchors.leftMargin: 14; anchors.verticalCenter: parent.verticalCenter
             text: root.selectedDisplay ? root.selectedDisplay.width + " × " + root.selectedDisplay.height : "No display selected"
-            font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14; color: Colors.text
           }
-          Text {
+          Label {
             anchors.right: parent.right; anchors.rightMargin: 40; anchors.verticalCenter: parent.verticalCenter
             text: root.selectedDisplay ? root.selectedDisplay.refresh.toFixed(2) + " Hz" : ""
-            font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14; color: Colors.text_alt
+            color: Colors.text_alt
           }
           R1Icon {
             anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter
             glyph: "\uf078"; rotation: root.resolutionOpen ? 180 : 0
-            font.family: "JetBrainsMono Nerd Font Propo"; font.pixelSize: 14; color: Colors.text_alt
+            font.family: Tokens.fontGlyph; font.pixelSize: Tokens.textBody; color: Colors.text_alt
             Behavior on rotation { NumberAnimation { duration: Tokens.motionFast; easing.type: Tokens.motionEasing } }
           }
           MouseArea { anchors.fill: parent; enabled: !!root.selectedDisplay && !DisplayState.changeBusy; onClicked: root.resolutionOpen = !root.resolutionOpen }
@@ -336,20 +335,20 @@ PopupBase {
                 anchors.fill: parent; radius: 8
                 color: parent.hovered || (parent.chosen && root.hoveredModeIndex < 0) ? Colors.surface_alt : "transparent"
               }
-              Text {
+              Label {
                 anchors.left: parent.left; anchors.leftMargin: 12; anchors.verticalCenter: parent.verticalCenter
                 text: modelData.width + " × " + modelData.height
-                font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13; color: parent.chosen ? Colors.text : Colors.text_alt
+                color: parent.chosen ? Colors.text : Colors.text_alt
               }
-              Text {
+              Label {
                 anchors.right: parent.right; anchors.rightMargin: parent.chosen ? 34 : 12; anchors.verticalCenter: parent.verticalCenter
                 text: modelData.refresh.toFixed(2) + " Hz"
-                font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13; color: parent.chosen ? Colors.text : Colors.text_alt
+                color: parent.chosen ? Colors.text : Colors.text_alt
               }
               R1Icon {
                 anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter
                 visible: parent.chosen; glyph: "\uf00c"
-                font.family: "JetBrainsMono Nerd Font Propo"; font.pixelSize: 12; color: Colors.primary
+                font.family: Tokens.fontGlyph; font.pixelSize: Tokens.textCaption; color: Colors.primary
               }
               MouseArea {
                 id: modeMouse
@@ -370,13 +369,12 @@ PopupBase {
       width: parent.width; spacing: 8
       Row {
         width: parent.width
-        Text { id: brightnessLabel; text: "BRIGHTNESS"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt }
+        Label { id: brightnessLabel; text: "BRIGHTNESS"; font.pixelSize: Tokens.textCaption; color: Colors.text_alt }
         Item { width: Math.max(0, parent.width - brightnessLabel.implicitWidth - 90); height: 1 }
-        Text {
+        Label {
           id: brightnessValue
           width: 90; horizontalAlignment: Text.AlignRight
           text: root.selectedDisplay && DisplayState.selectedHasBacklight ? DisplayState.percentFor(DisplayState.selectedDevice) + "%" : "Unavailable"
-          font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14
           color: root.selectedDisplay && DisplayState.selectedHasBacklight ? Colors.primary : Tokens.mutedText
         }
       }
@@ -402,7 +400,7 @@ PopupBase {
 
     Column {
       width: parent.width; spacing: 8
-      Text { text: "SCALE"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt }
+      Label { text: "SCALE"; font.pixelSize: Tokens.textCaption; color: Colors.text_alt }
       Row {
         width: parent.width; spacing: 8
         Repeater {
@@ -423,7 +421,7 @@ PopupBase {
 
     Column {
       width: parent.width; spacing: 8
-      Text { text: "DISPLAY MODE"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt }
+      Label { text: "DISPLAY MODE"; font.pixelSize: Tokens.textCaption; color: Colors.text_alt }
       Row {
         width: parent.width; spacing: 8
         Repeater {
@@ -450,11 +448,11 @@ PopupBase {
       }
     }
 
-    Text {
+    Label {
       visible: DisplayState.changeError !== ""
       width: parent.width; wrapMode: Text.WordWrap
       text: DisplayState.changeError
-      font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Tokens.errorText
+      font.pixelSize: Tokens.textCaption; color: Tokens.errorText
     }
   }
 }

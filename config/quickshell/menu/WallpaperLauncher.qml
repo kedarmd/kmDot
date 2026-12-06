@@ -243,14 +243,14 @@ Item {
         }
       }
 
-      Text {
+      Label {
         id: sectionLabel
         objectName: "wallpaperLauncherSection"
         anchors { top: header.bottom; left: parent.left; topMargin: 8; leftMargin: 24 }
         height: 30
         text: "WALLPAPERS"
         font.family: root.uiFont
-        font.pixelSize: 11
+        font.pixelSize: Tokens.textCaption
         font.weight: Font.DemiBold
         font.letterSpacing: 0.7
         color: Colors.text_alt
@@ -269,19 +269,18 @@ Item {
         Column {
           anchors { left: parent.left; leftMargin: 56; right: closeButton.left; rightMargin: 14; verticalCenter: parent.verticalCenter }
           spacing: 2
-          Text {
+          Label {
             width: parent.width
             text: "Wallpapers"
             font.family: root.uiFont
-            font.pixelSize: 17
-            color: Colors.text
+            font.pixelSize: Tokens.textSubtitle
             elide: Text.ElideRight
           }
-          Text {
+          Label {
             width: parent.width
             text: root.subtitle()
             font.family: root.uiFont
-            font.pixelSize: 12
+            font.pixelSize: Tokens.textCaption
             color: Colors.text_alt
             elide: Text.ElideRight
           }
@@ -388,34 +387,33 @@ Item {
                 radius: 14
                 color: Colors.surface_highest
 
-                Text {
+                Label {
                   id: activeLabel
                   anchors.centerIn: parent
                   text: "Active"
                   font.family: root.uiFont
-                  font.pixelSize: 12
+                  font.pixelSize: Tokens.textCaption
                   font.weight: Font.Bold
                   color: Colors.text_alt
                 }
               }
             }
 
-            Text {
+            Label {
               anchors { top: parent.top; left: parent.left; right: parent.right; topMargin: 106; leftMargin: 10; rightMargin: 10 }
               text: modelData.label
               elide: Text.ElideRight
               font.family: root.uiFont
-              font.pixelSize: 13
               font.weight: root.selectedIndex === index ? Font.Bold : Font.Normal
               color: root.selectedIndex === index ? Colors.on_primary_container : Colors.text_alt
             }
 
-            Text {
+            Label {
               anchors { top: parent.top; left: parent.left; right: parent.right; topMargin: 128; leftMargin: 10; rightMargin: 10 }
               text: modelData.meta
               elide: Text.ElideRight
               font.family: root.uiFont
-              font.pixelSize: 11
+              font.pixelSize: Tokens.textCaption
               color: root.selectedIndex === index ? Colors.on_primary_container : Colors.text_alt
             }
 
@@ -437,25 +435,21 @@ Item {
         R1Icon {
           anchors.horizontalCenter: parent.horizontalCenter
           iconName: "palette"
-          font.pixelSize: 24
+          font.pixelSize: Tokens.textTitle
           color: Tokens.mutedText
         }
 
-        Text {
+        Label {
           anchors.horizontalCenter: parent.horizontalCenter
           text: "No wallpapers for this theme"
-          font.pixelSize: 14
-          font.family: "JetBrainsMono Nerd Font"
           color: Tokens.mutedText
         }
       }
 
-      Text {
+      Label {
         anchors.centerIn: grid
         visible: root.loading
         text: "Loading wallpapers…"
-        font.family: "JetBrainsMono Nerd Font"
-        font.pixelSize: 14
         color: Colors.text_alt
       }
 
@@ -482,11 +476,11 @@ Item {
           anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
           spacing: 8
           Cast.BrandMark { width: 18; height: 18; anchors.verticalCenter: parent.verticalCenter }
-          Text {
+          Label {
             anchors.verticalCenter: parent.verticalCenter
             text: "Wallpapers · " + root.resultCount
             font.family: root.uiFont
-            font.pixelSize: 12
+            font.pixelSize: Tokens.textCaption
             color: Colors.text_alt
           }
         }
@@ -494,10 +488,10 @@ Item {
         Row {
           anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
           spacing: 8
-          Text { anchors.verticalCenter: parent.verticalCenter; text: "Navigate"; font.family: root.uiFont; font.pixelSize: 12; color: Colors.text_alt }
+          Label { anchors.verticalCenter: parent.verticalCenter; text: "Navigate"; font.family: root.uiFont; font.pixelSize: Tokens.textCaption; color: Colors.text_alt }
           Cast.KeyHint { anchors.verticalCenter: parent.verticalCenter; keys: "↑ ↓ ← →"; color: Colors.text; fontFamily: root.uiFont }
           Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 1; height: 14; color: Colors.divider }
-          Text { anchors.verticalCenter: parent.verticalCenter; text: "Apply"; font.family: root.uiFont; font.pixelSize: 12; color: Colors.text }
+          Label { anchors.verticalCenter: parent.verticalCenter; text: "Apply"; font.family: root.uiFont; font.pixelSize: Tokens.textCaption; }
           Cast.KeyHint { anchors.verticalCenter: parent.verticalCenter; keys: "↵"; color: Colors.text; fontFamily: root.uiFont }
         }
       }

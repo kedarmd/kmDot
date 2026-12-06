@@ -84,10 +84,10 @@ PopupBase {
       border.width: modelData.connected || busy ? 0 : 1
       border.color: Colors.device_inactive_outline
       Row { anchors.fill: parent; anchors.margins: 16; spacing: 16
-        R1Icon { glyph: modelData.icon; color: Colors.text_alt; font.family: "JetBrainsMono Nerd Font Propo"; font.pixelSize: 16; anchors.verticalCenter: parent.verticalCenter }
+        R1Icon { glyph: modelData.icon; color: Colors.text_alt; font.family: Tokens.fontGlyph; font.pixelSize: Tokens.textSubtitle; anchors.verticalCenter: parent.verticalCenter }
         Column { width: parent.width - 72; anchors.verticalCenter: parent.verticalCenter
-          Text { width: parent.width; text: modelData.name; color: busy ? Tokens.on_primary_container : Colors.text; elide: Text.ElideRight; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14; font.weight: Font.DemiBold }
-          Text { width: parent.width; text: root.deviceSubtitle(modelData); color: busy ? Tokens.on_primary_container : modelData.connected ? Colors.success : Colors.text_alt; elide: Text.ElideRight; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12 }
+          Label { width: parent.width; text: modelData.name; color: busy ? Tokens.on_primary_container : Colors.text; elide: Text.ElideRight; font.weight: Font.DemiBold }
+          Label { width: parent.width; text: root.deviceSubtitle(modelData); color: busy ? Tokens.on_primary_container : modelData.connected ? Colors.success : Colors.text_alt; elide: Text.ElideRight; font.pixelSize: Tokens.textCaption }
         }
         LoadingSpinner { visible: root.busyPath === modelData.path; color: Tokens.on_primary_container; size: 16; anchors.verticalCenter: parent.verticalCenter }
       }
@@ -99,8 +99,8 @@ PopupBase {
         anchors.verticalCenter: parent.verticalCenter
         glyph: "\uf00c"
         color: Colors.success
-        font.family: "JetBrainsMono Nerd Font Propo"
-        font.pixelSize: 13
+        font.family: Tokens.fontGlyph
+        font.pixelSize: Tokens.textBody
       }
     }
   }
@@ -109,8 +109,8 @@ PopupBase {
     width: parent.width; spacing: 12
     Row {
       width: parent.width; spacing: 10
-      R1Icon { id: bluetoothIcon; iconName: !root.radioEnabled ? "bluetooth-off" : root.connectedDevices.length > 0 ? "bluetooth-connected" : "bluetooth-on"; font.pixelSize: 24; color: Colors.primary }
-      Text { id: titleText; text: "Bluetooth"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 24; font.weight: Font.DemiBold; color: Colors.text; anchors.verticalCenter: parent.verticalCenter }
+      R1Icon { id: bluetoothIcon; iconName: !root.radioEnabled ? "bluetooth-off" : root.connectedDevices.length > 0 ? "bluetooth-connected" : "bluetooth-on"; font.pixelSize: Tokens.textTitle; color: Colors.primary }
+      Label { id: titleText; text: "Bluetooth"; font.pixelSize: Tokens.textTitle; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
     }
     Row {
       width: parent.width
@@ -119,8 +119,8 @@ PopupBase {
         width: parent.width - 64
         anchors.verticalCenter: parent.verticalCenter
         spacing: 4
-        Text { text: root.radioEnabled ? "Bluetooth is on" : "Bluetooth is off"; color: Colors.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 16; font.weight: Font.DemiBold }
-        Text { text: root.radioEnabled ? "Visible while this panel is open" : "Nearby devices are unavailable"; color: Colors.text_alt; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12 }
+        Label { text: root.radioEnabled ? "Bluetooth is on" : "Bluetooth is off"; font.pixelSize: Tokens.textSubtitle; font.weight: Font.DemiBold }
+        Label { text: root.radioEnabled ? "Visible while this panel is open" : "Nearby devices are unavailable"; color: Colors.text_alt; font.pixelSize: Tokens.textCaption }
       }
       Rectangle {
         width: 52; height: 32; radius: 16
@@ -134,7 +134,7 @@ PopupBase {
       }
     }
 
-    Text { text: "YOUR DEVICES"; color: Colors.text_alt; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; font.weight: Font.DemiBold }
+    Label { text: "YOUR DEVICES"; color: Colors.text_alt; font.pixelSize: Tokens.textCaption; font.weight: Font.DemiBold }
 
     Item {
       id: bluetoothViewport
@@ -152,9 +152,9 @@ PopupBase {
         id: bluetoothListContent
         width: bluetoothList.width - 8
         spacing: 8
-        Text { visible: !root.adapter; text: "No Bluetooth adapter"; color: Tokens.mutedText; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12 }
+        Label { visible: !root.adapter; text: "No Bluetooth adapter"; color: Tokens.mutedText; font.pixelSize: Tokens.textCaption }
         Repeater { model: root.devices; delegate: deviceDelegate }
-        Text { visible: root.devices.length === 0; text: root.radioEnabled && root.discovering ? "Scanning for devices..." : (root.radioEnabled ? "No devices found" : "Bluetooth is turned off"); color: Tokens.mutedText; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12 }
+        Label { visible: root.devices.length === 0; text: root.radioEnabled && root.discovering ? "Scanning for devices..." : (root.radioEnabled ? "No devices found" : "Bluetooth is turned off"); color: Tokens.mutedText; font.pixelSize: Tokens.textCaption }
       }
       }
       Rectangle {
@@ -170,7 +170,7 @@ PopupBase {
         height: Math.max(24, bluetoothList.height * bluetoothList.height / bluetoothList.contentHeight)
       }
     }
-    Text { visible: root.errorText !== ""; width: parent.width; text: root.errorText; wrapMode: Text.Wrap; color: Tokens.errorText; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12 }
+    Label { visible: root.errorText !== ""; width: parent.width; text: root.errorText; wrapMode: Text.Wrap; color: Tokens.errorText; font.pixelSize: Tokens.textCaption }
   }
 
   bottomContent: PillButton {

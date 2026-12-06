@@ -139,7 +139,7 @@ Item {
           anchors.fill: parent
           visible: !disc.artImageReady
           Rectangle { anchors.fill: parent; radius: 16; color: Tokens.primaryContainer }
-          R1Icon { anchors.centerIn: parent; glyph: "\uf001"; font.family: "JetBrainsMono Nerd Font Propo"; font.pixelSize: 24; color: Colors.primary }
+          R1Icon { anchors.centerIn: parent; glyph: "\uf001"; font.family: Tokens.fontGlyph; font.pixelSize: Tokens.textTitle; color: Colors.primary }
         }
 
         Image {
@@ -184,22 +184,20 @@ Item {
 
   }
 
-  Text {
+  Label {
     id: titleLine
     x: 88
     y: 0
     width: root.width - 88
     height: 30
     text: root.title
-    font.family: "JetBrainsMono Nerd Font"
-    font.pixelSize: 20
+    font.pixelSize: Tokens.textHeading
     font.weight: Font.DemiBold
-    color: Colors.text
     elide: Text.ElideRight
     verticalAlignment: Text.AlignVCenter
   }
 
-  Text {
+  Label {
     id: artistLine
     x: 88
     y: 34
@@ -207,8 +205,7 @@ Item {
     height: 18
     visible: root.artist !== "" || root.album !== ""
     text: root.artist + (root.artist !== "" && root.album !== "" ? " · " : "") + root.album
-    font.family: "JetBrainsMono Nerd Font"
-    font.pixelSize: 12
+    font.pixelSize: Tokens.textCaption
     color: Colors.text_alt
     elide: Text.ElideRight
     verticalAlignment: Text.AlignVCenter
@@ -236,8 +233,8 @@ Item {
           anchors.centerIn: parent
           glyph: modelData.glyph
           color: Colors.text
-          font.family: "JetBrainsMono Nerd Font Propo"
-          font.pixelSize: 16
+          font.family: Tokens.fontGlyph
+          font.pixelSize: Tokens.textSubtitle
         }
         MouseArea {
           anchors.fill: parent
@@ -279,13 +276,11 @@ Item {
       color: Colors.surface_highest
       border.width: 1
       border.color: Colors.border
-      Text {
+      Label {
         id: hoverTime
         anchors.centerIn: parent
         text: root.formatTime(root.hoverSeconds)
-        color: Colors.text
-        font.family: "JetBrainsMono Nerd Font"
-        font.pixelSize: 11
+        font.pixelSize: Tokens.textCaption
       }
     }
     MouseArea {
@@ -311,19 +306,17 @@ Item {
     y: 122
     width: root.width
     height: 16
-    Text {
+    Label {
       text: root.timelineAvailable ? root.formatTime(root.positionSeconds) : "--:--"
       color: Colors.text_alt
-      font.family: "JetBrainsMono Nerd Font"
-      font.pixelSize: 11
+      font.pixelSize: Tokens.textCaption
       anchors.left: parent.left
       anchors.verticalCenter: parent.verticalCenter
     }
-    Text {
+    Label {
       text: root.trackLength > 0 ? root.formatTime(root.trackLength) : "--:--"
       color: Colors.text_alt
-      font.family: "JetBrainsMono Nerd Font"
-      font.pixelSize: 11
+      font.pixelSize: Tokens.textCaption
       anchors.right: parent.right
       anchors.verticalCenter: parent.verticalCenter
     }

@@ -90,12 +90,11 @@ Item {
     width: parent.width
     height: 24
 
-    Text {
+    Label {
       width: parent.width - 56 - ((!root.nodeReady || root.active || root.switching) ? 76 : 0)
       text: root.shownName
       color: root.shownActive ? Colors.text : Colors.text_alt
-      font.family: "JetBrainsMono Nerd Font"
-      font.pixelSize: 16
+      font.pixelSize: Tokens.textSubtitle
       font.weight: Font.DemiBold
       elide: Text.ElideRight
       verticalAlignment: Text.AlignVCenter
@@ -109,24 +108,22 @@ Item {
       visible: !root.nodeReady || root.active || root.switching
       anchors.verticalCenter: parent.verticalCenter
 
-      Text {
+      Label {
         anchors.fill: parent
         text: !root.nodeReady ? "Updating…" : (root.switching && !root.active ? "Switching…" : "Default")
         color: root.nodeReady ? Colors.on_pill : Colors.text_alt
-        font.family: "JetBrainsMono Nerd Font"
-        font.pixelSize: 12
+        font.pixelSize: Tokens.textCaption
         font.weight: Font.DemiBold
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
       }
     }
 
-    Text {
+    Label {
       width: 56
       text: Math.round(root.shownLevel * 100) + "%"
       color: root.shownMuted ? Colors.warning : Colors.primary
-      font.family: "JetBrainsMono Nerd Font"
-      font.pixelSize: 12
+      font.pixelSize: Tokens.textCaption
       horizontalAlignment: Text.AlignRight
       verticalAlignment: Text.AlignVCenter
     }

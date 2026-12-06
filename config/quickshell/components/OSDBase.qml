@@ -87,24 +87,20 @@ PanelWindow {
       width: 24
       height: 24
       iconName: root.iconName
-      font.pixelSize: 24
+      font.pixelSize: Tokens.textTitle
       color: root.isMuted ? Colors.warning : Colors.primary
     }
 
-    Text {
+    Label {
       anchors { left: glyph.right; leftMargin: 12; verticalCenter: glyph.verticalCenter }
       text: root.kind === "volume" ? "Volume" : root.kind === "microphone" ? "Microphone" : "Brightness"
       color: Colors.text_alt
-      font.family: "JetBrainsMono Nerd Font"
-      font.pixelSize: 13
       font.weight: Font.Medium
     }
-    Text {
+    Label {
       anchors { right: parent.right; rightMargin: 20; verticalCenter: glyph.verticalCenter }
       text: root.isMuted ? "Muted" : root.kind === "microphone" ? "On" : Math.round(root.amount * 100) + "%"
-      color: Colors.text
-      font.family: "JetBrainsMono Nerd Font"
-      font.pixelSize: 16
+      font.pixelSize: Tokens.textSubtitle
       font.weight: Font.DemiBold
     }
     Rectangle {

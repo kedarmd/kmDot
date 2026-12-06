@@ -46,8 +46,8 @@ Item {
       anchors.centerIn: parent
       glyph: "\uf105"
       rotation: root.open ? 0 : 180
-      font.family: "JetBrainsMono Nerd Font Propo"
-      font.pixelSize: 20
+      font.family: Tokens.fontGlyph
+      font.pixelSize: Tokens.textHeading
       color: root.open ? Tokens.on_primary_container : Colors.text
     }
 

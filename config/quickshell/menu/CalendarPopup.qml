@@ -227,13 +227,13 @@ PopupBase {
 
     Row {
       spacing: 16
-      R1Icon { glyph: "\uf073"; font.family: "JetBrainsMono Nerd Font Propo"; font.pixelSize: 24; color: Colors.text; anchors.verticalCenter: parent.verticalCenter }
-      Text { text: root.monthTitle(); font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 24; font.weight: Font.DemiBold; color: Colors.text }
+      R1Icon { glyph: "\uf073"; font.family: Tokens.fontGlyph; font.pixelSize: Tokens.textTitle; color: Colors.text; anchors.verticalCenter: parent.verticalCenter }
+      Label { text: root.monthTitle(); font.pixelSize: Tokens.textTitle; font.weight: Font.DemiBold; }
     }
-    Text {
+    Label {
       y: 68; width: parent.width - 112
       text: root.weekdays[root.today.getDay()] + ", " + root.months[root.today.getMonth()] + " " + root.today.getDate()
-      font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14; color: Colors.text_alt; elide: Text.ElideRight
+      color: Colors.text_alt; elide: Text.ElideRight
     }
     Row {
       y: 60; anchors.right: parent.right; spacing: 24
@@ -251,10 +251,10 @@ PopupBase {
       y: 120; width: parent.width
       Repeater {
         model: ["S", "M", "T", "W", "T", "F", "S"]
-        Text {
+        Label {
           required property var modelData
           width: parent.width / 7; height: 20; text: modelData
-          font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt; horizontalAlignment: Text.AlignHCenter
+          font.pixelSize: Tokens.textCaption; color: Colors.text_alt; horizontalAlignment: Text.AlignHCenter
         }
       }
     }
@@ -269,9 +269,8 @@ PopupBase {
             anchors.centerIn: parent; width: 40; height: 40; radius: 20
             color: modelData.isToday ? Colors.control : modelData.isSelected ? Colors.primary_container : "transparent"
           }
-          Text {
+          Label {
             anchors.centerIn: parent; text: modelData.date.getDate()
-            font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14
             color: modelData.isToday ? Colors.on_control : modelData.isSelected ? Colors.on_primary_container : modelData.inMonth ? Colors.text : Colors.text_alt
             opacity: modelData.inMonth ? 1 : 0.6
             font.weight: modelData.isToday || modelData.isSelected ? Font.DemiBold : Font.Normal
@@ -294,9 +293,9 @@ PopupBase {
       }
     }
     Rectangle { y: 432; width: parent.width; height: 1; color: Colors.divider }
-    Text {
+    Label {
       y: 456; width: parent.width; text: root.selectedTitle().toUpperCase()
-      font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt
+      font.pixelSize: Tokens.textCaption; color: Colors.text_alt
     }
     Flickable {
       id: agenda
@@ -312,22 +311,22 @@ PopupBase {
             required property int index
             width: parent.width; height: 56
             Rectangle { width: 4; height: parent.height; color: index % 2 === 0 ? Colors.primary_alt : Colors.accent }
-            Text {
+            Label {
               x: 16; width: parent.width - 16; text: root.eventTime(modelData)
-              font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt
+              font.pixelSize: Tokens.textCaption; color: Colors.text_alt
             }
             Item {
               id: titleClip
               x: 16; y: 24; width: parent.width - 16; height: 24; clip: true
               property bool marquee: false
-              Text {
+              Label {
                 id: shortTitle
                 width: parent.width; visible: !titleClip.marquee
-                text: modelData.t; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 16; color: Colors.text; elide: Text.ElideRight
+                text: modelData.t; font.pixelSize: Tokens.textSubtitle; elide: Text.ElideRight
               }
-              Text {
+              Label {
                 id: longTitle
-                visible: titleClip.marquee; text: modelData.t; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 16; color: Colors.text
+                visible: titleClip.marquee; text: modelData.t; font.pixelSize: Tokens.textSubtitle; 
               }
               MouseArea {
                 anchors.fill: parent; hoverEnabled: true
@@ -341,9 +340,9 @@ PopupBase {
             }
           }
         }
-        Text {
+        Label {
           visible: root.dayEvents(root.selectedDay).length === 0
-          text: "No events"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14; color: Colors.text_alt
+          text: "No events"; color: Colors.text_alt
         }
       }
       Rectangle {
@@ -356,9 +355,9 @@ PopupBase {
   }
   bottomContent: Item {
     width: parent.width; height: 40
-    Text {
+    Label {
       anchors.verticalCenter: parent.verticalCenter; width: parent.width - 136
-      text: root.syncText; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt; elide: Text.ElideRight
+      text: root.syncText; font.pixelSize: Tokens.textCaption; color: Colors.text_alt; elide: Text.ElideRight
     }
     PillButton {
       anchors { right: parent.right; verticalCenter: parent.verticalCenter }

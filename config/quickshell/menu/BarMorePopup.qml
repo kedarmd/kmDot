@@ -25,11 +25,9 @@ PopupBase {
     Bluetooth { id: bluetooth; popupRef: root.scope.bluetoothDropdown }
   }
 
-  Text {
+  Label {
     text: "More controls"
-    color: Colors.text
-    font.family: "JetBrainsMono Nerd Font"
-    font.pixelSize: 16
+    font.pixelSize: Tokens.textSubtitle
     font.weight: Font.DemiBold
   }
   Column {

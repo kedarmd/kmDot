@@ -26,8 +26,8 @@ Item {
       id: label
       anchors.centerIn: parent
       iconName: root.dndOn ? "bell-off" : "bell"
-      font.family: "JetBrainsMono Nerd Font Propo"
-      font.pixelSize: 20
+      font.family: Tokens.fontGlyph
+      font.pixelSize: Tokens.textHeading
       color: dndOn || root.panelOpened ? Tokens.on_primary_container
            : Colors.text_alt
     }

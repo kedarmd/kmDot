@@ -175,8 +175,8 @@ PopupBase {
     Row {
       width: parent.width
       spacing: 12
-      R1Icon { glyph: root.batteryGlyph(); font.pixelSize: 20; color: Colors.primary; anchors.verticalCenter: parent.verticalCenter }
-      Text { text: "Battery"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 20; font.weight: Font.DemiBold; color: Colors.text; anchors.verticalCenter: parent.verticalCenter }
+      R1Icon { glyph: root.batteryGlyph(); font.pixelSize: Tokens.textHeading; color: Colors.primary; anchors.verticalCenter: parent.verticalCenter }
+      Label { text: "Battery"; font.pixelSize: Tokens.textHeading; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
     }
 
     Column {
@@ -184,18 +184,18 @@ PopupBase {
       spacing: 4
       Row {
         spacing: 8
-        Text { id: percentValue; text: root.present ? root.percent.toString() : "—"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 44; font.weight: Font.DemiBold; color: root.charging ? Colors.success : Colors.text }
-        Text { text: "%"; visible: root.present; anchors.baseline: percentValue.baseline; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 24; color: root.charging ? Colors.success : Colors.text_alt }
+        Label { id: percentValue; text: root.present ? root.percent.toString() : "—"; font.pixelSize: Tokens.textDisplay; font.weight: Font.DemiBold; color: root.charging ? Colors.success : Colors.text }
+        Label { text: "%"; visible: root.present; anchors.baseline: percentValue.baseline; font.pixelSize: Tokens.textTitle; color: root.charging ? Colors.success : Colors.text_alt }
       }
-      Text {
+      Label {
         width: parent.width
         text: !root.present ? "No battery detected" : root.charging ? "Charging" : (root.full ? "Fully charged" : "Until your next recharge")
-        font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 16; font.weight: root.charging ? Font.DemiBold : Font.Normal; color: Colors.text
+        font.pixelSize: Tokens.textSubtitle; font.weight: root.charging ? Font.DemiBold : Font.Normal; 
       }
-      Text {
+      Label {
         width: parent.width
         text: "About " + (root.formatTime(root.charging ? battery.timeToFull : battery.timeToEmpty) || "—") + (root.charging ? " until full · Charging at " : " remaining · Using ") + root.rate.toFixed(1) + " W"
-        font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt
+        font.pixelSize: Tokens.textCaption; color: Colors.text_alt
         visible: root.present && !root.full
       }
     }
@@ -210,15 +210,15 @@ PopupBase {
         id: chartColumn
         anchors { left: parent.left; right: parent.right; top: parent.top; margins: 16 }
         spacing: 8
-        Text { text: "LAST 12 HOURS"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt }
+        Label { text: "LAST 12 HOURS"; font.pixelSize: Tokens.textCaption; color: Colors.text_alt }
         Item {
           width: parent.width
           height: 102
-          Text {
+          Label {
             anchors.centerIn: parent
             visible: root.points.length < 2
             text: "No charge history yet"
-            font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt
+            font.pixelSize: Tokens.textCaption; color: Colors.text_alt
           }
           Row {
             anchors.fill: parent
@@ -227,11 +227,11 @@ PopupBase {
               width: 24
               height: parent.height - 8
               spacing: 0
-              Text { text: "100"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt }
+              Label { text: "100"; font.pixelSize: Tokens.textCaption; color: Colors.text_alt }
               Item { width: 1; height: 14 }
-              Text { text: "50"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt }
+              Label { text: "50"; font.pixelSize: Tokens.textCaption; color: Colors.text_alt }
               Item { width: 1; height: 14 }
-              Text { text: "0"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt }
+              Label { text: "0"; font.pixelSize: Tokens.textCaption; color: Colors.text_alt }
             }
             Canvas {
               id: graphCanvas
@@ -259,7 +259,7 @@ PopupBase {
                 ctx.strokeStyle = Colors.primary; ctx.lineWidth = 2; ctx.stroke()
                 const last = pts[pts.length - 1], lx = X(last.epoch), ly = Y(last.pct)
                 ctx.fillStyle = Colors.primary; ctx.beginPath(); ctx.arc(lx, ly, 2, 0, Math.PI * 2); ctx.fill()
-                ctx.font = '11px "JetBrainsMono Nerd Font"'; ctx.fillStyle = Colors.primary
+                ctx.font = Tokens.textCaption + 'px "' + Tokens.fontUi + '"'; ctx.fillStyle = Colors.primary
                 ctx.fillText(Math.round(last.pct) + "%", Math.max(2, Math.min(width - 30, lx - 18)), Math.min(height - 1, ly + 18))
               }
             }
@@ -267,14 +267,14 @@ PopupBase {
         }
         Row {
           width: parent.width
-          Text { id: startTimeText; text: root.points.length > 0 ? root.hhmm(root.points[0].epoch) : ""; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt }
+          Label { id: startTimeText; text: root.points.length > 0 ? root.hhmm(root.points[0].epoch) : ""; font.pixelSize: Tokens.textCaption; color: Colors.text_alt }
           Item { width: parent.width - startTimeText.implicitWidth - nowText.implicitWidth; height: 1 }
-          Text { id: nowText; text: "Now"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt }
+          Label { id: nowText; text: "Now"; font.pixelSize: Tokens.textCaption; color: Colors.text_alt }
         }
       }
     }
 
-    Text { width: parent.width; text: "POWER PROFILE"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt }
+    Label { width: parent.width; text: "POWER PROFILE"; font.pixelSize: Tokens.textCaption; color: Colors.text_alt }
     Row {
       width: parent.width
       spacing: 8
@@ -282,10 +282,10 @@ PopupBase {
       PillButton { buttonStyle: "pill"; width: (parent.width - 16) / 3; height: 34; filled: true; active: root.isProfileActive(PowerProfile.Balanced); text: "Balanced"; textSize: 13; onClicked: PowerProfiles.profile = PowerProfile.Balanced }
       PillButton { buttonStyle: "pill"; width: (parent.width - 16) / 3; height: 34; filled: true; active: root.isProfileActive(PowerProfile.Performance); enabled: PowerProfiles.hasPerformanceProfile; text: "Performance"; textSize: 13; onClicked: PowerProfiles.profile = PowerProfile.Performance }
     }
-    Text {
+    Label {
       width: parent.width
       text: !PowerProfiles.hasPerformanceProfile ? "Performance is unavailable on this device." : PowerProfiles.profile === PowerProfile.PowerSaver ? "Lower power use for longer battery life." : PowerProfiles.profile === PowerProfile.Performance ? "More power for demanding tasks." : "Balanced power for everyday work."
-      font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt
+      font.pixelSize: Tokens.textCaption; color: Colors.text_alt
     }
   }
 }

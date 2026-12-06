@@ -112,19 +112,18 @@ PopupBase {
         height: 26
         anchors { left: parent.left; verticalCenter: parent.verticalCenter }
         glyph: root.titleGlyph
-        font.pixelSize: 20
+        font.pixelSize: Tokens.textHeading
         color: root.titleGlyphColor
       }
-      Text {
+      Label {
         id: titleText
         anchors { left: titleIcon.right; right: escapeButton.left; verticalCenter: parent.verticalCenter; leftMargin: 10; rightMargin: 12 }
         text: root.title
         textFormat: Text.PlainText
         elide: Text.ElideRight
         font.family: root.uiFont
-        font.pixelSize: 17
+        font.pixelSize: Tokens.textSubtitle
         font.weight: Font.Medium
-        color: Colors.text
       }
       Item {
         id: escapeButton
@@ -136,7 +135,7 @@ PopupBase {
       }
     }
 
-    Text {
+    Label {
       objectName: "confirmationMessage"
       width: parent.width
       text: root.message
@@ -144,9 +143,8 @@ PopupBase {
       wrapMode: Text.Wrap
       color: Colors.text_alt
       font.family: root.uiFont
-      font.pixelSize: 14
     }
-    Text {
+    Label {
       objectName: "confirmationSupportingText"
       width: parent.width
       visible: root.supportingText !== ""
@@ -155,7 +153,6 @@ PopupBase {
       wrapMode: Text.Wrap
       color: Colors.text_alt
       font.family: root.uiFont
-      font.pixelSize: 14
     }
   }
 
@@ -199,9 +196,9 @@ PopupBase {
       visible: root.showKeyboardHints
       anchors { top: actionButtons.bottom; right: parent.right; topMargin: 12 }
       spacing: 6
-      Text { anchors.verticalCenter: parent.verticalCenter; text: "Choose"; color: Colors.text_alt; font.family: root.uiFont; font.pixelSize: 11 }
+      Label { anchors.verticalCenter: parent.verticalCenter; text: "Choose"; color: Colors.text_alt; font.family: root.uiFont; font.pixelSize: Tokens.textCaption }
       Cast.KeyHint { anchors.verticalCenter: parent.verticalCenter; keys: "← →"; color: Colors.text; fontFamily: root.uiFont }
-      Text { anchors.verticalCenter: parent.verticalCenter; text: "Activate"; color: Colors.text_alt; font.family: root.uiFont; font.pixelSize: 11 }
+      Label { anchors.verticalCenter: parent.verticalCenter; text: "Activate"; color: Colors.text_alt; font.family: root.uiFont; font.pixelSize: Tokens.textCaption }
       Cast.KeyHint { anchors.verticalCenter: parent.verticalCenter; keys: "↵"; color: Colors.text; fontFamily: root.uiFont }
     }
   }

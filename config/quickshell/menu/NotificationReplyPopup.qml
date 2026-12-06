@@ -51,19 +51,19 @@ PopupBase {
     width: parent.width; height: 352
     Row {
       spacing: 16
-      R1Icon { glyph: "\uf0f3"; font.family: "JetBrainsMono Nerd Font Propo"; font.pixelSize: 20; color: Colors.primary; anchors.verticalCenter: parent.verticalCenter }
-      Text { text: "Messages"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 20; font.weight: Font.DemiBold; color: Colors.text }
+      R1Icon { glyph: "\uf0f3"; font.family: Tokens.fontGlyph; font.pixelSize: Tokens.textHeading; color: Colors.primary; anchors.verticalCenter: parent.verticalCenter }
+      Label { text: "Messages"; font.pixelSize: Tokens.textHeading; font.weight: Font.DemiBold; }
     }
-    Text {
+    Label {
       y: 64; width: parent.width
       text: root.notificationAppName || "Conversation"
-      font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 16; font.weight: Font.DemiBold; color: Colors.text; elide: Text.ElideRight
+      font.pixelSize: Tokens.textSubtitle; font.weight: Font.DemiBold; elide: Text.ElideRight
     }
-    Text {
+    Label {
       y: 102; width: parent.width; height: 40
       text: root.messages.length + (root.messages.length === 1 ? " message" : " messages")
         + " · Most recent " + (root.messages.length ? root.messages[root.messages.length - 1].when : "now")
-      font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt; wrapMode: Text.WordWrap
+      font.pixelSize: Tokens.textCaption; color: Colors.text_alt; wrapMode: Text.WordWrap
     }
     Rectangle {
       y: 160; width: parent.width; height: 88; radius: 16; color: Colors.surface_alt
@@ -71,10 +71,10 @@ PopupBase {
         id: messageList
         anchors { fill: parent; margins: 16 }
         clip: true; spacing: 12; model: root.messages
-        delegate: Text {
+        delegate: Label {
           required property var modelData
           width: messageList.width; text: modelData.text
-          font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14; color: Colors.text; wrapMode: Text.Wrap
+          wrapMode: Text.Wrap
         }
       }
     }
@@ -86,9 +86,9 @@ PopupBase {
         cursorDelegate: Rectangle { width: 2; height: replyInput.cursorRectangle.height; color: Colors.cursor }
               id: replyInput
         anchors { fill: parent; margins: 16 }
-        font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14; color: Colors.text
+        font.family: Tokens.fontUi; font.pixelSize: Tokens.textBody; color: Colors.text
         clip: true; wrapMode: TextEdit.Wrap; selectByMouse: true
-        Text {
+        Label {
           anchors.fill: parent; visible: replyInput.text.length === 0
           text: root.liveNotification() && root.liveNotification().inlineReplyPlaceholder
             ? root.liveNotification().inlineReplyPlaceholder : "Write a reply…"

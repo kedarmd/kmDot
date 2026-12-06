@@ -85,25 +85,25 @@ PopupBase {
   Column {
     width: parent.width; spacing: 12
     Row { width: parent.width; spacing: 10
-      R1Icon { id: wifiIcon; iconName: "wifi"; font.pixelSize: 20; color: Colors.primary }
-      Text { id: titleText; text: root.failed ? "Try again" : "Join a network"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 20; font.weight: Font.DemiBold; color: Colors.text; anchors.verticalCenter: parent.verticalCenter }
+      R1Icon { id: wifiIcon; iconName: "wifi"; font.pixelSize: Tokens.textHeading; color: Colors.primary }
+      Label { id: titleText; text: root.failed ? "Try again" : "Join a network"; font.pixelSize: Tokens.textHeading; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
       Item { width: Math.max(1, parent.width - wifiIcon.implicitWidth - titleText.implicitWidth - 30); height: 1 }
     }
-    Text { visible: !root.enteringSsid; text: root.ssid; color: Colors.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 20; font.weight: Font.DemiBold }
-    Text { visible: !root.enteringSsid; width: parent.width; text: root.failed ? "The connection failed. Check your password and retry." : "Enter the password for this secured network."; wrapMode: Text.Wrap; color: Colors.text_alt; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12 }
-    Text { visible: root.enteringSsid; text: "Network name (SSID)"; color: Tokens.mutedText; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12 }
+    Label { visible: !root.enteringSsid; text: root.ssid; font.pixelSize: Tokens.textHeading; font.weight: Font.DemiBold }
+    Label { visible: !root.enteringSsid; width: parent.width; text: root.failed ? "The connection failed. Check your password and retry." : "Enter the password for this secured network."; wrapMode: Text.Wrap; color: Colors.text_alt; font.pixelSize: Tokens.textCaption }
+    Label { visible: root.enteringSsid; text: "Network name (SSID)"; color: Tokens.mutedText; font.pixelSize: Tokens.textCaption }
     Rectangle { visible: root.enteringSsid; width: parent.width; height: 34; radius: 8; color: Tokens.surfaceContainerHighest
       TextInput { selectionColor: Colors.text_selection; selectedTextColor: Colors.on_text_selection; cursorDelegate: Rectangle { width: 2; height: ssidInput.cursorRectangle.height; color: Colors.cursor }
-              id: ssidInput; anchors.fill: parent; anchors.margins: 9; text: root.ssid; color: Colors.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; onTextChanged: root.ssid = text }
+              id: ssidInput; anchors.fill: parent; anchors.margins: 9; text: root.ssid; color: Colors.text; font.family: Tokens.fontUi; font.pixelSize: Tokens.textCaption; onTextChanged: root.ssid = text }
     }
-    Text { text: !root.enteringSsid ? "PASSWORD" : "Password"; color: Colors.text_alt; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; font.weight: Font.DemiBold; topPadding: !root.enteringSsid ? 24 : 0 }
+    Label { text: !root.enteringSsid ? "PASSWORD" : "Password"; color: Colors.text_alt; font.pixelSize: Tokens.textCaption; font.weight: Font.DemiBold; topPadding: !root.enteringSsid ? 24 : 0 }
     Rectangle { width: parent.width; height: !root.enteringSsid ? 42 : 34; radius: 8; color: Colors.surface_alt; border.width: root.failed ? 2 : 0; border.color: Colors.error
       TextInput { selectionColor: Colors.text_selection; selectedTextColor: Colors.on_text_selection; cursorDelegate: Rectangle { width: 2; height: passwordInput.cursorRectangle.height; color: Colors.cursor }
-              id: passwordInput; anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; anchors.leftMargin: 16; anchors.rightMargin: !root.enteringSsid ? 48 : 16; height: parent.height - 12; echoMode: TextInput.Password; text: root.password; color: Colors.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14; onTextChanged: root.password = text; onAccepted: root.connect() }
-      R1Icon { visible: !root.enteringSsid; anchors.right: parent.right; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter; glyph: "\uf023"; color: Colors.text_alt; font.family: "JetBrainsMono Nerd Font Propo"; font.pixelSize: 16 }
+              id: passwordInput; anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; anchors.leftMargin: 16; anchors.rightMargin: !root.enteringSsid ? 48 : 16; height: parent.height - 12; echoMode: TextInput.Password; text: root.password; color: Colors.text; font.family: Tokens.fontUi; font.pixelSize: Tokens.textBody; onTextChanged: root.password = text; onAccepted: root.connect() }
+      R1Icon { visible: !root.enteringSsid; anchors.right: parent.right; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter; glyph: "\uf023"; color: Colors.text_alt; font.family: Tokens.fontGlyph; font.pixelSize: Tokens.textSubtitle }
     }
-    Text { visible: !root.enteringSsid; text: "Your password is stored by NetworkManager."; color: Colors.text_alt; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12 }
-    Text { visible: root.failed && root.resultText !== ""; width: parent.width; text: root.resultText; wrapMode: Text.Wrap; color: Tokens.errorText; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12 }
+    Label { visible: !root.enteringSsid; text: "Your password is stored by NetworkManager."; color: Colors.text_alt; font.pixelSize: Tokens.textCaption }
+    Label { visible: root.failed && root.resultText !== ""; width: parent.width; text: root.resultText; wrapMode: Text.Wrap; color: Tokens.errorText; font.pixelSize: Tokens.textCaption }
   }
   bottomContent: Row {
     width: parent.width; height: 34; spacing: 8

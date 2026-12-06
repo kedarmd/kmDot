@@ -301,15 +301,13 @@ LauncherBase {
                 R1Icon {
                   anchors.verticalCenter: parent.verticalCenter
                   iconName: "cpu"
-                  font.family: "JetBrainsMono Nerd Font Propo"
-                  font.pixelSize: 17
+                  font.family: Tokens.fontGlyph
+                  font.pixelSize: Tokens.textSubtitle
                   color: SystemStatsState.cpuHot ? Colors.warning : Colors.text_alt
                 }
-                Text {
+                Label {
                   anchors.verticalCenter: parent.verticalCenter
                   text: "CPU"
-                  font.family: "JetBrainsMono Nerd Font"
-                  font.pixelSize: 13
                   font.weight: Font.DemiBold
                   color: Colors.text_alt
                 }
@@ -324,19 +322,17 @@ LauncherBase {
                   width: 88
                   anchors.verticalCenter: parent.verticalCenter
                   spacing: 3
-                  Text {
+                  Label {
                     id: cpuValue
                     text: SystemStatsState.cpuPercent < 0 ? "--" : SystemStatsState.cpuPercent.toString()
-                    font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 36
+                    font.pixelSize: Tokens.textDisplay
                     font.weight: Font.DemiBold
                     color: SystemStatsState.cpuHot ? Colors.warning : Colors.text
                   }
-                  Text {
+                  Label {
                     anchors.baseline: cpuValue.baseline
                     text: "%"
-                    font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 18
+                    font.pixelSize: Tokens.textSubtitle
                     color: Colors.text_alt
                   }
                 }
@@ -355,12 +351,11 @@ LauncherBase {
                 }
               }
 
-              Text {
+              Label {
                 width: parent.width
                 text: (SystemStatsState.cpuTemp >= 0 ? "" + SystemStatsState.cpuTempText + "  ·  " : "")
                   + "Load " + SystemStatsState.loadText
-                font.family: "JetBrainsMono Nerd Font"
-                font.pixelSize: 10
+                font.pixelSize: Tokens.textCaption
                 color: Colors.text_alt
                 elide: Text.ElideRight
               }
@@ -373,11 +368,10 @@ LauncherBase {
 
               Row {
                 width: parent.width
-                Text {
+                Label {
                   id: cpuThreadsTitle
                   text: "CORES"
-                  font.family: "JetBrainsMono Nerd Font"
-                  font.pixelSize: 10
+                  font.pixelSize: Tokens.textCaption
                   font.weight: Font.DemiBold
                   font.letterSpacing: 0.4
                   color: Colors.text_alt
@@ -404,11 +398,10 @@ LauncherBase {
                       Row {
                         anchors { left: parent.left; right: parent.right; top: parent.top }
                         spacing: 4
-                        Text {
+                        Label {
                           id: coreName
                           text: "C" + index
-                          font.family: "JetBrainsMono Nerd Font"
-                          font.pixelSize: 10
+                          font.pixelSize: Tokens.textCaption
                           font.weight: Font.DemiBold
                           color: Colors.text_alt
                         }
@@ -417,28 +410,25 @@ LauncherBase {
                             - coreTempSeparator.implicitWidth - coreTemperature.implicitWidth - parent.spacing * 4)
                           height: 1
                         }
-                        Text {
+                        Label {
                           id: coreMetric
                           text: SystemStatsState.threadPercents[index] + "%"
-                          font.family: "JetBrainsMono Nerd Font"
-                          font.pixelSize: 10
+                          font.pixelSize: Tokens.textCaption
                           font.weight: Font.DemiBold
                           color: SystemStatsState.threadPercents[index] >= 85 ? Colors.warning : Colors.text
                         }
-                        Text {
+                        Label {
                           id: coreTempSeparator
                           visible: SystemStatsState.threadTemp(index) >= 0
                           text: "·"
-                          font.family: "JetBrainsMono Nerd Font"
-                          font.pixelSize: 10
+                          font.pixelSize: Tokens.textCaption
                           color: Colors.text_alt
                         }
-                        Text {
+                        Label {
                           id: coreTemperature
                           visible: SystemStatsState.threadTemp(index) >= 0
                           text: SystemStatsState.threadTemp(index) >= 0 ? SystemStatsState.threadTemp(index) + "°C" : ""
-                          font.family: "JetBrainsMono Nerd Font"
-                          font.pixelSize: 10
+                          font.pixelSize: Tokens.textCaption
                           color: SystemStatsState.threadTemp(index) >= SystemStatsState.tempWarn ? Colors.warning : Colors.text_alt
                         }
                       }
@@ -481,15 +471,13 @@ LauncherBase {
                 R1Icon {
                   anchors.verticalCenter: parent.verticalCenter
                   iconName: "memory"
-                  font.family: "JetBrainsMono Nerd Font Propo"
-                  font.pixelSize: 17
+                  font.family: Tokens.fontGlyph
+                  font.pixelSize: Tokens.textSubtitle
                   color: SystemStatsState.memHot ? Colors.warning : Colors.text_alt
                 }
-                Text {
+                Label {
                   anchors.verticalCenter: parent.verticalCenter
                   text: "MEMORY"
-                  font.family: "JetBrainsMono Nerd Font"
-                  font.pixelSize: 13
                   font.weight: Font.DemiBold
                   color: Colors.text_alt
                 }
@@ -510,12 +498,11 @@ LauncherBase {
                   id: gaugeColumn
                   width: memoryBody.columnWidth
                   anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
-                  Text {
+                  Label {
                     id: memValue
                     anchors { top: parent.top; left: parent.left; right: parent.right; topMargin: 8 }
                     text: SystemStatsState.memPercent < 0 ? "--%" : SystemStatsState.memPercent + "%"
                     horizontalAlignment: Text.AlignHCenter
-                    font.family: "JetBrainsMono Nerd Font"
                     font.pixelSize: 30
                     font.weight: Font.DemiBold
                     color: SystemStatsState.memHot ? Colors.warning : Colors.text
@@ -555,21 +542,18 @@ LauncherBase {
                     Column {
                       anchors.centerIn: parent
                       spacing: 4
-                      Text {
+                      Label {
                         width: metricsColumn.width
                         text: "IN USE"
                         horizontalAlignment: Text.AlignHCenter
-                        font.family: "JetBrainsMono Nerd Font"
-                        font.pixelSize: 9
+                        font.pixelSize: Tokens.textCaption
                         color: Colors.text_alt
                       }
-                      Text {
+                      Label {
                         width: metricsColumn.width
                         text: SystemStatsState.memUsedGb + "/" + SystemStatsState.memTotalGb + " GB"
                         horizontalAlignment: Text.AlignHCenter
-                        font.family: "JetBrainsMono Nerd Font"
-                        font.pixelSize: 9
-                        color: Colors.text
+                        font.pixelSize: Tokens.textCaption
                       }
                     }
                   }
@@ -580,21 +564,18 @@ LauncherBase {
                     Column {
                       anchors.centerIn: parent
                       spacing: 4
-                      Text {
+                      Label {
                         width: metricsColumn.width
                         text: "AVAILABLE"
                         horizontalAlignment: Text.AlignHCenter
-                        font.family: "JetBrainsMono Nerd Font"
-                        font.pixelSize: 9
+                        font.pixelSize: Tokens.textCaption
                         color: Colors.text_alt
                       }
-                      Text {
+                      Label {
                         width: metricsColumn.width
                         text: SystemStatsState.memFreeGb + " GB"
                         horizontalAlignment: Text.AlignHCenter
-                        font.family: "JetBrainsMono Nerd Font"
-                        font.pixelSize: 9
-                        color: Colors.text
+                        font.pixelSize: Tokens.textCaption
                       }
                     }
                   }
@@ -628,18 +609,17 @@ LauncherBase {
                 R1Icon {
                   anchors.verticalCenter: parent.verticalCenter
                   iconName: "chart"
-                  font.pixelSize: 16
+                  font.pixelSize: Tokens.textSubtitle
                   color: Colors.text_alt
                 }
-                Text {
+                Label {
                   id: processHeading
                   anchors.verticalCenter: parent.verticalCenter
                   text: root.pendingKillConfirmation ? "STOP PROCESS?"
                     : root.killNotice !== "" ? root.killNotice
                     : root.filterMode ? "PROCESSES · " + root.visibleProcesses.length
                     : "TOP PROCESSES"
-                  font.family: "JetBrainsMono Nerd Font"
-                  font.pixelSize: 11
+                  font.pixelSize: Tokens.textCaption
                   font.weight: Font.DemiBold
                   font.letterSpacing: 0.6
                   color: root.pendingKillConfirmation ? Colors.warning : Colors.text_alt
@@ -651,12 +631,11 @@ LauncherBase {
                     : root.killNotice !== "" ? 0 : processLegend.implicitWidth)
                 height: 1
               }
-              Text {
+              Label {
                 id: killConfirmHint
                 visible: root.pendingKillConfirmation
                 text: "Delete again · Esc cancel"
-                font.family: "JetBrainsMono Nerd Font"
-                font.pixelSize: 10
+                font.pixelSize: Tokens.textCaption
                 color: Colors.warning
               }
               Row {
@@ -664,12 +643,11 @@ LauncherBase {
                 visible: !root.pendingKillConfirmation && root.killNotice === ""
                 width: 84
                 spacing: 8
-                Text {
+                Label {
                   width: 38
                   text: "CPU"
                   horizontalAlignment: Text.AlignRight
-                  font.family: "JetBrainsMono Nerd Font"
-                  font.pixelSize: 10
+                  font.pixelSize: Tokens.textCaption
                   font.weight: root.processSort === "cpu" ? Font.DemiBold : Font.Normal
                   color: root.processSort === "cpu" ? Colors.primary : Colors.text_alt
                   MouseArea {
@@ -678,12 +656,11 @@ LauncherBase {
                     onClicked: root.setProcessSort("cpu")
                   }
                 }
-                Text {
+                Label {
                   width: 38
                   text: "RAM"
                   horizontalAlignment: Text.AlignRight
-                  font.family: "JetBrainsMono Nerd Font"
-                  font.pixelSize: 10
+                  font.pixelSize: Tokens.textCaption
                   font.weight: root.processSort === "mem" ? Font.DemiBold : Font.Normal
                   color: root.processSort === "mem" ? Colors.primary : Colors.text_alt
                   MouseArea {
@@ -733,13 +710,12 @@ LauncherBase {
                 Row {
                   anchors { fill: parent; leftMargin: 8; rightMargin: 8 }
                   spacing: 8
-                  Text {
+                  Label {
                     width: 135
                     anchors.verticalCenter: parent.verticalCenter
                     text: process ? process.name : ""
                     elide: Text.ElideRight
-                    font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 11
+                    font.pixelSize: Tokens.textCaption
                     color: root.processSelectionActive && selected ? Colors.on_primary_container : Colors.text
                   }
                   Rectangle {
@@ -757,36 +733,33 @@ LauncherBase {
                       color: Colors.primary
                     }
                   }
-                  Text {
+                  Label {
                     width: 38
                     anchors.verticalCenter: parent.verticalCenter
                     text: process ? process.cpu.toFixed(1) + "%" : ""
                     horizontalAlignment: Text.AlignRight
-                    font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 10
+                    font.pixelSize: Tokens.textCaption
                     color: root.processSelectionActive && selected ? Colors.on_primary_container : Colors.text_alt
                   }
-                  Text {
+                  Label {
                     width: 38
                     anchors.verticalCenter: parent.verticalCenter
                     text: process ? process.mem.toFixed(1) + "%" : ""
                     horizontalAlignment: Text.AlignRight
-                    font.family: "JetBrainsMono Nerd Font"
-                    font.pixelSize: 10
+                    font.pixelSize: Tokens.textCaption
                     color: root.processSelectionActive && selected ? Colors.on_primary_container : Colors.text_alt
                   }
                 }
               }
             }
 
-            Text {
+            Label {
               anchors.fill: parent
               visible: root.processes.length === 0 || (root.query.trim() !== "" && root.visibleProcesses.length === 0)
               verticalAlignment: Text.AlignVCenter
               horizontalAlignment: Text.AlignHCenter
               text: root.processes.length === 0 ? "Collecting process usage…" : "No matching processes"
-              font.family: "JetBrainsMono Nerd Font"
-              font.pixelSize: 12
+              font.pixelSize: Tokens.textCaption
               color: Colors.text_alt
             }
             }

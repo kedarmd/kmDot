@@ -18,20 +18,20 @@ Column {
   }
   Column {
     width: parent.width; spacing: 6
-    Text {
+    Label {
       text: "Color adjustment"
-      font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 20; font.weight: Font.DemiBold; color: Colors.text
+      font.pixelSize: Tokens.textHeading; font.weight: Font.DemiBold; 
     }
-    Text {
+    Label {
       width: parent.width
       text: DisplayState.selectedName + " · " + (root.changed ? "Custom" : "Default")
-      font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt
+      font.pixelSize: Tokens.textCaption; color: Colors.text_alt
     }
   }
-  Text {
+  Label {
     width: parent.width; wrapMode: Text.WordWrap
     text: DisplayColorState.supported ? "Fine-tune how this screen looks. Changes apply as you adjust." : DisplayColorState.unavailableReason
-    font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt
+    font.pixelSize: Tokens.textCaption; color: Colors.text_alt
   }
   Repeater {
     model: DisplayColorState.supported ? [
@@ -44,14 +44,14 @@ Column {
       width: root.width; spacing: 6
       Row {
         width: parent.width
-        Text {
+        Label {
           width: parent.width - 64; text: modelData.label.toUpperCase()
-          font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt
+          font.pixelSize: Tokens.textCaption; color: Colors.text_alt
         }
-        Text {
+        Label {
           width: 64; horizontalAlignment: Text.AlignRight
           text: Math.round(root.adjustment[modelData.key] * 100) + "%"
-          font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14; color: Colors.primary
+          color: Colors.primary
         }
       }
       SliderBar {
@@ -71,9 +71,9 @@ Column {
         }
         onChanged: v => DisplayColorState.setValue(modelData.key, modelData.min + v * (modelData.max - modelData.min))
       }
-      Text {
+      Label {
         width: parent.width; wrapMode: Text.WordWrap; text: modelData.hint
-        font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10; color: Tokens.mutedText
+        font.pixelSize: Tokens.textCaption; color: Tokens.mutedText
       }
     }
   }
@@ -86,10 +86,10 @@ Column {
     enabled: root.changed
     onClicked: DisplayColorState.reset()
   }
-  Text {
+  Label {
     width: parent.width; wrapMode: Text.WordWrap
     visible: DisplayColorState.error !== ""
     text: DisplayColorState.error
-    font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Tokens.errorText
+    font.pixelSize: Tokens.textCaption; color: Tokens.errorText
   }
 }

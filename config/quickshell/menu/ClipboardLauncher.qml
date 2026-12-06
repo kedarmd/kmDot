@@ -165,21 +165,20 @@ LauncherBase {
         }
       }
 
-      Text {
+      Label {
         anchors { top: imageFrame.bottom; left: parent.left; right: parent.right; topMargin: 14 }
         text: root.previewItem ? root.previewItem.label : "Image"
         font.family: CastCompat.Style.font.menuFamily
-        font.pixelSize: 17
+        font.pixelSize: Tokens.textSubtitle
         font.weight: Font.DemiBold
-        color: Colors.text
         elide: Text.ElideRight
       }
 
-      Text {
+      Label {
         anchors { top: imageFrame.bottom; left: parent.left; right: parent.right; topMargin: 40 }
         text: root.previewItem ? root.previewItem.previewSubtitle : "PNG image"
         font.family: CastCompat.Style.font.menuFamily
-        font.pixelSize: 12
+        font.pixelSize: Tokens.textCaption
         color: Colors.text_alt
         elide: Text.ElideRight
       }
@@ -191,11 +190,11 @@ LauncherBase {
         anchors { right: parent.right; bottom: parent.bottom; bottomMargin: 8 }
         color: Colors.primary
 
-        Text {
+        Label {
           anchors.centerIn: parent
           text: "Copy image"
           font.family: CastCompat.Style.font.menuFamily
-          font.pixelSize: 12
+          font.pixelSize: Tokens.textCaption
           font.weight: Font.DemiBold
           color: Colors.on_primary
         }

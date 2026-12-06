@@ -112,8 +112,8 @@ PopupBase {
   Item {
     width: parent.width
     height: 36
-    R1Icon { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; glyph: "\uf121"; font.family: "JetBrainsMono Nerd Font Propo"; font.pixelSize: 20; color: Colors.primary }
-    Text { anchors.left: parent.left; anchors.leftMargin: 36; anchors.verticalCenter: parent.verticalCenter; text: root.agentName(root.selectedAgent) + " usage"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 20; font.weight: Font.DemiBold; color: Colors.text }
+    R1Icon { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; glyph: "\uf121"; font.family: Tokens.fontGlyph; font.pixelSize: Tokens.textHeading; color: Colors.primary }
+    Label { anchors.left: parent.left; anchors.leftMargin: 36; anchors.verticalCenter: parent.verticalCenter; text: root.agentName(root.selectedAgent) + " usage"; font.pixelSize: Tokens.textHeading; font.weight: Font.DemiBold; }
   }
 
   function agentName(id) { const found = agents.find(agent => agent.id === id); return found ? found.name : "AI agent" }
@@ -131,9 +131,9 @@ PopupBase {
       color: Colors.surface_alt
       border.width: 1
       border.color: root.agentMenuOpen ? Colors.focus : Colors.outline_variant
-      R1Icon { anchors.left: parent.left; anchors.leftMargin: 14; anchors.verticalCenter: parent.verticalCenter; glyph: "\uf121"; color: Colors.text_alt; font.family: "JetBrainsMono Nerd Font Propo"; font.pixelSize: 14 }
-      Text { anchors.left: parent.left; anchors.leftMargin: 38; anchors.verticalCenter: parent.verticalCenter; text: root.agentName(root.selectedAgent); color: Colors.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14 }
-      R1Icon { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; glyph: root.agentMenuOpen ? "\uf078" : "\uf078"; color: Colors.text_alt; font.family: "JetBrainsMono Nerd Font Propo"; font.pixelSize: 14; rotation: root.agentMenuOpen ? 180 : 0; Behavior on rotation { NumberAnimation { duration: Tokens.motionFast; easing.type: Tokens.motionEasing } } }
+      R1Icon { anchors.left: parent.left; anchors.leftMargin: 14; anchors.verticalCenter: parent.verticalCenter; glyph: "\uf121"; color: Colors.text_alt; font.family: Tokens.fontGlyph; font.pixelSize: Tokens.textBody }
+      Label { anchors.left: parent.left; anchors.leftMargin: 38; anchors.verticalCenter: parent.verticalCenter; text: root.agentName(root.selectedAgent); }
+      R1Icon { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; glyph: root.agentMenuOpen ? "\uf078" : "\uf078"; color: Colors.text_alt; font.family: Tokens.fontGlyph; font.pixelSize: Tokens.textBody; rotation: root.agentMenuOpen ? 180 : 0; Behavior on rotation { NumberAnimation { duration: Tokens.motionFast; easing.type: Tokens.motionEasing } } }
       MouseArea { anchors.fill: parent; onClicked: root.agentMenuOpen = !root.agentMenuOpen }
     }
     Rectangle {
@@ -167,8 +167,8 @@ PopupBase {
               radius: 8
               color: parent.hovered || (parent.chosen && root.hoveredAgentIndex < 0) ? Colors.surface_alt : "transparent"
             }
-            Text { anchors.left: parent.left; anchors.leftMargin: 12; anchors.verticalCenter: parent.verticalCenter; text: modelData.name; color: parent.chosen ? Colors.text : Colors.text_alt; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 13 }
-            R1Icon { anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; visible: parent.chosen; glyph: "\uf00c"; color: Colors.primary; font.family: "JetBrainsMono Nerd Font Propo"; font.pixelSize: 13 }
+            Label { anchors.left: parent.left; anchors.leftMargin: 12; anchors.verticalCenter: parent.verticalCenter; text: modelData.name; color: parent.chosen ? Colors.text : Colors.text_alt; }
+            R1Icon { anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; visible: parent.chosen; glyph: "\uf00c"; color: Colors.primary; font.family: Tokens.fontGlyph; font.pixelSize: Tokens.textBody }
             MouseArea {
               anchors.fill: parent; hoverEnabled: true
               onEntered: root.hoveredAgentIndex = index
@@ -190,7 +190,7 @@ PopupBase {
     PillButton { buttonStyle: "action"; width: (parent.width - 8) / 2; height: root.tabButtonHeight; text: "Models"; textSize: 13; filled: true; inactiveFillColor: Colors.surface_alt; active: root.tab === 1; onClicked: root.switchTab(1) }
   }
 
-  Text { visible: root.errorText !== ""; width: parent.width; text: root.errorText; color: Tokens.errorText; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; wrapMode: Text.WordWrap }
+  Label { visible: root.errorText !== ""; width: parent.width; text: root.errorText; color: Tokens.errorText; font.pixelSize: Tokens.textCaption; wrapMode: Text.WordWrap }
   Row {
     visible: root.loading && root.errorText === ""
     width: parent.width
@@ -202,7 +202,7 @@ PopupBase {
       size: 20
       running: root.opened && root.loading
     }
-    Text { text: "Loading " + root.agentName(root.selectedAgent) + " usage…"; color: Tokens.mutedText; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; anchors.verticalCenter: parent.verticalCenter }
+    Label { text: "Loading " + root.agentName(root.selectedAgent) + " usage…"; color: Tokens.mutedText; font.pixelSize: Tokens.textCaption; anchors.verticalCenter: parent.verticalCenter }
   }
 
   Item {
@@ -219,9 +219,9 @@ PopupBase {
       width: parent.width
       spacing: 8
       Behavior on x { NumberAnimation { duration: Tokens.motionEmphasized; easing.type: Tokens.motionEasing } }
-    Text { width: parent.width; text: root.report ? (root.report.total.costAvailable === false ? root.formatTokens(root.report.total.tokens) + " tokens" : root.formatCost(root.report.total.cost)) : "—"; color: Colors.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 40; font.weight: Font.DemiBold }
-    Text { width: parent.width; text: root.report ? (root.report.total.costAvailable === false ? "in the last 7 days · cost unavailable" : root.formatTokens(root.report.total.tokens) + " tokens in the last 7 days") : ""; color: Colors.text_alt; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12 }
-    Text { width: parent.width; text: root.report && root.report.weeklyLimit ? "Weekly plan usage · " + root.report.weeklyLimit.usedPercent + "%" : "Daily activity · tokens"; color: Tokens.mutedText; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12 }
+    Label { width: parent.width; text: root.report ? (root.report.total.costAvailable === false ? root.formatTokens(root.report.total.tokens) + " tokens" : root.formatCost(root.report.total.cost)) : "—"; font.pixelSize: Tokens.textDisplay; font.weight: Font.DemiBold }
+    Label { width: parent.width; text: root.report ? (root.report.total.costAvailable === false ? "in the last 7 days · cost unavailable" : root.formatTokens(root.report.total.tokens) + " tokens in the last 7 days") : ""; color: Colors.text_alt; font.pixelSize: Tokens.textCaption }
+    Label { width: parent.width; text: root.report && root.report.weeklyLimit ? "Weekly plan usage · " + root.report.weeklyLimit.usedPercent + "%" : "Daily activity · tokens"; color: Tokens.mutedText; font.pixelSize: Tokens.textCaption }
     Item {
       id: activityChart
       width: parent.width
@@ -248,13 +248,12 @@ PopupBase {
               radius: 8
               color: modelData.date === root.report.days[root.report.days.length - 1].date ? Colors.primary : Tokens.primaryContainer
             }
-            Text {
+            Label {
               anchors.horizontalCenter: parent.horizontalCenter
               anchors.bottom: parent.bottom
               text: modelData.label.slice(0, 1)
               color: Colors.text_alt
-              font.family: "JetBrainsMono Nerd Font"
-              font.pixelSize: 12
+              font.pixelSize: Tokens.textCaption
             }
             HoverHandler {
               onHoveredChanged: {
@@ -278,13 +277,11 @@ PopupBase {
         height: 34
         radius: 8
         color: Colors.surface_alt
-        Text {
+        Label {
           id: tooltipValue
           anchors.centerIn: parent
           text: root.hoveredDay ? root.formatTokens(root.hoveredDay.tokens || 0) + " tokens" : ""
-          color: Colors.text
-          font.family: "JetBrainsMono Nerd Font"
-          font.pixelSize: 12
+          font.pixelSize: Tokens.textCaption
           font.weight: Font.DemiBold
         }
       }
@@ -311,10 +308,10 @@ PopupBase {
       height: 72
       radius: 16
       color: Colors.surface_alt
-      R1Icon { anchors.left: parent.left; anchors.leftMargin: 16; anchors.verticalCenter: parent.verticalCenter; width: 24; height: 24; glyph: "\uf120"; color: Colors.text_alt; font.family: "JetBrainsMono Nerd Font Propo"; font.pixelSize: 20; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+      R1Icon { anchors.left: parent.left; anchors.leftMargin: 16; anchors.verticalCenter: parent.verticalCenter; width: 24; height: 24; glyph: "\uf120"; color: Colors.text_alt; font.family: Tokens.fontGlyph; font.pixelSize: Tokens.textHeading; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
       Column { anchors.left: parent.left; anchors.leftMargin: 56; anchors.right: parent.right; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter; spacing: 4
-        Text { width: parent.width; text: root.formatModelName(modelData.model); color: Colors.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14; font.weight: Font.DemiBold; elide: Text.ElideRight }
-        Text { width: parent.width; text: root.formatTokens(modelData.tokens) + " tokens · " + root.formatCost(modelData.cost); color: Colors.text_alt; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; elide: Text.ElideRight }
+        Label { width: parent.width; text: root.formatModelName(modelData.model); font.weight: Font.DemiBold; elide: Text.ElideRight }
+        Label { width: parent.width; text: root.formatTokens(modelData.tokens) + " tokens · " + root.formatCost(modelData.cost); color: Colors.text_alt; font.pixelSize: Tokens.textCaption; elide: Text.ElideRight }
       }
       }
     }
@@ -343,8 +340,8 @@ PopupBase {
     Column {
       anchors.left: parent.left
       anchors.verticalCenter: parent.verticalCenter
-      Text { text: root.tab === 0 ? root.formatUpdated(root.report ? root.report.generatedAt : 0) : "7-day total"; color: Tokens.mutedText; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12 }
-      Text { visible: root.tab === 1; text: root.report ? root.formatTokens(root.report.total.tokens) + " tokens · " + (root.report.total.costAvailable === false ? "cost unavailable" : root.formatCost(root.report.total.cost)) : "—"; color: Colors.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14; font.weight: Font.DemiBold }
+      Label { text: root.tab === 0 ? root.formatUpdated(root.report ? root.report.generatedAt : 0) : "7-day total"; color: Tokens.mutedText; font.pixelSize: Tokens.textCaption }
+      Label { visible: root.tab === 1; text: root.report ? root.formatTokens(root.report.total.tokens) + " tokens · " + (root.report.total.costAvailable === false ? "cost unavailable" : root.formatCost(root.report.total.cost)) : "—"; font.weight: Font.DemiBold }
     }
     PillButton { visible: root.tab === 0; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; width: 120; text: "Refresh"; textSize: 14; filled: true; inactiveFillColor: Colors.surface_alt; enabled: !usageProc.running && !root.loading; onClicked: root.refreshItems() }
   }

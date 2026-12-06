@@ -257,8 +257,8 @@ PanelWindow {
         height: 24
         anchors { top: parent.top; right: parent.right; topMargin: 24; rightMargin: 24 }
         glyph: "\uf00d"
-        font.family: "JetBrainsMono Nerd Font Propo"
-        font.pixelSize: 16
+        font.family: Tokens.fontGlyph
+        font.pixelSize: Tokens.textSubtitle
         color: Colors.text_alt
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter

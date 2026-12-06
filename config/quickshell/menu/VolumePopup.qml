@@ -208,8 +208,8 @@ Column {
     width: parent.width
     height: 36
     spacing: 12
-    R1Icon { glyph: "\uf028"; font.family: "JetBrainsMono Nerd Font Propo"; font.pixelSize: 20; color: Colors.primary; anchors.verticalCenter: parent.verticalCenter }
-    Text { text: "Sound"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 20; font.weight: Font.DemiBold; color: Colors.text; anchors.verticalCenter: parent.verticalCenter }
+    R1Icon { glyph: "\uf028"; font.family: Tokens.fontGlyph; font.pixelSize: Tokens.textHeading; color: Colors.primary; anchors.verticalCenter: parent.verticalCenter }
+    Label { text: "Sound"; font.pixelSize: Tokens.textHeading; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
   }
 
   Item { width: 1; height: 24 }
@@ -224,7 +224,7 @@ Column {
   }
 
   Item { width: 1; height: 24; visible: nowPlaying.player !== null }
-  Text { width: parent.width; height: 20; text: "OUTPUT DEVICES"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Tokens.mutedText; verticalAlignment: Text.AlignVCenter }
+  Label { width: parent.width; height: 20; text: "OUTPUT DEVICES"; font.pixelSize: Tokens.textCaption; color: Tokens.mutedText; verticalAlignment: Text.AlignVCenter }
   Item { width: 1; height: 20 }
 
   ListView {
@@ -237,7 +237,7 @@ Column {
     interactive: true
     flickDeceleration: 2000
     boundsBehavior: Flickable.StopAtBounds
-    Text { anchors.centerIn: parent; visible: root.sinks.length === 0; text: root.sinkListRecovering ? "Switching output device…" : "No output devices"; color: Tokens.mutedText; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12 }
+    Label { anchors.centerIn: parent; visible: root.sinks.length === 0; text: root.sinkListRecovering ? "Switching output device…" : "No output devices"; color: Tokens.mutedText; font.pixelSize: Tokens.textCaption }
     Rectangle {
       visible: sinkList.contentHeight > sinkList.height
       width: 4; radius: 2; color: Colors.text_alt; opacity: 0.4
@@ -261,8 +261,8 @@ Column {
         Row {
           width: parent.width
           height: parent.height
-          Text { width: parent.width - 80; text: modelData.name; color: Colors.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 16; font.weight: Font.DemiBold; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter }
-          Text { width: 80; text: "Connect"; color: Colors.text_alt; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+          Label { width: parent.width - 80; text: modelData.name; font.pixelSize: Tokens.textSubtitle; font.weight: Font.DemiBold; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter }
+          Label { width: 80; text: "Connect"; color: Colors.text_alt; font.pixelSize: Tokens.textCaption; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: BluetoothStore.activate(modelData) }
       }
@@ -276,7 +276,7 @@ Column {
   Row {
     width: parent.width
     height: 20
-  Text { width: parent.width - 164; text: "INPUT DEVICES"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Tokens.mutedText; verticalAlignment: Text.AlignVCenter }
+  Label { width: parent.width - 164; text: "INPUT DEVICES"; font.pixelSize: Tokens.textCaption; color: Tokens.mutedText; verticalAlignment: Text.AlignVCenter }
     Rectangle {
       width: 152; height: 4; radius: 2; anchors.verticalCenter: parent.verticalCenter; color: Tokens.outlineVariant
       Rectangle { width: parent.width * root.micLevel; height: parent.height; radius: parent.radius; color: Colors.success; Behavior on width { NumberAnimation { duration: Tokens.meterMotion; easing.type: Easing.Linear } } }
@@ -294,7 +294,7 @@ Column {
     interactive: true
     flickDeceleration: 2000
     boundsBehavior: Flickable.StopAtBounds
-    Text { anchors.centerIn: parent; visible: root.sources.length === 0; text: root.sourceListRecovering ? "Switching input device…" : "No input devices"; color: Tokens.mutedText; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12 }
+    Label { anchors.centerIn: parent; visible: root.sources.length === 0; text: root.sourceListRecovering ? "Switching input device…" : "No input devices"; color: Tokens.mutedText; font.pixelSize: Tokens.textCaption }
     Rectangle {
       visible: sourceList.contentHeight > sourceList.height
       width: 4; radius: 2; color: Colors.text_alt; opacity: 0.4
@@ -314,13 +314,13 @@ Column {
       delegate: Rectangle {
         required property var modelData
         width: parent.width; height: 72; radius: 16; color: Colors.surface_alt
-        R1Icon { x: 16; width: 24; height: 24; anchors.verticalCenter: parent.verticalCenter; glyph: ""; color: Colors.text_alt; font.family: "JetBrainsMono Nerd Font Propo"; font.pixelSize: 18; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
+        R1Icon { x: 16; width: 24; height: 24; anchors.verticalCenter: parent.verticalCenter; glyph: ""; color: Colors.text_alt; font.family: Tokens.fontGlyph; font.pixelSize: Tokens.textSubtitle; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
         Column {
           x: 56; width: parent.width - 96; anchors.verticalCenter: parent.verticalCenter; spacing: 4
-          Text { width: parent.width; text: modelData.name + " microphone"; color: Colors.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14; font.weight: Font.DemiBold; elide: Text.ElideRight }
-          Text { text: "Not connected"; color: Colors.text_alt; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12 }
+          Label { width: parent.width; text: modelData.name + " microphone"; font.weight: Font.DemiBold; elide: Text.ElideRight }
+          Label { text: "Not connected"; color: Colors.text_alt; font.pixelSize: Tokens.textCaption }
         }
-        R1Icon { anchors.right: parent.right; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter; glyph: "\uf105"; color: Colors.text_alt; font.family: "JetBrainsMono Nerd Font Propo"; font.pixelSize: 18 }
+        R1Icon { anchors.right: parent.right; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter; glyph: "\uf105"; color: Colors.text_alt; font.family: Tokens.fontGlyph; font.pixelSize: Tokens.textSubtitle }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: BluetoothStore.activate(modelData) }
       }
     }

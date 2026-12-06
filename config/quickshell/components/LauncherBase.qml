@@ -522,15 +522,13 @@ Item {
         anchors.fill: parent
       }
 
-      Text {
+      Label {
         id: heading
         anchors { top: parent.top; left: parent.left; topMargin: 24; leftMargin: 24 }
         text: root.headerTitle
         visible: text !== ""
-        font.family: "JetBrainsMono Nerd Font"
-        font.pixelSize: 20
+        font.pixelSize: Tokens.textHeading
         font.weight: Font.DemiBold
-        color: Colors.text
       }
 
       R1Icon {
@@ -538,8 +536,8 @@ Item {
         height: 24
         anchors { right: parent.right; top: parent.top; rightMargin: 32; topMargin: 32 }
         glyph: "\uf00d"
-        font.family: "JetBrainsMono Nerd Font Propo"
-        font.pixelSize: 16
+        font.family: Tokens.fontGlyph
+        font.pixelSize: Tokens.textSubtitle
         color: Colors.text_alt
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
@@ -613,19 +611,17 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             visible: root.headerGlyph !== ""
             glyph: root.headerGlyph
-            font.family: "JetBrainsMono Nerd Font Propo"
-            font.pixelSize: 16
+            font.family: Tokens.fontGlyph
+            font.pixelSize: Tokens.textSubtitle
             color: Colors.primary
           }
 
-          Text {
+          Label {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width - (headerGlyphText.visible ? headerGlyphText.width + parent.spacing : 0)
             text: root.headerText
-            font.family: "JetBrainsMono Nerd Font"
-            font.pixelSize: 16
+            font.pixelSize: Tokens.textSubtitle
             font.weight: Font.DemiBold
-            color: Colors.text
             elide: Text.ElideRight
           }
         }
@@ -664,8 +660,8 @@ Item {
             glyph: root.promptMode ? "\uf023" : "\uf002"
             width: 24
             horizontalAlignment: Text.AlignHCenter
-            font.family: "JetBrainsMono Nerd Font Propo"
-            font.pixelSize: 16
+            font.family: Tokens.fontGlyph
+            font.pixelSize: Tokens.textSubtitle
             color: Tokens.mutedText
           }
 
@@ -679,20 +675,20 @@ Item {
             height: parent.height
             verticalAlignment: Text.AlignVCenter
             color: Colors.text
-            font.pixelSize: 16
-            font.family: "JetBrainsMono Nerd Font"
+            font.pixelSize: Tokens.textSubtitle
+            font.family: Tokens.fontUi
             selectByMouse: true
             cursorVisible: true
             clip: true
             echoMode: root.promptMode && root.promptPassword ? TextInput.Password : TextInput.Normal
 
-            Text {
+            Label {
               anchors.fill: parent
               visible: parent.text === ""
               text: root.promptMode ? root.promptTitle
                 : (root.searchPlaceholder !== "" ? root.searchPlaceholder : root.title)
               color: Tokens.mutedText
-              font.pixelSize: 16
+              font.pixelSize: Tokens.textSubtitle
               font.family: parent.font.family
               verticalAlignment: Text.AlignVCenter
             }
@@ -752,13 +748,12 @@ Item {
 
         }
 
-        Text {
+        Label {
           anchors { right: parent.right; verticalCenter: parent.verticalCenter; rightMargin: 16 }
           width: 36
           text: "Esc"
           horizontalAlignment: Text.AlignRight
-          font.family: "JetBrainsMono Nerd Font"
-          font.pixelSize: 12
+          font.pixelSize: Tokens.textCaption
           font.weight: Font.Medium
           color: Colors.text_alt
         }
@@ -801,12 +796,11 @@ Item {
           radius: 16
           color: root.themePreviewCardColor()
 
-          Text {
+          Label {
             anchors { left: parent.left; top: parent.top; leftMargin: 16; right: parent.right; rightMargin: 16; topMargin: 14 }
             text: root.selectedItem ? root.itemLabel(root.selectedItem) : "TokyoNight · Night"
             elide: Text.ElideRight
-            font.family: "JetBrainsMono Nerd Font"
-            font.pixelSize: 20
+            font.pixelSize: Tokens.textHeading
             font.weight: Font.DemiBold
             color: root.themePreviewColor("text")
           }
@@ -818,11 +812,10 @@ Item {
             radius: 12
             color: root.themePreviewColor("primary_container")
           }
-          Text {
+          Label {
             anchors { left: parent.left; top: parent.top; leftMargin: 28; topMargin: 64 }
             text: "A little calm. A little color."
-            font.family: "JetBrainsMono Nerd Font"
-            font.pixelSize: 12
+            font.pixelSize: Tokens.textCaption
             color: root.themePreviewColor("on_primary_container")
           }
         }
@@ -834,14 +827,13 @@ Item {
         Rectangle { x: 184; y: 166; width: 24; height: 24; radius: 12; color: root.themePreviewColor("error") }
       }
 
-      Text {
+      Label {
         id: resultsHeading
         transform: Translate { x: root.resultPageOffset }
         visible: root.resultsLabel !== "" && !root.themePreview
         anchors { top: searchBar.bottom; left: parent.left; topMargin: 16; leftMargin: 36 }
         text: root.resultsLabel
-        font.family: "JetBrainsMono Nerd Font"
-        font.pixelSize: 12
+        font.pixelSize: Tokens.textCaption
         font.weight: Font.DemiBold
         color: Colors.text_alt
       }
@@ -881,11 +873,10 @@ Item {
             // 0 height when sections are disabled (empty role name) so a
             // disabled-section interpretation can never add dead space.
             height: section !== "" ? 40 : 0
-            Text {
+            Label {
               anchors { left: parent.left; leftMargin: 12; top: parent.top; topMargin: 12 }
               text: section
-              font.family: "JetBrainsMono Nerd Font"
-              font.pixelSize: 12
+              font.pixelSize: Tokens.textCaption
               font.weight: Font.DemiBold
               color: Colors.text_alt
             }
@@ -929,8 +920,8 @@ Item {
                 height: 28
                 visible: root.itemGlyph(modelData.item) !== ""
                 glyph: root.itemGlyph(modelData.item)
-                font.family: "JetBrainsMono Nerd Font Propo"
-                font.pixelSize: 24
+                font.family: Tokens.fontGlyph
+                font.pixelSize: Tokens.textTitle
                 color: root.selectedIndex === index ? Tokens.on_primary_container : Colors.text_alt
               }
 
@@ -956,34 +947,30 @@ Item {
                 - (itemMetaText.visible ? itemMetaText.implicitWidth + 24 : 0)
                 - (itemSwatchesRow.visible ? itemSwatchesRow.implicitWidth + 24 : 0)
 
-              Text {
+              Label {
                 width: parent.width
                 text: root.itemTitle(modelData.item)
                 elide: Text.ElideRight
-                font.pixelSize: 16
+                font.pixelSize: Tokens.textSubtitle
                 font.weight: Font.DemiBold
-                font.family: "JetBrainsMono Nerd Font"
-                color: Colors.text
               }
 
-              Text {
+              Label {
                 width: parent.width
                 text: root.itemSubtitleLive(modelData.item)
                 elide: Text.ElideRight
-                font.pixelSize: 12
-                font.family: "JetBrainsMono Nerd Font"
+                font.pixelSize: Tokens.textCaption
                 color: root.selectedIndex === index ? Tokens.on_primary_container : Colors.text_alt
                 visible: text !== ""
               }
 
-              Text {
+              Label {
                 id: bodyText
                 width: parent.width
                 visible: root.itemBody(modelData.item) !== ""
                 text: root.itemBody(modelData.item)
                 wrapMode: Text.Wrap
-                font.pixelSize: 12
-                font.family: "JetBrainsMono Nerd Font"
+                font.pixelSize: Tokens.textCaption
                 color: root.selectedIndex === index ? Tokens.on_primary_container : Colors.text_alt
               }
             }
@@ -998,20 +985,19 @@ Item {
               || (root.deactivatable && root.selectedIndex === index && root.itemMeta(modelData.item) === "")
             glyph: root.itemStatusGlyph(modelData.item) !== ""
               ? root.itemStatusGlyph(modelData.item) : "\u21b5"
-            font.family: "JetBrainsMono Nerd Font Propo"
-            font.pixelSize: 14
+            font.family: Tokens.fontGlyph
+            font.pixelSize: Tokens.textBody
             color: root.selectedIndex === index ? Tokens.on_primary_container : Colors.primary
           }
 
-          Text {
+          Label {
             id: itemMetaText
             anchors.right: parent.right
             anchors.rightMargin: 16
             anchors.verticalCenter: parent.verticalCenter
             visible: root.itemMeta(modelData.item) !== ""
             text: root.itemMeta(modelData.item)
-            font.family: "JetBrainsMono Nerd Font"
-            font.pixelSize: 12
+            font.pixelSize: Tokens.textCaption
             font.weight: Font.Medium
             color: root.selectedIndex === index ? Tokens.on_primary_container : Colors.text_alt
           }
@@ -1072,7 +1058,7 @@ Item {
         sourceComponent: root.detailMode ? root.detailContent : null
       }
 
-      Text {
+      Label {
         anchors {
           left: parent.left
           bottom: footer.top
@@ -1081,8 +1067,7 @@ Item {
         }
         visible: !root.detailMode && !root.promptMode && root.listStatusText !== ""
         text: root.listStatusText
-        font.family: "JetBrainsMono Nerd Font"
-        font.pixelSize: 12
+        font.pixelSize: Tokens.textCaption
         color: Colors.text_alt
       }
 
@@ -1108,16 +1093,14 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             visible: root.listStatusActionGlyph !== ""
             glyph: root.listStatusActionGlyph
-            font.family: "JetBrainsMono Nerd Font Propo"
-            font.pixelSize: 12
+            font.family: Tokens.fontGlyph
+            font.pixelSize: Tokens.textCaption
             color: Tokens.on_primary_container
           }
 
-          Text {
+          Label {
             anchors.verticalCenter: parent.verticalCenter
             text: root.listStatusActionText
-            font.family: "JetBrainsMono Nerd Font"
-            font.pixelSize: 14
             font.weight: Font.DemiBold
             color: Tokens.on_primary_container
           }
@@ -1139,7 +1122,7 @@ Item {
           anchors.horizontalCenter: parent.horizontalCenter
           visible: !root.loading
           iconName: root.emptyIconName
-          font.pixelSize: 24
+          font.pixelSize: Tokens.textTitle
           color: Tokens.errorText
         }
 
@@ -1150,11 +1133,9 @@ Item {
           size: 24
         }
 
-        Text {
+        Label {
           anchors.horizontalCenter: parent.horizontalCenter
           text: root.loading ? root.loadingText : root.emptyText
-          font.pixelSize: 14
-          font.family: "JetBrainsMono Nerd Font"
           color: Tokens.mutedText
         }
       }
@@ -1171,24 +1152,20 @@ Item {
         visible: root.promptMode
         spacing: 10
 
-        Text {
+        Label {
           anchors.horizontalCenter: parent.horizontalCenter
           text: root.promptTitle
-          color: Colors.text
-          font.pixelSize: 16
-          font.family: "JetBrainsMono Nerd Font"
+          font.pixelSize: Tokens.textSubtitle
           horizontalAlignment: Text.AlignHCenter
           width: parent.width
           wrapMode: Text.Wrap
         }
 
-        Text {
+        Label {
           anchors.horizontalCenter: parent.horizontalCenter
           text: root.promptError
           visible: root.promptError !== ""
           color: Tokens.errorText
-          font.pixelSize: 14
-          font.family: "JetBrainsMono Nerd Font"
           horizontalAlignment: Text.AlignHCenter
           width: parent.width
           wrapMode: Text.Wrap
@@ -1239,12 +1216,11 @@ Item {
           }
           spacing: 8
 
-          Text {
+          Label {
             id: footerHintText
             anchors.verticalCenter: parent.verticalCenter
             text: root.promptMode ? root.promptHint : root.fullFooterHint
-            font.pixelSize: 12
-            font.family: "JetBrainsMono Nerd Font"
+            font.pixelSize: Tokens.textCaption
             color: Tokens.mutedText
             // Keep the hint within its own space so it never runs underneath the
             // right-aligned footer pill (e.g. bluetooth/wifi on-off button).
@@ -1260,14 +1236,13 @@ Item {
             height: 1
           }
 
-          Text {
+          Label {
             id: footerCountText
             anchors.verticalCenter: parent.verticalCenter
             text: root.countShown
               ? root.resultCount + " " + root.countNoun + (root.resultCount === 1 ? "" : "s")
               : root.closeHint
-            font.pixelSize: 12
-            font.family: "JetBrainsMono Nerd Font"
+            font.pixelSize: Tokens.textCaption
             color: Tokens.mutedText
             horizontalAlignment: Text.AlignRight
             visible: root.countShown || (root.closeHint !== "" && (!root.footerActionVisible || root.footerActionText === ""))
@@ -1295,20 +1270,18 @@ Item {
             anchors.centerIn: parent
             spacing: 6
 
-            Text {
+            Label {
               anchors.verticalCenter: parent.verticalCenter
               visible: root.footerActionGlyph !== ""
               text: root.footerActionGlyph
-              font.pixelSize: 12
-              font.family: "JetBrainsMono Nerd Font"
+              font.pixelSize: Tokens.textCaption
               color: root.footerActionActive ? Tokens.on_pill : Tokens.mutedText
             }
 
-            Text {
+            Label {
               anchors.verticalCenter: parent.verticalCenter
               text: root.footerActionText
-              font.pixelSize: 12
-              font.family: "JetBrainsMono Nerd Font"
+              font.pixelSize: Tokens.textCaption
               font.weight: root.footerActionActive ? Font.Bold : Font.Normal
               color: root.footerActionActive ? Tokens.on_pill : Tokens.mutedText
             }

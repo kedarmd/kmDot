@@ -185,21 +185,18 @@ LauncherBase {
             Column {
               anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 12; rightMargin: 10 }
               spacing: 3
-              Text {
+              Label {
                 width: parent.width
                 text: modelData.item.name
                 elide: Text.ElideRight
-                font.family: "JetBrainsMono Nerd Font"
-                font.pixelSize: 14
                 font.weight: Font.DemiBold
                 color: root.selectedIndex === index ? Colors.on_primary_container : Colors.text
               }
-              Text {
+              Label {
                 width: parent.width
                 text: modelData.item.subtitle
                 elide: Text.ElideRight
-                font.family: "JetBrainsMono Nerd Font"
-                font.pixelSize: 11
+                font.pixelSize: Tokens.textCaption
                 color: root.selectedIndex === index ? Colors.on_primary_container : Colors.text_alt
               }
             }
@@ -229,22 +226,19 @@ LauncherBase {
             id: detailColumn
             width: parent.width
             spacing: 11
-            Text {
+            Label {
               width: parent.width
               text: root.selectedItem ? root.selectedItem.name : "Package details"
               wrapMode: Text.WrapAnywhere
-              font.family: "JetBrainsMono Nerd Font"
-              font.pixelSize: 17
+              font.pixelSize: Tokens.textSubtitle
               font.weight: Font.DemiBold
-              color: Colors.text
             }
-            Text {
+            Label {
               width: parent.width
               text: root.infoReady ? root.info.Description
                 : (root.infoError || "Loading package description…")
               wrapMode: Text.Wrap
-              font.family: "JetBrainsMono Nerd Font"
-              font.pixelSize: 12
+              font.pixelSize: Tokens.textCaption
               color: !root.infoReady && root.infoError ? Tokens.errorText : Colors.text_alt
             }
             Rectangle { width: parent.width; height: 1; color: Tokens.divider }
@@ -266,26 +260,24 @@ LauncherBase {
                 width: detailColumn.width
                 spacing: 2
                 visible: modelData[1] !== ""
-                Text { text: modelData[0]; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 10; color: Colors.text_alt }
-                Text { width: parent.width; text: modelData[1]; wrapMode: Text.Wrap; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text }
+                Label { text: modelData[0]; font.pixelSize: Tokens.textCaption; color: Colors.text_alt }
+                Label { width: parent.width; text: modelData[1]; wrapMode: Text.Wrap; font.pixelSize: Tokens.textCaption; }
               }
             }
-            Text {
+            Label {
               width: parent.width
               visible: root.operationStatus !== "" || root.operationError !== ""
               text: root.operationError !== "" ? root.operationError : root.operationStatus
               wrapMode: Text.Wrap
-              font.family: "JetBrainsMono Nerd Font"
-              font.pixelSize: 11
+              font.pixelSize: Tokens.textCaption
               color: root.operationError !== "" ? Tokens.errorText : Colors.primary
             }
-            Text {
+            Label {
               width: parent.width
               visible: root.uninstallMode
               text: "Removal clears Pacman-owned files and unused dependencies. User data and settings outside the package database need separate review."
               wrapMode: Text.Wrap
-              font.family: "JetBrainsMono Nerd Font"
-              font.pixelSize: 11
+              font.pixelSize: Tokens.textCaption
               color: Colors.text_alt
             }
           }
