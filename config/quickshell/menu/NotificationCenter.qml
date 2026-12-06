@@ -374,36 +374,19 @@ PopupBase {
     onTriggered: root.refreshItems()
   }
 
-  Item {
-    width: parent.width; height: 108
-    Row {
-      width: parent.width; height: 34; spacing: 16
-      R1Icon { anchors.verticalCenter: parent.verticalCenter; glyph: ""; font.pixelSize: Tokens.textTitle; color: Colors.text }
-      Label { role: "title"; anchors.verticalCenter: parent.verticalCenter; text: "Notifications" }
-    }
-
-    Item {
-      y: 72; width: parent.width; height: 46
-      Label { role: "subtitle"; anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; text: "Do not disturb" }
-      Rectangle {
-        anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-        width: 48; height: 28; radius: 14
-        color: DnDState.dndEnabled ? Colors.control : Colors.control_off
-        border.width: DnDState.dndEnabled ? 0 : 1
-        border.color: Colors.control_off_outline
-        Rectangle {
-          anchors.verticalCenter: parent.verticalCenter
-          x: DnDState.dndEnabled ? parent.width - width - 4 : 4
-          width: 20; height: 20; radius: 10
-          color: DnDState.dndEnabled ? Colors.on_control : Colors.on_control_off
-          Behavior on x { NumberAnimation { duration: Tokens.notificationMotion; easing.type: Tokens.motionEasing } }
-        }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: DnDState.dndEnabled = !DnDState.dndEnabled }
-      }
-    }
+  PopupHeader {
+    title: "Notifications"
+    icon: R1Icon { glyph: "\uf0f3"; font.pixelSize: Tokens.textTitle }
   }
 
-  Label { role: "caption"; width: parent.width; height: 17; text: root.groups.length ? "TODAY" : "" }
+  SettingToggleRow {
+    title: "Do not disturb"
+    subtitle: DnDState.dndEnabled ? "Popups muted" : "Show notification popups"
+    checked: DnDState.dndEnabled
+    onToggled: DnDState.dndEnabled = !DnDState.dndEnabled
+  }
+
+  Label { role: "section"; width: parent.width; text: root.groups.length ? "TODAY" : "" }
 
   Flickable {
     id: groupsViewport
@@ -457,13 +440,13 @@ PopupBase {
             }
             R1Icon {
               anchors.right: dismissGroupButton.left; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter
-              glyph: "\uf107"; font.pixelSize: Tokens.textSubtitle; color: Colors.text_alt
+              glyph: "\uf107"; color: Tokens.on_surface_variant
               rotation: groupCard.groupData.expanded ? 180 : 0
               Behavior on rotation { NumberAnimation { duration: Tokens.notificationMotion; easing.type: Tokens.motionEasing } }
             }
             R1Icon {
               id: dismissGroupButton
-              anchors.right: parent.right; width: 24; height: 24; glyph: "\uf00d"; font.pixelSize: Tokens.textSubtitle; color: Colors.text_alt
+              anchors.right: parent.right; width: 24; height: 24; glyph: "\uf00d"; color: Tokens.on_surface_variant
               horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
               MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.dismissGroup(groupCard.groupData.appName) }
             }
@@ -505,7 +488,7 @@ PopupBase {
                   Label { role: "caption"; anchors.right: entryClose.left; anchors.rightMargin: 8; text: root.relativeTime(entry.modelData.timestamp) }
                   R1Icon {
                     id: entryClose
-                    anchors.right: parent.right; width: 24; height: 24; glyph: "\uf00d"; font.pixelSize: Tokens.textSubtitle; color: Colors.text_alt
+                    anchors.right: parent.right; width: 24; height: 24; glyph: "\uf00d"; color: Tokens.on_surface_variant
                     horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.dismissEntry(entry.modelData) }
                   }
@@ -530,11 +513,11 @@ PopupBase {
                         required property int index
                         readonly property var action: root.actionAt(entry.live.actions, index)
                         width: Math.min(implicitWidth, entries.width)
-                        height: 34; textSize: 12; filled: true; active: true; text: action ? (action.text || "Open") : "Open"
+                        textSize: Tokens.textCaption; active: true; text: action ? (action.text || "Open") : "Open"
                         onClicked: root.invokeEntryAction(entry.modelData, action, entry.live)
                       }
                     }
-                    PillButton { visible: !!entry.live && entry.live.hasInlineReply; height: 34; text: "Reply"; textSize: 12; filled: true; active: true; onClicked: root.openReply(entry.modelData) }
+                    PillButton { visible: !!entry.live && entry.live.hasInlineReply; text: "Reply"; textSize: Tokens.textCaption; active: true; onClicked: root.openReply(entry.modelData) }
                   }
                 }
                 Rectangle { width: parent.width; height: 1; visible: entry.index < groupCard.groupData.entries.length - 1; color: Colors.outline_variant }
@@ -550,6 +533,6 @@ PopupBase {
     width: parent.width; height: 56
     Rectangle { width: parent.width; height: 1; color: Colors.outline_variant }
     Label { role: "caption"; anchors.left: parent.left; anchors.bottom: parent.bottom; anchors.bottomMargin: 12; text: historyModel.count + (historyModel.count === 1 ? " notification" : " notifications") }
-    PillButton { anchors.right: parent.right; anchors.bottom: parent.bottom; width: 120; height: 34; filled: true; active: true; text: "Clear all"; visible: historyModel.count > 0; onClicked: root.clearAll() }
+    PillButton { anchors.right: parent.right; anchors.bottom: parent.bottom; width: 120; active: true; text: "Clear all"; visible: historyModel.count > 0; onClicked: root.clearAll() }
   }
 }

@@ -168,10 +168,8 @@ PopupBase {
       PillButton {
         objectName: "confirmationCancel"
         width: Math.max(100, implicitWidth)
-        height: 34
         horizontalPadding: 16
         fontFamily: root.uiFont
-        textSize: 14
         filled: true
         keyboardSelected: root.selectedAction === 0
         text: root.cancelText
@@ -180,10 +178,8 @@ PopupBase {
       PillButton {
         objectName: "confirmationAccept"
         width: Math.max(100, implicitWidth)
-        height: 34
         horizontalPadding: 16
         fontFamily: root.uiFont
-        textSize: 14
         active: true
         keyboardSelected: root.selectedAction === 1
         fillColor: root.confirmFill

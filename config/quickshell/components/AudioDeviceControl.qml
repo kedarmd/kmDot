@@ -4,8 +4,9 @@ import qs
 
 Item {
   id: root
-  width: parent.width
+  width: parent ? parent.width : 0
   height: 76
+  implicitHeight: 76
 
   required property var modelData
   property bool isInput: false
@@ -86,16 +87,15 @@ Item {
   }
 
   Row {
-    id: nameRow
     width: parent.width
     height: 24
 
     Label {
+      role: "subtitle"
+      font.weight: Font.DemiBold
       width: parent.width - 56 - ((!root.nodeReady || root.active || root.switching) ? 76 : 0)
       text: root.shownName
       color: root.shownActive ? Colors.text : Colors.text_alt
-      font.pixelSize: Tokens.textSubtitle
-      font.weight: Font.DemiBold
       elide: Text.ElideRight
       verticalAlignment: Text.AlignVCenter
     }
@@ -110,10 +110,10 @@ Item {
 
       Label {
         anchors.fill: parent
+        role: "caption"
+        font.weight: Font.DemiBold
         text: !root.nodeReady ? "Updating…" : (root.switching && !root.active ? "Switching…" : "Default")
         color: root.nodeReady ? Colors.on_pill : Colors.text_alt
-        font.pixelSize: Tokens.textCaption
-        font.weight: Font.DemiBold
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
       }
@@ -121,9 +121,9 @@ Item {
 
     Label {
       width: 56
+      role: "caption"
       text: Math.round(root.shownLevel * 100) + "%"
       color: root.shownMuted ? Colors.warning : Colors.primary
-      font.pixelSize: Tokens.textCaption
       horizontalAlignment: Text.AlignRight
       verticalAlignment: Text.AlignVCenter
     }
@@ -135,25 +135,15 @@ Item {
     height: 40
     spacing: 24
 
-    SliderBar {
+    ThumbSlider {
       width: parent.width - 48
-      height: 40
-      trackHeight: 8
-      barRadius: 4
-      thumbVisible: true
-      thumbSize: 16
-      trackColor: Colors.surface_alt
-      fillColor: Colors.primary
-      thumbColor: Colors.surface_high
-      thumbBorderColor: Colors.primary
       value: root.shownLevel
       opacity: root.nodeReady ? 1 : 0.65
-      onChanged: if (root.nodeReady) root.audio.volume = v
+      onChanged: v => { if (root.nodeReady) root.audio.volume = v }
     }
 
     AudioGlyph {
-      width: 24
-      height: 24
+      width: 24; height: 24
       anchors.verticalCenter: parent.verticalCenter
       isInput: root.isInput
       muted: root.shownMuted

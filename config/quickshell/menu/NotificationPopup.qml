@@ -295,11 +295,11 @@ PanelWindow {
             }
 
             Label {
+              role: "section"
+              color: Tokens.on_surface
               anchors.verticalCenter: parent.verticalCenter
               width: parent.width - 32
               text: (modelData.appName || "Notification") + " · now"
-              font.pixelSize: Tokens.textCaption
-              font.weight: Font.DemiBold
               elide: Text.ElideRight
             }
 
@@ -314,12 +314,10 @@ PanelWindow {
               anchors.right: parent.right
               anchors.verticalCenter: parent.verticalCenter
               glyph: "\uf00d"
-              font.family: Tokens.fontGlyph
               width: 24
               height: 24
               horizontalAlignment: Text.AlignHCenter
               verticalAlignment: Text.AlignVCenter
-              font.pixelSize: Tokens.textSubtitle
               color: Tokens.mutedText
 
               MouseArea {
@@ -372,13 +370,10 @@ PanelWindow {
 
               PillButton {
                 required property int index
-                height: 34
                 readonly property bool replyAction: card.modelData.hasInlineReply
                   && index === card.modelData.actionCount
                 text: replyAction ? "Reply" : root.actionText(card.modelData.notifId, index)
-                textSize: 14
                 horizontalPadding: 16
-                filled: true
                 active: true
                 onClicked: {
                   const live = root.liveNotification(card.modelData.notifId)

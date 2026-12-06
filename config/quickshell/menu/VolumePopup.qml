@@ -9,8 +9,6 @@ PopupBase {
   id: root
   sockName: "kmdot-volume"
   cardWidth: 424
-  // Match the reviewed launcher card while keeping this device panel's
-  // content and controls intact.
   cardRadius: 20
   cardBorderWidth: 1
   cardBorderColor: Colors.outline_variant
@@ -23,14 +21,9 @@ PopupBase {
 
   readonly property var source: Pipewire.defaultAudioSource
   readonly property var availableBluetoothAudioDevices: BluetoothStore.devices.filter(d =>
-    d.paired && !d.connected && d.icon === "")
+    d.paired && !d.connected && d.icon === "\uf025")
 
-  // Keeps every listed node bound. This is load-bearing, not an optimization:
-  // an untracked PwNode sits at ready=false with volume 0 and writes silently
-  // no-op -- the "mic stuck at 0%, slider does nothing" failure. The output
-  // rows only ever worked because modules/Audio.qml tracks the default sink;
-  // nothing tracked the source nodes. Binding re-evaluates on every rebuild
-  // (both arrays are reassigned), so hot-plugged devices get bound too.
+  // Keeps every listed node bound (untracked PwNode stays at ready=false / volume 0).
   PwObjectTracker {
     objects: root.sinks.concat(root.sources)
   }
@@ -39,17 +32,8 @@ PopupBase {
   // their short lists so the primary controls stay visible.
   readonly property int listMaxHeight: 176
 
-  // PwNode exposes isSink/isStream but NO isSource, so capture nodes have to be
-  // classified off the PwNodeType bitfield. Real bit values, verified against a
-  // live node dump on this machine: Audio=1 Video=2 Stream=4 Source=8 Sink=16.
-  // The composite members are NOT usable as masks -- AudioSource=9 and
-  // AudioSink=17 carry extra bits -- so test the four base flags instead.
-  //
-  // Audio + Source + !Stream + !Video selects hardware capture nodes only. It
-  // rejects app output streams (Stream bit), the V4L2 camera (Video bit), and
-  // loopback monitor sources, which PipeWire types Stream/Output/Audio even
-  // though PulseAudio lists them under "sources" (pactl list short sources shows
-  // alsa_output.*.monitor) -- so they never appear as fake mics.
+  // Classify capture nodes off base PwNodeType bits (Audio=1 Video=2 Stream=4 Source=8 Sink=16)
+  // so app streams, V4L2 camera, and loopback monitor sources are excluded.
   function isMicNode(n) {
     if (!n) return false
     const t = n.type
@@ -59,10 +43,7 @@ PopupBase {
       && (t & PwNodeType.Video) !== PwNodeType.Video
   }
 
-  // Compare by node id: the 3s rebuild must NOT reassign the arrays when
-  // nothing changed. A reassignment rebuilds every delegate AND resets the
-  // PwObjectTracker binding, so all rows blink to 0% (ready=false gap) on
-  // every tick. Only real membership/order changes reassign.
+  // Compare by node id so the 3s rebuild doesn't reset PwObjectTracker bindings.
   function sameIds(a, b) {
     if (a.length !== b.length) return false
     for (let i = 0; i < a.length; i++) {
@@ -71,12 +52,6 @@ PopupBase {
     return true
   }
 
-  // Stable device order: the built-in (internal) device is always pinned
-  // first, everything else alphabetical below it — never re-sorted by which
-  // device is active (re-sorting on select is disorienting: rows jump under
-  // the cursor). form-factor is the semantic signal, but properties populate
-  // seconds after the node appears, so the alsa/pci name fallback keeps the
-  // order right from the first paint.
   function isInternalNode(n) {
     if (!n) return false
     const props = n.properties || {}
@@ -122,16 +97,8 @@ PopupBase {
     if (!root.sameIds(arr, root.sources)) root.sources = arr
   }
 
-  Timer {
-    id: sinkEmptyGrace
-    interval: 2500
-    onTriggered: { root.sinks = []; root.sinkListRecovering = false }
-  }
-  Timer {
-    id: sourceEmptyGrace
-    interval: 2500
-    onTriggered: { root.sources = []; root.sourceListRecovering = false }
-  }
+  Timer { id: sinkEmptyGrace; interval: 2500; onTriggered: { root.sinks = []; root.sinkListRecovering = false } }
+  Timer { id: sourceEmptyGrace; interval: 2500; onTriggered: { root.sources = []; root.sourceListRecovering = false } }
 
   function refreshItems() {
     root.rebuildSinks()
@@ -139,13 +106,6 @@ PopupBase {
     BluetoothStore.refresh()
   }
 
-  // Live input-level meter (pavucontrol's bouncing bar). One capture at a
-  // time, always the default source: mic-level.mjs folds pw-record's f32
-  // stream to a 0..1 line per ~80ms. Lifecycle: start on open, stop on close
-  // (leaving a capture running would hold the mic open + show in pavucontrol's
-  // Recording tab), restart when the default mic changes, and revive on the
-  // 3s tick if the capture died (BT mic dropped). startMeter is a cheap no-op
-  // when the right capture is already running, so the tick is safe.
   property real micLevel: 0
   property string meterTarget: ""
 
@@ -198,132 +158,99 @@ PopupBase {
     onTriggered: { root.rebuildSinks(); root.rebuildSources(); BluetoothStore.refresh(); root.startMeter() }
   }
 
-// Content sizes to the active sections. The two device lists keep
-// their own short scroll area, so extra PipeWire devices retain gain and mute.
-Column {
-  width: parent.width
-  spacing: 0
-
-  Row {
-    width: parent.width
-    height: 36
-    spacing: 12
-    R1Icon { glyph: "\uf028"; font.family: Tokens.fontGlyph; font.pixelSize: Tokens.textHeading; color: Colors.primary; anchors.verticalCenter: parent.verticalCenter }
-    Label { role: "heading"; text: "Sound"; anchors.verticalCenter: parent.verticalCenter }
-  }
-
-  Item { width: 1; height: 24 }
-
-  Rectangle {
-    visible: nowPlaying.player !== null
-    width: parent.width
-    height: 176
-    radius: 16
-    color: Colors.surface_alt
-    NowPlaying { id: nowPlaying; active: root.opened; anchors { left: parent.left; right: parent.right; top: parent.top; margins: 16 } }
-  }
-
-  Item { width: 1; height: 24; visible: nowPlaying.player !== null }
-  Label { role: "hint"; width: parent.width; height: 20; text: "OUTPUT DEVICES"; verticalAlignment: Text.AlignVCenter }
-  Item { width: 1; height: 20 }
-
-  ListView {
-    id: sinkList
-    width: parent.width
-    height: root.sinks.length > 0 ? Math.min(root.sinks.length * 76 + (root.sinks.length - 1) * 24, root.listMaxHeight) : 24
-    clip: true
-    spacing: 24
-    model: root.sinks
-    interactive: true
-    flickDeceleration: 2000
-    boundsBehavior: Flickable.StopAtBounds
-    Label { role: "hint"; anchors.centerIn: parent; visible: root.sinks.length === 0; text: root.sinkListRecovering ? "Switching output device…" : "No output devices" }
-    Rectangle {
-      visible: sinkList.contentHeight > sinkList.height
-      width: 4; radius: 2; color: Colors.text_alt; opacity: 0.4
-      anchors.right: parent.right; anchors.rightMargin: 2
-      y: sinkList.contentY * (sinkList.height - height) / Math.max(1, sinkList.contentHeight - sinkList.height)
-      height: Math.max(20, sinkList.height * sinkList.height / sinkList.contentHeight)
-    }
-    delegate: AudioDeviceControl { isInput: false }
-  }
-
-  Item { width: 1; height: 24 }
   Column {
     width: parent.width
-    spacing: 24
+    spacing: 16
+
+    PopupHeader {
+      title: "Sound"
+      icon: R1Icon { glyph: "\uf028"; font.pixelSize: Tokens.textTitle; color: Colors.primary }
+    }
+
+    Rectangle {
+      visible: nowPlaying.player !== null
+      width: parent.width
+      height: 176
+      radius: 16
+      color: Colors.surface_alt
+      NowPlaying { id: nowPlaying; active: root.opened; anchors { left: parent.left; right: parent.right; top: parent.top; margins: 16 } }
+    }
+
+    Label { role: "section"; text: "OUTPUT DEVICES" }
+
+    ScrollList {
+      maxHeight: root.listMaxHeight
+      minHeight: 24
+      spacing: 16
+      Label {
+        visible: root.sinks.length === 0
+        width: parent.width
+        horizontalAlignment: Text.AlignHCenter
+        role: "hint"
+        text: root.sinkListRecovering ? "Switching output device…" : "No output devices"
+      }
+      Repeater {
+        model: root.sinks
+        delegate: AudioDeviceControl { isInput: false }
+      }
+    }
+
     Repeater {
       model: root.availableBluetoothAudioDevices
       delegate: Item {
         required property var modelData
         width: parent.width
         height: 24
-        Row {
-          width: parent.width
-          height: parent.height
-          Label { role: "subtitle"; width: parent.width - 80; text: modelData.name; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter }
-          Label { role: "caption"; width: 80; text: "Connect"; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
-        }
+        Label { anchors.left: parent.left; width: parent.width - 80; role: "subtitle"; text: modelData.name; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter }
+        Label { anchors.right: parent.right; width: 80; role: "caption"; text: "Connect"; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: BluetoothStore.activate(modelData) }
       }
     }
-  }
 
-  Item { width: 1; height: 20 }
-  Rectangle { width: parent.width; height: 1; color: Tokens.divider }
-  Item { width: 1; height: 23 }
+    Rectangle { width: parent.width; height: 1; color: Tokens.divider }
 
-  Row {
-    width: parent.width
-    height: 20
-  Label { role: "hint"; width: parent.width - 164; text: "INPUT DEVICES"; verticalAlignment: Text.AlignVCenter }
-    Rectangle {
-      width: 152; height: 4; radius: 2; anchors.verticalCenter: parent.verticalCenter; color: Tokens.outlineVariant
-      Rectangle { width: parent.width * root.micLevel; height: parent.height; radius: parent.radius; color: Colors.success; Behavior on width { NumberAnimation { duration: Tokens.meterMotion; easing.type: Easing.Linear } } }
+    Item {
+      width: parent.width
+      height: inputLabel.implicitHeight
+      Label { id: inputLabel; role: "section"; text: "INPUT DEVICES" }
+      Rectangle {
+        width: 152; height: 4; radius: 2
+        anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+        color: Tokens.outlineVariant
+        Rectangle {
+          width: parent.width * root.micLevel; height: parent.height; radius: parent.radius; color: Colors.success
+          Behavior on width { NumberAnimation { duration: Tokens.meterMotion; easing.type: Easing.Linear } }
+        }
+      }
     }
-  }
 
-  Item { width: 1; height: 20 }
-  ListView {
-    id: sourceList
-    width: parent.width
-    height: root.sources.length > 0 ? Math.min(root.sources.length * 76 + (root.sources.length - 1) * 24, root.listMaxHeight) : 24
-    clip: true
-    spacing: 24
-    model: root.sources
-    interactive: true
-    flickDeceleration: 2000
-    boundsBehavior: Flickable.StopAtBounds
-    Label { role: "hint"; anchors.centerIn: parent; visible: root.sources.length === 0; text: root.sourceListRecovering ? "Switching input device…" : "No input devices" }
-    Rectangle {
-      visible: sourceList.contentHeight > sourceList.height
-      width: 4; radius: 2; color: Colors.text_alt; opacity: 0.4
-      anchors.right: parent.right; anchors.rightMargin: 2
-      y: sourceList.contentY * (sourceList.height - height) / Math.max(1, sourceList.contentHeight - sourceList.height)
-      height: Math.max(20, sourceList.height * sourceList.height / sourceList.contentHeight)
+    ScrollList {
+      maxHeight: root.listMaxHeight
+      minHeight: 24
+      spacing: 16
+      Label {
+        visible: root.sources.length === 0
+        width: parent.width
+        horizontalAlignment: Text.AlignHCenter
+        role: "hint"
+        text: root.sourceListRecovering ? "Switching input device…" : "No input devices"
+      }
+      Repeater {
+        model: root.sources
+        delegate: AudioDeviceControl { isInput: true }
+      }
     }
-    delegate: AudioDeviceControl { isInput: true }
-  }
 
-  Item { width: 1; height: 28; visible: root.availableBluetoothAudioDevices.length > 0 }
-  Column {
-    width: parent.width
-    spacing: 0
     Repeater {
       model: root.availableBluetoothAudioDevices
-      delegate: Rectangle {
+      delegate: ListCard {
         required property var modelData
-        width: parent.width; height: 72; radius: 16; color: Colors.surface_alt
-        R1Icon { x: 16; width: 24; height: 24; anchors.verticalCenter: parent.verticalCenter; glyph: ""; color: Colors.text_alt; font.family: Tokens.fontGlyph; font.pixelSize: Tokens.textSubtitle; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
-        Column {
-          x: 56; width: parent.width - 96; anchors.verticalCenter: parent.verticalCenter; spacing: 4
-          Label { width: parent.width; text: modelData.name + " microphone"; font.weight: Font.DemiBold; elide: Text.ElideRight }
-          Label { role: "caption"; text: "Not connected" }
-        }
-        R1Icon { anchors.right: parent.right; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter; glyph: "\uf105"; color: Colors.text_alt; font.family: Tokens.fontGlyph; font.pixelSize: Tokens.textSubtitle }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: BluetoothStore.activate(modelData) }
+        title: modelData.name + " microphone"
+        subtitle: "Not connected"
+        glyph: "\uf130"
+        trailing: R1Icon { glyph: "\uf105"; color: Colors.text_alt; anchors.verticalCenter: parent.verticalCenter }
+        onClicked: BluetoothStore.activate(modelData)
       }
     }
   }
-}
 }
