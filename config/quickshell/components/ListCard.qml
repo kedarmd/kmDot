@@ -9,6 +9,7 @@ Rectangle {
   property string subtitle: ""
   property string glyph: ""
   property alias leading: leadingSlot.data
+  property alias trailing: trailingSlot.data
   property bool highlighted: false
   property bool busy: false
   property bool checked: false
@@ -41,7 +42,7 @@ Rectangle {
       }
     }
     Column {
-      width: parent.width - leadingSlot.width - spinner.width - 2 * parent.spacing - (root.checked ? 24 : 0)
+      width: parent.width - leadingSlot.width - spinner.width - 2 * parent.spacing - (root.checked ? 24 : 0) - (trailingSlot.width > 0 ? trailingSlot.width + parent.spacing : 0)
       anchors.verticalCenter: parent.verticalCenter
       Label { width: parent.width; text: root.title; color: root.fg; elide: Text.ElideRight; font.weight: Font.DemiBold }
       Label {
@@ -57,6 +58,11 @@ Rectangle {
       color: Tokens.on_primary_container; size: 16
       anchors.verticalCenter: parent.verticalCenter
     }
+  }
+  Item {
+    id: trailingSlot
+    width: childrenRect.width; height: parent.height
+    anchors { right: parent.right; rightMargin: 16 }
   }
   R1Icon {
     visible: root.checked && !root.busy

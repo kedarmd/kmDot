@@ -52,18 +52,20 @@ PopupBase {
     Row {
       spacing: 16
       R1Icon { glyph: "\uf0f3"; font.family: Tokens.fontGlyph; font.pixelSize: Tokens.textHeading; color: Colors.primary; anchors.verticalCenter: parent.verticalCenter }
-      Label { text: "Messages"; font.pixelSize: Tokens.textHeading; font.weight: Font.DemiBold; }
+      Label { role: "heading"; text: "Messages" }
     }
     Label {
+      role: "subtitle"
       y: 64; width: parent.width
       text: root.notificationAppName || "Conversation"
-      font.pixelSize: Tokens.textSubtitle; font.weight: Font.DemiBold; elide: Text.ElideRight
+      elide: Text.ElideRight
     }
     Label {
+      role: "caption"
       y: 102; width: parent.width; height: 40
       text: root.messages.length + (root.messages.length === 1 ? " message" : " messages")
         + " · Most recent " + (root.messages.length ? root.messages[root.messages.length - 1].when : "now")
-      font.pixelSize: Tokens.textCaption; color: Colors.text_alt; wrapMode: Text.WordWrap
+      wrapMode: Text.WordWrap
     }
     Rectangle {
       y: 160; width: parent.width; height: 88; radius: 16; color: Colors.surface_alt

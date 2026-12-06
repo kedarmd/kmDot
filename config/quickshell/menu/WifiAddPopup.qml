@@ -98,21 +98,21 @@ PopupBase {
       role: "heading"
       icon: R1Icon { iconName: "wifi"; font.pixelSize: Tokens.textHeading; color: Colors.primary }
     }
-    Label { visible: !root.enteringSsid; text: root.ssid; font.pixelSize: Tokens.textHeading; font.weight: Font.DemiBold }
-    Label { visible: !root.enteringSsid; width: parent.width; text: root.failed ? "The connection failed. Check your password and retry." : "Enter the password for this secured network."; wrapMode: Text.Wrap; color: Colors.text_alt; font.pixelSize: Tokens.textCaption }
-    Label { visible: root.enteringSsid; text: "Network name (SSID)"; color: Tokens.mutedText; font.pixelSize: Tokens.textCaption }
+    Label { role: "heading"; visible: !root.enteringSsid; text: root.ssid }
+    Label { role: "caption"; visible: !root.enteringSsid; width: parent.width; text: root.failed ? "The connection failed. Check your password and retry." : "Enter the password for this secured network."; wrapMode: Text.Wrap }
+    Label { role: "hint"; visible: root.enteringSsid; text: "Network name (SSID)" }
     Rectangle { visible: root.enteringSsid; width: parent.width; height: 34; radius: 8; color: Tokens.surfaceContainerHighest
       TextInput { selectionColor: Colors.text_selection; selectedTextColor: Colors.on_text_selection; cursorDelegate: Rectangle { width: 2; height: ssidInput.cursorRectangle.height; color: Colors.cursor }
               id: ssidInput; anchors.fill: parent; anchors.margins: 9; text: root.ssid; color: Colors.text; font.family: Tokens.fontUi; font.pixelSize: Tokens.textCaption; onTextChanged: root.ssid = text }
     }
-    Label { text: !root.enteringSsid ? "PASSWORD" : "Password"; color: Colors.text_alt; font.pixelSize: Tokens.textCaption; font.weight: Font.DemiBold; topPadding: !root.enteringSsid ? 24 : 0 }
+    Label { role: "section"; text: !root.enteringSsid ? "PASSWORD" : "Password"; topPadding: !root.enteringSsid ? 24 : 0 }
     Rectangle { width: parent.width; height: !root.enteringSsid ? 42 : 34; radius: 8; color: Colors.surface_alt; border.width: root.failed ? 2 : 0; border.color: Colors.error
       TextInput { selectionColor: Colors.text_selection; selectedTextColor: Colors.on_text_selection; cursorDelegate: Rectangle { width: 2; height: passwordInput.cursorRectangle.height; color: Colors.cursor }
               id: passwordInput; anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; anchors.leftMargin: 16; anchors.rightMargin: !root.enteringSsid ? 48 : 16; height: parent.height - 12; echoMode: TextInput.Password; text: root.password; color: Colors.text; font.family: Tokens.fontUi; font.pixelSize: Tokens.textBody; onTextChanged: root.password = text; onAccepted: root.connect() }
       R1Icon { visible: !root.enteringSsid; anchors.right: parent.right; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter; glyph: "\uf023"; color: Colors.text_alt; font.family: Tokens.fontGlyph; font.pixelSize: Tokens.textSubtitle }
     }
-    Label { visible: !root.enteringSsid; text: "Your password is stored by NetworkManager."; color: Colors.text_alt; font.pixelSize: Tokens.textCaption }
-    Label { visible: root.failed && root.resultText !== ""; width: parent.width; text: root.resultText; wrapMode: Text.Wrap; color: Tokens.errorText; font.pixelSize: Tokens.textCaption }
+    Label { role: "caption"; visible: !root.enteringSsid; text: "Your password is stored by NetworkManager." }
+    Label { role: "error"; visible: root.failed && root.resultText !== ""; width: parent.width; text: root.resultText }
   }
   bottomContent: Row {
     width: parent.width; height: 34; spacing: 8

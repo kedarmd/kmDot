@@ -523,12 +523,13 @@ Item {
       }
 
       Label {
+        role: "heading"
         id: heading
         anchors { top: parent.top; left: parent.left; topMargin: 24; leftMargin: 24 }
         text: root.headerTitle
         visible: text !== ""
-        font.pixelSize: Tokens.textHeading
-        font.weight: Font.DemiBold
+
+
       }
 
       R1Icon {
@@ -617,11 +618,12 @@ Item {
           }
 
           Label {
+            role: "subtitle"
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width - (headerGlyphText.visible ? headerGlyphText.width + parent.spacing : 0)
             text: root.headerText
-            font.pixelSize: Tokens.textSubtitle
-            font.weight: Font.DemiBold
+
+
             elide: Text.ElideRight
           }
         }
@@ -749,13 +751,14 @@ Item {
         }
 
         Label {
+          role: "caption"
           anchors { right: parent.right; verticalCenter: parent.verticalCenter; rightMargin: 16 }
           width: 36
           text: "Esc"
           horizontalAlignment: Text.AlignRight
-          font.pixelSize: Tokens.textCaption
+
           font.weight: Font.Medium
-          color: Colors.text_alt
+
         }
       }
 
@@ -828,14 +831,15 @@ Item {
       }
 
       Label {
+        role: "section"
         id: resultsHeading
         transform: Translate { x: root.resultPageOffset }
         visible: root.resultsLabel !== "" && !root.themePreview
         anchors { top: searchBar.bottom; left: parent.left; topMargin: 16; leftMargin: 36 }
         text: root.resultsLabel
-        font.pixelSize: Tokens.textCaption
-        font.weight: Font.DemiBold
-        color: Colors.text_alt
+
+
+
       }
 
       ListView {
@@ -874,11 +878,12 @@ Item {
             // disabled-section interpretation can never add dead space.
             height: section !== "" ? 40 : 0
             Label {
+              role: "section"
               anchors { left: parent.left; leftMargin: 12; top: parent.top; topMargin: 12 }
               text: section
-              font.pixelSize: Tokens.textCaption
-              font.weight: Font.DemiBold
-              color: Colors.text_alt
+
+
+
             }
           }
         }
@@ -948,11 +953,12 @@ Item {
                 - (itemSwatchesRow.visible ? itemSwatchesRow.implicitWidth + 24 : 0)
 
               Label {
+                role: "subtitle"
                 width: parent.width
                 text: root.itemTitle(modelData.item)
                 elide: Text.ElideRight
-                font.pixelSize: Tokens.textSubtitle
-                font.weight: Font.DemiBold
+
+
               }
 
               Label {
@@ -1059,6 +1065,7 @@ Item {
       }
 
       Label {
+        role: "caption"
         anchors {
           left: parent.left
           bottom: footer.top
@@ -1067,8 +1074,8 @@ Item {
         }
         visible: !root.detailMode && !root.promptMode && root.listStatusText !== ""
         text: root.listStatusText
-        font.pixelSize: Tokens.textCaption
-        color: Colors.text_alt
+
+
       }
 
       Rectangle {
@@ -1217,11 +1224,12 @@ Item {
           spacing: 8
 
           Label {
+            role: "hint"
             id: footerHintText
             anchors.verticalCenter: parent.verticalCenter
             text: root.promptMode ? root.promptHint : root.fullFooterHint
-            font.pixelSize: Tokens.textCaption
-            color: Tokens.mutedText
+
+
             // Keep the hint within its own space so it never runs underneath the
             // right-aligned footer pill (e.g. bluetooth/wifi on-off button).
             elide: Text.ElideRight
@@ -1237,13 +1245,14 @@ Item {
           }
 
           Label {
+            role: "hint"
             id: footerCountText
             anchors.verticalCenter: parent.verticalCenter
             text: root.countShown
               ? root.resultCount + " " + root.countNoun + (root.resultCount === 1 ? "" : "s")
               : root.closeHint
-            font.pixelSize: Tokens.textCaption
-            color: Tokens.mutedText
+
+
             horizontalAlignment: Text.AlignRight
             visible: root.countShown || (root.closeHint !== "" && (!root.footerActionVisible || root.footerActionText === ""))
             width: visible ? (root.countShown ? footerCountText.implicitWidth : 116) : 0

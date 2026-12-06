@@ -379,12 +379,12 @@ PopupBase {
     Row {
       width: parent.width; height: 34; spacing: 16
       R1Icon { anchors.verticalCenter: parent.verticalCenter; glyph: ""; font.pixelSize: Tokens.textTitle; color: Colors.text }
-      Label { anchors.verticalCenter: parent.verticalCenter; text: "Notifications"; font.pixelSize: Tokens.textTitle; font.weight: Font.DemiBold; }
+      Label { role: "title"; anchors.verticalCenter: parent.verticalCenter; text: "Notifications" }
     }
 
     Item {
       y: 72; width: parent.width; height: 46
-      Label { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; text: "Do not disturb"; font.pixelSize: Tokens.textSubtitle; font.weight: Font.DemiBold }
+      Label { role: "subtitle"; anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; text: "Do not disturb" }
       Rectangle {
         anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
         width: 48; height: 28; radius: 14
@@ -404,7 +404,7 @@ PopupBase {
 
   }
 
-  Label { width: parent.width; height: 17; text: root.groups.length ? "TODAY" : ""; font.pixelSize: Tokens.textCaption; color: Colors.text_alt }
+  Label { role: "caption"; width: parent.width; height: 17; text: root.groups.length ? "TODAY" : "" }
 
   Flickable {
     id: groupsViewport
@@ -422,7 +422,7 @@ PopupBase {
       visible: !root.groups.length
       spacing: 24
       R1Icon { anchors.horizontalCenter: parent.horizontalCenter; glyph: "\uf0f3"; font.pixelSize: Tokens.textTitle; color: Colors.text_alt }
-      Label { width: parent.width; text: "You’re all caught up"; horizontalAlignment: Text.AlignHCenter; font.pixelSize: Tokens.textSubtitle; }
+      Label { width: parent.width; text: "You’re all caught up"; horizontalAlignment: Text.AlignHCenter; font.pixelSize: Tokens.textSubtitle }
     }
 
     Column {
@@ -475,8 +475,9 @@ PopupBase {
             visible: !groupCard.groupData.expanded
             Label { width: parent.width; text: groupCard.groupData.entries[0].summary; elide: Text.ElideRight }
             Label {
+              role: "caption"
               width: parent.width; text: groupCard.groupData.entries.length + (groupCard.groupData.entries.length === 1 ? " notification · Show all" : " notifications · Show all")
-              font.pixelSize: Tokens.textCaption; color: Colors.text_alt
+
               MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleGroup(groupCard.groupData.appName) }
             }
           }
@@ -502,7 +503,7 @@ PopupBase {
                     font.weight: Font.DemiBold
                     wrapMode: Text.Wrap; color: entry.modelData.urgency === 2 ? Colors.error : Colors.text
                   }
-                  Label { anchors.right: entryClose.left; anchors.rightMargin: 8; text: root.relativeTime(entry.modelData.timestamp); font.pixelSize: Tokens.textCaption; color: Colors.text_alt }
+                  Label { role: "caption"; anchors.right: entryClose.left; anchors.rightMargin: 8; text: root.relativeTime(entry.modelData.timestamp) }
                   R1Icon {
                     id: entryClose
                     anchors.right: parent.right; width: 24; height: 24; glyph: "\uf00d"; font.pixelSize: Tokens.textSubtitle; color: Colors.text_alt
@@ -511,9 +512,10 @@ PopupBase {
                   }
                 }
                 Label {
+                  role: "caption"
                   width: parent.width; visible: text !== ""; text: entry.modelData.body
-                  font.pixelSize: Tokens.textCaption; lineHeightMode: Text.FixedHeight; lineHeight: 17
-                  color: Colors.text_alt; wrapMode: Text.Wrap; textFormat: Text.PlainText
+                  lineHeightMode: Text.FixedHeight; lineHeight: 17
+                  wrapMode: Text.Wrap; textFormat: Text.PlainText
                 }
                 Item {
                   width: parent.width
@@ -548,7 +550,7 @@ PopupBase {
   bottomContent: Item {
     width: parent.width; height: 56
     Rectangle { width: parent.width; height: 1; color: Colors.outline_variant }
-    Label { anchors.left: parent.left; anchors.bottom: parent.bottom; anchors.bottomMargin: 12; text: historyModel.count + (historyModel.count === 1 ? " notification" : " notifications"); font.pixelSize: Tokens.textCaption; color: Colors.text_alt }
+    Label { role: "caption"; anchors.left: parent.left; anchors.bottom: parent.bottom; anchors.bottomMargin: 12; text: historyModel.count + (historyModel.count === 1 ? " notification" : " notifications") }
     PillButton { anchors.right: parent.right; anchors.bottom: parent.bottom; width: 120; height: 34; filled: true; active: true; text: "Clear all"; visible: historyModel.count > 0; onClicked: root.clearAll() }
   }
 }

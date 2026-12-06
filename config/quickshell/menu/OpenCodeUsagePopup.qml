@@ -113,7 +113,7 @@ PopupBase {
     width: parent.width
     height: 36
     R1Icon { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; glyph: "\uf121"; font.family: Tokens.fontGlyph; font.pixelSize: Tokens.textHeading; color: Colors.primary }
-    Label { anchors.left: parent.left; anchors.leftMargin: 36; anchors.verticalCenter: parent.verticalCenter; text: root.agentName(root.selectedAgent) + " usage"; font.pixelSize: Tokens.textHeading; font.weight: Font.DemiBold; }
+    Label { role: "heading"; anchors.left: parent.left; anchors.leftMargin: 36; anchors.verticalCenter: parent.verticalCenter; text: root.agentName(root.selectedAgent) + " usage" }
   }
 
   function agentName(id) { const found = agents.find(agent => agent.id === id); return found ? found.name : "AI agent" }
@@ -132,7 +132,7 @@ PopupBase {
       border.width: 1
       border.color: root.agentMenuOpen ? Colors.focus : Colors.outline_variant
       R1Icon { anchors.left: parent.left; anchors.leftMargin: 14; anchors.verticalCenter: parent.verticalCenter; glyph: "\uf121"; color: Colors.text_alt; font.family: Tokens.fontGlyph; font.pixelSize: Tokens.textBody }
-      Label { anchors.left: parent.left; anchors.leftMargin: 38; anchors.verticalCenter: parent.verticalCenter; text: root.agentName(root.selectedAgent); }
+      Label { anchors.left: parent.left; anchors.leftMargin: 38; anchors.verticalCenter: parent.verticalCenter; text: root.agentName(root.selectedAgent) }
       R1Icon { anchors.right: parent.right; anchors.rightMargin: 14; anchors.verticalCenter: parent.verticalCenter; glyph: root.agentMenuOpen ? "\uf078" : "\uf078"; color: Colors.text_alt; font.family: Tokens.fontGlyph; font.pixelSize: Tokens.textBody; rotation: root.agentMenuOpen ? 180 : 0; Behavior on rotation { NumberAnimation { duration: Tokens.motionFast; easing.type: Tokens.motionEasing } } }
       MouseArea { anchors.fill: parent; onClicked: root.agentMenuOpen = !root.agentMenuOpen }
     }
@@ -167,7 +167,7 @@ PopupBase {
               radius: 8
               color: parent.hovered || (parent.chosen && root.hoveredAgentIndex < 0) ? Colors.surface_alt : "transparent"
             }
-            Label { anchors.left: parent.left; anchors.leftMargin: 12; anchors.verticalCenter: parent.verticalCenter; text: modelData.name; color: parent.chosen ? Colors.text : Colors.text_alt; }
+            Label { anchors.left: parent.left; anchors.leftMargin: 12; anchors.verticalCenter: parent.verticalCenter; text: modelData.name; color: parent.chosen ? Colors.text : Colors.text_alt }
             R1Icon { anchors.right: parent.right; anchors.rightMargin: 12; anchors.verticalCenter: parent.verticalCenter; visible: parent.chosen; glyph: "\uf00c"; color: Colors.primary; font.family: Tokens.fontGlyph; font.pixelSize: Tokens.textBody }
             MouseArea {
               anchors.fill: parent; hoverEnabled: true
@@ -190,7 +190,7 @@ PopupBase {
     PillButton { buttonStyle: "action"; width: (parent.width - 8) / 2; height: root.tabButtonHeight; text: "Models"; textSize: 13; filled: true; inactiveFillColor: Colors.surface_alt; active: root.tab === 1; onClicked: root.switchTab(1) }
   }
 
-  Label { visible: root.errorText !== ""; width: parent.width; text: root.errorText; color: Tokens.errorText; font.pixelSize: Tokens.textCaption; wrapMode: Text.WordWrap }
+  Label { role: "error"; visible: root.errorText !== ""; width: parent.width; text: root.errorText; wrapMode: Text.WordWrap }
   Row {
     visible: root.loading && root.errorText === ""
     width: parent.width
@@ -202,7 +202,7 @@ PopupBase {
       size: 20
       running: root.opened && root.loading
     }
-    Label { text: "Loading " + root.agentName(root.selectedAgent) + " usage…"; color: Tokens.mutedText; font.pixelSize: Tokens.textCaption; anchors.verticalCenter: parent.verticalCenter }
+    Label { role: "hint"; text: "Loading " + root.agentName(root.selectedAgent) + " usage…"; anchors.verticalCenter: parent.verticalCenter }
   }
 
   Item {
@@ -220,8 +220,8 @@ PopupBase {
       spacing: 8
       Behavior on x { NumberAnimation { duration: Tokens.motionEmphasized; easing.type: Tokens.motionEasing } }
     Label { width: parent.width; text: root.report ? (root.report.total.costAvailable === false ? root.formatTokens(root.report.total.tokens) + " tokens" : root.formatCost(root.report.total.cost)) : "—"; font.pixelSize: Tokens.textDisplay; font.weight: Font.DemiBold }
-    Label { width: parent.width; text: root.report ? (root.report.total.costAvailable === false ? "in the last 7 days · cost unavailable" : root.formatTokens(root.report.total.tokens) + " tokens in the last 7 days") : ""; color: Colors.text_alt; font.pixelSize: Tokens.textCaption }
-    Label { width: parent.width; text: root.report && root.report.weeklyLimit ? "Weekly plan usage · " + root.report.weeklyLimit.usedPercent + "%" : "Daily activity · tokens"; color: Tokens.mutedText; font.pixelSize: Tokens.textCaption }
+    Label { role: "caption"; width: parent.width; text: root.report ? (root.report.total.costAvailable === false ? "in the last 7 days · cost unavailable" : root.formatTokens(root.report.total.tokens) + " tokens in the last 7 days") : "" }
+    Label { role: "hint"; width: parent.width; text: root.report && root.report.weeklyLimit ? "Weekly plan usage · " + root.report.weeklyLimit.usedPercent + "%" : "Daily activity · tokens" }
     Item {
       id: activityChart
       width: parent.width
@@ -249,11 +249,12 @@ PopupBase {
               color: modelData.date === root.report.days[root.report.days.length - 1].date ? Colors.primary : Tokens.primaryContainer
             }
             Label {
+              role: "caption"
               anchors.horizontalCenter: parent.horizontalCenter
               anchors.bottom: parent.bottom
               text: modelData.label.slice(0, 1)
-              color: Colors.text_alt
-              font.pixelSize: Tokens.textCaption
+
+
             }
             HoverHandler {
               onHoveredChanged: {
@@ -311,7 +312,7 @@ PopupBase {
       R1Icon { anchors.left: parent.left; anchors.leftMargin: 16; anchors.verticalCenter: parent.verticalCenter; width: 24; height: 24; glyph: "\uf120"; color: Colors.text_alt; font.family: Tokens.fontGlyph; font.pixelSize: Tokens.textHeading; horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter }
       Column { anchors.left: parent.left; anchors.leftMargin: 56; anchors.right: parent.right; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter; spacing: 4
         Label { width: parent.width; text: root.formatModelName(modelData.model); font.weight: Font.DemiBold; elide: Text.ElideRight }
-        Label { width: parent.width; text: root.formatTokens(modelData.tokens) + " tokens · " + root.formatCost(modelData.cost); color: Colors.text_alt; font.pixelSize: Tokens.textCaption; elide: Text.ElideRight }
+        Label { role: "caption"; width: parent.width; text: root.formatTokens(modelData.tokens) + " tokens · " + root.formatCost(modelData.cost); elide: Text.ElideRight }
       }
       }
     }
@@ -340,7 +341,7 @@ PopupBase {
     Column {
       anchors.left: parent.left
       anchors.verticalCenter: parent.verticalCenter
-      Label { text: root.tab === 0 ? root.formatUpdated(root.report ? root.report.generatedAt : 0) : "7-day total"; color: Tokens.mutedText; font.pixelSize: Tokens.textCaption }
+      Label { role: "hint"; text: root.tab === 0 ? root.formatUpdated(root.report ? root.report.generatedAt : 0) : "7-day total" }
       Label { visible: root.tab === 1; text: root.report ? root.formatTokens(root.report.total.tokens) + " tokens · " + (root.report.total.costAvailable === false ? "cost unavailable" : root.formatCost(root.report.total.cost)) : "—"; font.weight: Font.DemiBold }
     }
     PillButton { visible: root.tab === 0; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; width: 120; text: "Refresh"; textSize: 14; filled: true; inactiveFillColor: Colors.surface_alt; enabled: !usageProc.running && !root.loading; onClicked: root.refreshItems() }

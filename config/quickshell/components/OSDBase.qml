@@ -98,10 +98,11 @@ PanelWindow {
       font.weight: Font.Medium
     }
     Label {
+      role: "subtitle"
       anchors { right: parent.right; rightMargin: 20; verticalCenter: glyph.verticalCenter }
       text: root.isMuted ? "Muted" : root.kind === "microphone" ? "On" : Math.round(root.amount * 100) + "%"
-      font.pixelSize: Tokens.textSubtitle
-      font.weight: Font.DemiBold
+
+
     }
     Rectangle {
       anchors { left: parent.left; leftMargin: 20; right: parent.right; rightMargin: 20; bottom: parent.bottom; bottomMargin: 18 }

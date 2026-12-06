@@ -19,19 +19,22 @@ Column {
   Column {
     width: parent.width; spacing: 6
     Label {
+      role: "heading"
       text: "Color adjustment"
-      font.pixelSize: Tokens.textHeading; font.weight: Font.DemiBold; 
+
     }
     Label {
+      role: "caption"
       width: parent.width
       text: DisplayState.selectedName + " · " + (root.changed ? "Custom" : "Default")
-      font.pixelSize: Tokens.textCaption; color: Colors.text_alt
+
     }
   }
   Label {
+    role: "caption"
     width: parent.width; wrapMode: Text.WordWrap
     text: DisplayColorState.supported ? "Fine-tune how this screen looks. Changes apply as you adjust." : DisplayColorState.unavailableReason
-    font.pixelSize: Tokens.textCaption; color: Colors.text_alt
+
   }
   Repeater {
     model: DisplayColorState.supported ? [
@@ -45,8 +48,9 @@ Column {
       Row {
         width: parent.width
         Label {
+          role: "caption"
           width: parent.width - 64; text: modelData.label.toUpperCase()
-          font.pixelSize: Tokens.textCaption; color: Colors.text_alt
+
         }
         Label {
           width: 64; horizontalAlignment: Text.AlignRight
@@ -72,8 +76,9 @@ Column {
         onChanged: v => DisplayColorState.setValue(modelData.key, modelData.min + v * (modelData.max - modelData.min))
       }
       Label {
+        role: "hint"
         width: parent.width; wrapMode: Text.WordWrap; text: modelData.hint
-        font.pixelSize: Tokens.textCaption; color: Tokens.mutedText
+
       }
     }
   }
@@ -87,9 +92,10 @@ Column {
     onClicked: DisplayColorState.reset()
   }
   Label {
+    role: "error"
     width: parent.width; wrapMode: Text.WordWrap
     visible: DisplayColorState.error !== ""
     text: DisplayColorState.error
-    font.pixelSize: Tokens.textCaption; color: Tokens.errorText
+
   }
 }

@@ -137,10 +137,11 @@ PopupBase {
         iconName: "display"; font.pixelSize: Tokens.textTitle; color: Colors.text
       }
       Label {
+        role: "title"
         id: displayTitle
         anchors.verticalCenter: parent.verticalCenter
-        text: "Display"; font.pixelSize: Tokens.textTitle
-        font.weight: Font.DemiBold; 
+        text: "Display";
+
       }
       Item { width: Math.max(0, parent.width - 36 - displayTitle.implicitWidth - 70); height: 1 }
       Label {
@@ -156,13 +157,14 @@ PopupBase {
       spacing: 8
       Row {
         width: parent.width; height: 18
-        Label { id: layoutLabel; text: "DISPLAY LAYOUT"; font.pixelSize: Tokens.textCaption; color: Colors.text_alt }
+        Label { id: layoutLabel; role: "caption"; text: "DISPLAY LAYOUT" }
         Item { width: Math.max(0, parent.width - layoutLabel.implicitWidth - 180); height: 1 }
         Label {
+          role: "hint"
           id: dragHint
           width: 180; horizontalAlignment: Text.AlignRight
         text: root.canArrange ? "Drag a screen to reposition" : DisplayState.currentMode === "mirror" ? "Mirrored · arrange in Extend" : root.displays.length > 1 ? "Switch to Extend to arrange" : ""
-          font.pixelSize: Tokens.textCaption; color: Tokens.mutedText
+
         }
       }
       Rectangle {
@@ -262,11 +264,12 @@ PopupBase {
       Row {
         width: parent.width
         Label {
+          role: "subtitle"
           id: selectedNameLabel
           width: parent.width - 70
           text: !root.selectedDisplay ? "No display selected"
             : /^(eDP|LVDS|DSI)/i.test(root.selectedDisplay.name) ? "Built-in display · " + root.selectedDisplay.name : root.selectedDisplay.name
-          font.pixelSize: Tokens.textSubtitle; font.weight: Font.DemiBold
+
           elide: Text.ElideRight
         }
         Item { width: Math.max(0, parent.width - selectedNameLabel.width - 70); height: 1 }
@@ -279,8 +282,9 @@ PopupBase {
         }
       }
       Label {
+        role: "caption"
         text: root.selectedDisplay ? root.selectedDisplay.width + " × " + root.selectedDisplay.height + " · " + root.selectedDisplay.refresh.toFixed(2) + " Hz" : ""
-        font.pixelSize: Tokens.textCaption; color: Colors.text_alt
+
       }
     }
 
@@ -288,7 +292,7 @@ PopupBase {
       id: resolutionSection
       width: parent.width; spacing: 8
       z: root.resolutionOpen ? 10 : 0
-      Label { text: "RESOLUTION · REFRESH RATE"; font.pixelSize: Tokens.textCaption; color: Colors.text_alt }
+      Label { role: "caption"; text: "RESOLUTION · REFRESH RATE" }
       Item {
         id: resolutionControl
         width: parent.width
@@ -369,7 +373,7 @@ PopupBase {
       width: parent.width; spacing: 8
       Row {
         width: parent.width
-        Label { id: brightnessLabel; text: "BRIGHTNESS"; font.pixelSize: Tokens.textCaption; color: Colors.text_alt }
+        Label { id: brightnessLabel; role: "caption"; text: "BRIGHTNESS" }
         Item { width: Math.max(0, parent.width - brightnessLabel.implicitWidth - 90); height: 1 }
         Label {
           id: brightnessValue
@@ -400,7 +404,7 @@ PopupBase {
 
     Column {
       width: parent.width; spacing: 8
-      Label { text: "SCALE"; font.pixelSize: Tokens.textCaption; color: Colors.text_alt }
+      Label { role: "caption"; text: "SCALE" }
       Row {
         width: parent.width; spacing: 8
         Repeater {
@@ -421,7 +425,7 @@ PopupBase {
 
     Column {
       width: parent.width; spacing: 8
-      Label { text: "DISPLAY MODE"; font.pixelSize: Tokens.textCaption; color: Colors.text_alt }
+      Label { role: "caption"; text: "DISPLAY MODE" }
       Row {
         width: parent.width; spacing: 8
         Repeater {
@@ -449,10 +453,11 @@ PopupBase {
     }
 
     Label {
+      role: "error"
       visible: DisplayState.changeError !== ""
       width: parent.width; wrapMode: Text.WordWrap
       text: DisplayState.changeError
-      font.pixelSize: Tokens.textCaption; color: Tokens.errorText
+
     }
   }
 }

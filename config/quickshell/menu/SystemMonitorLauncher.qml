@@ -352,11 +352,12 @@ LauncherBase {
               }
 
               Label {
+                role: "caption"
                 width: parent.width
                 text: (SystemStatsState.cpuTemp >= 0 ? "" + SystemStatsState.cpuTempText + "  ·  " : "")
                   + "Load " + SystemStatsState.loadText
-                font.pixelSize: Tokens.textCaption
-                color: Colors.text_alt
+
+
                 elide: Text.ElideRight
               }
 
@@ -369,12 +370,13 @@ LauncherBase {
               Row {
                 width: parent.width
                 Label {
+                  role: "section"
                   id: cpuThreadsTitle
                   text: "CORES"
-                  font.pixelSize: Tokens.textCaption
-                  font.weight: Font.DemiBold
+
+
                   font.letterSpacing: 0.4
-                  color: Colors.text_alt
+
                 }
               }
 
@@ -399,11 +401,12 @@ LauncherBase {
                         anchors { left: parent.left; right: parent.right; top: parent.top }
                         spacing: 4
                         Label {
+                          role: "section"
                           id: coreName
                           text: "C" + index
-                          font.pixelSize: Tokens.textCaption
-                          font.weight: Font.DemiBold
-                          color: Colors.text_alt
+
+
+
                         }
                         Item {
                           width: Math.max(0, parent.width - coreName.implicitWidth - coreMetric.implicitWidth
@@ -418,11 +421,12 @@ LauncherBase {
                           color: SystemStatsState.threadPercents[index] >= 85 ? Colors.warning : Colors.text
                         }
                         Label {
+                          role: "caption"
                           id: coreTempSeparator
                           visible: SystemStatsState.threadTemp(index) >= 0
                           text: "·"
-                          font.pixelSize: Tokens.textCaption
-                          color: Colors.text_alt
+
+
                         }
                         Label {
                           id: coreTemperature
@@ -543,11 +547,12 @@ LauncherBase {
                       anchors.centerIn: parent
                       spacing: 4
                       Label {
+                        role: "caption"
                         width: metricsColumn.width
                         text: "IN USE"
                         horizontalAlignment: Text.AlignHCenter
-                        font.pixelSize: Tokens.textCaption
-                        color: Colors.text_alt
+
+
                       }
                       Label {
                         width: metricsColumn.width
@@ -565,11 +570,12 @@ LauncherBase {
                       anchors.centerIn: parent
                       spacing: 4
                       Label {
+                        role: "caption"
                         width: metricsColumn.width
                         text: "AVAILABLE"
                         horizontalAlignment: Text.AlignHCenter
-                        font.pixelSize: Tokens.textCaption
-                        color: Colors.text_alt
+
+
                       }
                       Label {
                         width: metricsColumn.width
@@ -754,13 +760,14 @@ LauncherBase {
             }
 
             Label {
+              role: "caption"
               anchors.fill: parent
               visible: root.processes.length === 0 || (root.query.trim() !== "" && root.visibleProcesses.length === 0)
               verticalAlignment: Text.AlignVCenter
               horizontalAlignment: Text.AlignHCenter
               text: root.processes.length === 0 ? "Collecting process usage…" : "No matching processes"
-              font.pixelSize: Tokens.textCaption
-              color: Colors.text_alt
+
+
             }
             }
           }

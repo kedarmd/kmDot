@@ -228,7 +228,7 @@ PopupBase {
     Row {
       spacing: 16
       R1Icon { glyph: "\uf073"; font.family: Tokens.fontGlyph; font.pixelSize: Tokens.textTitle; color: Colors.text; anchors.verticalCenter: parent.verticalCenter }
-      Label { text: root.monthTitle(); font.pixelSize: Tokens.textTitle; font.weight: Font.DemiBold; }
+      Label { role: "title"; text: root.monthTitle() }
     }
     Label {
       y: 68; width: parent.width - 112
@@ -252,9 +252,10 @@ PopupBase {
       Repeater {
         model: ["S", "M", "T", "W", "T", "F", "S"]
         Label {
+          role: "caption"
           required property var modelData
           width: parent.width / 7; height: 20; text: modelData
-          font.pixelSize: Tokens.textCaption; color: Colors.text_alt; horizontalAlignment: Text.AlignHCenter
+          horizontalAlignment: Text.AlignHCenter
         }
       }
     }
@@ -294,8 +295,9 @@ PopupBase {
     }
     Rectangle { y: 432; width: parent.width; height: 1; color: Colors.divider }
     Label {
+      role: "caption"
       y: 456; width: parent.width; text: root.selectedTitle().toUpperCase()
-      font.pixelSize: Tokens.textCaption; color: Colors.text_alt
+
     }
     Flickable {
       id: agenda
@@ -312,8 +314,9 @@ PopupBase {
             width: parent.width; height: 56
             Rectangle { width: 4; height: parent.height; color: index % 2 === 0 ? Colors.primary_alt : Colors.accent }
             Label {
+              role: "caption"
               x: 16; width: parent.width - 16; text: root.eventTime(modelData)
-              font.pixelSize: Tokens.textCaption; color: Colors.text_alt
+
             }
             Item {
               id: titleClip
@@ -326,7 +329,7 @@ PopupBase {
               }
               Label {
                 id: longTitle
-                visible: titleClip.marquee; text: modelData.t; font.pixelSize: Tokens.textSubtitle; 
+                visible: titleClip.marquee; text: modelData.t; font.pixelSize: Tokens.textSubtitle;
               }
               MouseArea {
                 anchors.fill: parent; hoverEnabled: true
@@ -356,8 +359,9 @@ PopupBase {
   bottomContent: Item {
     width: parent.width; height: 40
     Label {
+      role: "caption"
       anchors.verticalCenter: parent.verticalCenter; width: parent.width - 136
-      text: root.syncText; font.pixelSize: Tokens.textCaption; color: Colors.text_alt; elide: Text.ElideRight
+      text: root.syncText; elide: Text.ElideRight
     }
     PillButton {
       anchors { right: parent.right; verticalCenter: parent.verticalCenter }

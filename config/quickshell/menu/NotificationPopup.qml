@@ -305,11 +305,12 @@ PanelWindow {
             }
 
             Label {
+              role: "hint"
               anchors.verticalCenter: parent.verticalCenter
               visible: false
               text: root.relativeTime(modelData.timestamp)
-              font.pixelSize: Tokens.textCaption
-              color: Tokens.mutedText
+
+
             }
 
             R1Icon {
@@ -344,12 +345,13 @@ PanelWindow {
           }
 
           Label {
+            role: "caption"
             id: bodyText
             width: parent.width
             visible: text !== ""
             text: modelData.body
-            font.pixelSize: Tokens.textCaption
-            color: Colors.text_alt
+
+
             elide: Text.ElideRight
             maximumLineCount: 3
             wrapMode: Text.Wrap

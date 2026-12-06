@@ -185,19 +185,21 @@ Item {
   }
 
   Label {
+    role: "heading"
     id: titleLine
     x: 88
     y: 0
     width: root.width - 88
     height: 30
     text: root.title
-    font.pixelSize: Tokens.textHeading
-    font.weight: Font.DemiBold
+
+
     elide: Text.ElideRight
     verticalAlignment: Text.AlignVCenter
   }
 
   Label {
+    role: "caption"
     id: artistLine
     x: 88
     y: 34
@@ -205,8 +207,8 @@ Item {
     height: 18
     visible: root.artist !== "" || root.album !== ""
     text: root.artist + (root.artist !== "" && root.album !== "" ? " · " : "") + root.album
-    font.pixelSize: Tokens.textCaption
-    color: Colors.text_alt
+
+
     elide: Text.ElideRight
     verticalAlignment: Text.AlignVCenter
   }
@@ -307,16 +309,18 @@ Item {
     width: root.width
     height: 16
     Label {
+      role: "caption"
       text: root.timelineAvailable ? root.formatTime(root.positionSeconds) : "--:--"
-      color: Colors.text_alt
-      font.pixelSize: Tokens.textCaption
+
+
       anchors.left: parent.left
       anchors.verticalCenter: parent.verticalCenter
     }
     Label {
+      role: "caption"
       text: root.trackLength > 0 ? root.formatTime(root.trackLength) : "--:--"
-      color: Colors.text_alt
-      font.pixelSize: Tokens.textCaption
+
+
       anchors.right: parent.right
       anchors.verticalCenter: parent.verticalCenter
     }

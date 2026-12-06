@@ -166,20 +166,22 @@ LauncherBase {
       }
 
       Label {
+        role: "subtitle"
         anchors { top: imageFrame.bottom; left: parent.left; right: parent.right; topMargin: 14 }
         text: root.previewItem ? root.previewItem.label : "Image"
         font.family: CastCompat.Style.font.menuFamily
-        font.pixelSize: Tokens.textSubtitle
-        font.weight: Font.DemiBold
+
+
         elide: Text.ElideRight
       }
 
       Label {
+        role: "caption"
         anchors { top: imageFrame.bottom; left: parent.left; right: parent.right; topMargin: 40 }
         text: root.previewItem ? root.previewItem.previewSubtitle : "PNG image"
         font.family: CastCompat.Style.font.menuFamily
-        font.pixelSize: Tokens.textCaption
-        color: Colors.text_alt
+
+
         elide: Text.ElideRight
       }
 

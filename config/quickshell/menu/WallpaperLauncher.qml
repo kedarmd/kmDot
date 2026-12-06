@@ -244,16 +244,17 @@ Item {
       }
 
       Label {
+        role: "section"
         id: sectionLabel
         objectName: "wallpaperLauncherSection"
         anchors { top: header.bottom; left: parent.left; topMargin: 8; leftMargin: 24 }
         height: 30
         text: "WALLPAPERS"
         font.family: root.uiFont
-        font.pixelSize: Tokens.textCaption
-        font.weight: Font.DemiBold
+
+
         font.letterSpacing: 0.7
-        color: Colors.text_alt
+
       }
 
       Item {
@@ -277,11 +278,12 @@ Item {
             elide: Text.ElideRight
           }
           Label {
+            role: "caption"
             width: parent.width
             text: root.subtitle()
             font.family: root.uiFont
-            font.pixelSize: Tokens.textCaption
-            color: Colors.text_alt
+
+
             elide: Text.ElideRight
           }
         }
@@ -388,13 +390,14 @@ Item {
                 color: Colors.surface_highest
 
                 Label {
+                  role: "caption"
                   id: activeLabel
                   anchors.centerIn: parent
                   text: "Active"
                   font.family: root.uiFont
-                  font.pixelSize: Tokens.textCaption
+
                   font.weight: Font.Bold
-                  color: Colors.text_alt
+
                 }
               }
             }
@@ -477,21 +480,22 @@ Item {
           spacing: 8
           Cast.BrandMark { width: 18; height: 18; anchors.verticalCenter: parent.verticalCenter }
           Label {
+            role: "caption"
             anchors.verticalCenter: parent.verticalCenter
             text: "Wallpapers · " + root.resultCount
             font.family: root.uiFont
-            font.pixelSize: Tokens.textCaption
-            color: Colors.text_alt
+
+
           }
         }
 
         Row {
           anchors { right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
           spacing: 8
-          Label { anchors.verticalCenter: parent.verticalCenter; text: "Navigate"; font.family: root.uiFont; font.pixelSize: Tokens.textCaption; color: Colors.text_alt }
+          Label { role: "caption"; anchors.verticalCenter: parent.verticalCenter; text: "Navigate"; font.family: root.uiFont }
           Cast.KeyHint { anchors.verticalCenter: parent.verticalCenter; keys: "↑ ↓ ← →"; color: Colors.text; fontFamily: root.uiFont }
           Rectangle { anchors.verticalCenter: parent.verticalCenter; width: 1; height: 14; color: Colors.divider }
-          Label { anchors.verticalCenter: parent.verticalCenter; text: "Apply"; font.family: root.uiFont; font.pixelSize: Tokens.textCaption; }
+          Label { anchors.verticalCenter: parent.verticalCenter; text: "Apply"; font.family: root.uiFont; font.pixelSize: Tokens.textCaption }
           Cast.KeyHint { anchors.verticalCenter: parent.verticalCenter; keys: "↵"; color: Colors.text; fontFamily: root.uiFont }
         }
       }

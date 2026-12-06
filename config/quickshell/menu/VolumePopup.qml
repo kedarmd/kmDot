@@ -209,7 +209,7 @@ Column {
     height: 36
     spacing: 12
     R1Icon { glyph: "\uf028"; font.family: Tokens.fontGlyph; font.pixelSize: Tokens.textHeading; color: Colors.primary; anchors.verticalCenter: parent.verticalCenter }
-    Label { text: "Sound"; font.pixelSize: Tokens.textHeading; font.weight: Font.DemiBold; anchors.verticalCenter: parent.verticalCenter }
+    Label { role: "heading"; text: "Sound"; anchors.verticalCenter: parent.verticalCenter }
   }
 
   Item { width: 1; height: 24 }
@@ -224,7 +224,7 @@ Column {
   }
 
   Item { width: 1; height: 24; visible: nowPlaying.player !== null }
-  Label { width: parent.width; height: 20; text: "OUTPUT DEVICES"; font.pixelSize: Tokens.textCaption; color: Tokens.mutedText; verticalAlignment: Text.AlignVCenter }
+  Label { role: "hint"; width: parent.width; height: 20; text: "OUTPUT DEVICES"; verticalAlignment: Text.AlignVCenter }
   Item { width: 1; height: 20 }
 
   ListView {
@@ -237,7 +237,7 @@ Column {
     interactive: true
     flickDeceleration: 2000
     boundsBehavior: Flickable.StopAtBounds
-    Label { anchors.centerIn: parent; visible: root.sinks.length === 0; text: root.sinkListRecovering ? "Switching output device…" : "No output devices"; color: Tokens.mutedText; font.pixelSize: Tokens.textCaption }
+    Label { role: "hint"; anchors.centerIn: parent; visible: root.sinks.length === 0; text: root.sinkListRecovering ? "Switching output device…" : "No output devices" }
     Rectangle {
       visible: sinkList.contentHeight > sinkList.height
       width: 4; radius: 2; color: Colors.text_alt; opacity: 0.4
@@ -261,8 +261,8 @@ Column {
         Row {
           width: parent.width
           height: parent.height
-          Label { width: parent.width - 80; text: modelData.name; font.pixelSize: Tokens.textSubtitle; font.weight: Font.DemiBold; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter }
-          Label { width: 80; text: "Connect"; color: Colors.text_alt; font.pixelSize: Tokens.textCaption; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+          Label { role: "subtitle"; width: parent.width - 80; text: modelData.name; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter }
+          Label { role: "caption"; width: 80; text: "Connect"; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: BluetoothStore.activate(modelData) }
       }
@@ -276,7 +276,7 @@ Column {
   Row {
     width: parent.width
     height: 20
-  Label { width: parent.width - 164; text: "INPUT DEVICES"; font.pixelSize: Tokens.textCaption; color: Tokens.mutedText; verticalAlignment: Text.AlignVCenter }
+  Label { role: "hint"; width: parent.width - 164; text: "INPUT DEVICES"; verticalAlignment: Text.AlignVCenter }
     Rectangle {
       width: 152; height: 4; radius: 2; anchors.verticalCenter: parent.verticalCenter; color: Tokens.outlineVariant
       Rectangle { width: parent.width * root.micLevel; height: parent.height; radius: parent.radius; color: Colors.success; Behavior on width { NumberAnimation { duration: Tokens.meterMotion; easing.type: Easing.Linear } } }
@@ -294,7 +294,7 @@ Column {
     interactive: true
     flickDeceleration: 2000
     boundsBehavior: Flickable.StopAtBounds
-    Label { anchors.centerIn: parent; visible: root.sources.length === 0; text: root.sourceListRecovering ? "Switching input device…" : "No input devices"; color: Tokens.mutedText; font.pixelSize: Tokens.textCaption }
+    Label { role: "hint"; anchors.centerIn: parent; visible: root.sources.length === 0; text: root.sourceListRecovering ? "Switching input device…" : "No input devices" }
     Rectangle {
       visible: sourceList.contentHeight > sourceList.height
       width: 4; radius: 2; color: Colors.text_alt; opacity: 0.4
@@ -318,7 +318,7 @@ Column {
         Column {
           x: 56; width: parent.width - 96; anchors.verticalCenter: parent.verticalCenter; spacing: 4
           Label { width: parent.width; text: modelData.name + " microphone"; font.weight: Font.DemiBold; elide: Text.ElideRight }
-          Label { text: "Not connected"; color: Colors.text_alt; font.pixelSize: Tokens.textCaption }
+          Label { role: "caption"; text: "Not connected" }
         }
         R1Icon { anchors.right: parent.right; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter; glyph: "\uf105"; color: Colors.text_alt; font.family: Tokens.fontGlyph; font.pixelSize: Tokens.textSubtitle }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: BluetoothStore.activate(modelData) }

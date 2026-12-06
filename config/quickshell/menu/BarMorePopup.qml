@@ -26,9 +26,10 @@ PopupBase {
   }
 
   Label {
+    role: "subtitle"
     text: "More controls"
-    font.pixelSize: Tokens.textSubtitle
-    font.weight: Font.DemiBold
+
+
   }
   Column {
     width: parent.width

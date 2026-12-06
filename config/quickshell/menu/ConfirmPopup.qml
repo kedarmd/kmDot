@@ -196,9 +196,9 @@ PopupBase {
       visible: root.showKeyboardHints
       anchors { top: actionButtons.bottom; right: parent.right; topMargin: 12 }
       spacing: 6
-      Label { anchors.verticalCenter: parent.verticalCenter; text: "Choose"; color: Colors.text_alt; font.family: root.uiFont; font.pixelSize: Tokens.textCaption }
+      Label { role: "caption"; anchors.verticalCenter: parent.verticalCenter; text: "Choose"; font.family: root.uiFont }
       Cast.KeyHint { anchors.verticalCenter: parent.verticalCenter; keys: "← →"; color: Colors.text; fontFamily: root.uiFont }
-      Label { anchors.verticalCenter: parent.verticalCenter; text: "Activate"; color: Colors.text_alt; font.family: root.uiFont; font.pixelSize: Tokens.textCaption }
+      Label { role: "caption"; anchors.verticalCenter: parent.verticalCenter; text: "Activate"; font.family: root.uiFont }
       Cast.KeyHint { anchors.verticalCenter: parent.verticalCenter; keys: "↵"; color: Colors.text; fontFamily: root.uiFont }
     }
   }

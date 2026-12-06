@@ -227,11 +227,12 @@ LauncherBase {
             width: parent.width
             spacing: 11
             Label {
+              role: "subtitle"
               width: parent.width
               text: root.selectedItem ? root.selectedItem.name : "Package details"
               wrapMode: Text.WrapAnywhere
-              font.pixelSize: Tokens.textSubtitle
-              font.weight: Font.DemiBold
+
+
             }
             Label {
               width: parent.width
@@ -260,8 +261,8 @@ LauncherBase {
                 width: detailColumn.width
                 spacing: 2
                 visible: modelData[1] !== ""
-                Label { text: modelData[0]; font.pixelSize: Tokens.textCaption; color: Colors.text_alt }
-                Label { width: parent.width; text: modelData[1]; wrapMode: Text.Wrap; font.pixelSize: Tokens.textCaption; }
+                Label { role: "caption"; text: modelData[0] }
+                Label { width: parent.width; text: modelData[1]; wrapMode: Text.Wrap; font.pixelSize: Tokens.textCaption }
               }
             }
             Label {
@@ -273,12 +274,13 @@ LauncherBase {
               color: root.operationError !== "" ? Tokens.errorText : Colors.primary
             }
             Label {
+              role: "caption"
               width: parent.width
               visible: root.uninstallMode
               text: "Removal clears Pacman-owned files and unused dependencies. User data and settings outside the package database need separate review."
               wrapMode: Text.Wrap
-              font.pixelSize: Tokens.textCaption
-              color: Colors.text_alt
+
+
             }
           }
         }
