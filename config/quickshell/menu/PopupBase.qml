@@ -97,6 +97,10 @@ PanelWindow {
     if (root.anchorX < 0 || !root.screen) root.pickScreen()
   }
 
+  Component.onCompleted: {
+    if (root.scope && root.scope.registerSurface) root.scope.registerSurface(root)
+  }
+
   function open() {
     if (root.scope && root.scope.closeAllExcept) root.scope.closeAllExcept(root)
     root.applyAnchor()

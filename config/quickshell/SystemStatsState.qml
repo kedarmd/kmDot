@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "components"
 
 // Single owner for bar-vitals state. One poll feeds every screen's bar, and the
 // timer only runs while a vitals segment is enabled or the System Monitor launcher
@@ -219,31 +220,8 @@ Singleton {
   }
 
   // ---- persisted bar visibility ----
-  Timer {
-    id: fileReloadTimer
-    interval: 100
-    repeat: false
-    onTriggered: settingsFile.reload()
-  }
-
-  Timer {
-    id: fileWriteTimer
-    interval: 100
-    repeat: false
-    onTriggered: settingsFile.writeAdapter()
-  }
-
-  FileView {
-    id: settingsFile
+  JsonState {
     path: Quickshell.statePath("bar-stats.json")
-    watchChanges: true
-    onFileChanged: fileReloadTimer.restart()
-    onAdapterUpdated: fileWriteTimer.restart()
-    onLoadFailed: error => {
-      if (error === FileViewError.FileNotFound)
-        fileWriteTimer.restart()
-    }
-
     adapter: JsonAdapter {
       id: settings
       property bool cpuEnabled: true

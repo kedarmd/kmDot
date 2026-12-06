@@ -71,6 +71,10 @@ Item {
     }])
   }
 
+  Component.onCompleted: {
+    if (root.scope && root.scope.registerSurface) root.scope.registerSurface(root)
+  }
+
   function openLauncher() {
     root.selectedIndex = 0
     root.refreshItems()
