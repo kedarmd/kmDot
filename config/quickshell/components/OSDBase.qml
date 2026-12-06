@@ -101,8 +101,6 @@ PanelWindow {
       role: "subtitle"
       anchors { right: parent.right; rightMargin: 20; verticalCenter: glyph.verticalCenter }
       text: root.isMuted ? "Muted" : root.kind === "microphone" ? "On" : Math.round(root.amount * 100) + "%"
-
-
     }
     Rectangle {
       anchors { left: parent.left; leftMargin: 20; right: parent.right; rightMargin: 20; bottom: parent.bottom; bottomMargin: 18 }

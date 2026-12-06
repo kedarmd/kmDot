@@ -181,7 +181,6 @@ Item {
           border.width: 1
           border.color: Colors.outline_variant
         }
-
   }
 
   Label {
@@ -192,7 +191,6 @@ Item {
     width: root.width - 88
     height: 30
     text: root.title
-
 
     elide: Text.ElideRight
     verticalAlignment: Text.AlignVCenter
@@ -207,7 +205,6 @@ Item {
     height: 18
     visible: root.artist !== "" || root.album !== ""
     text: root.artist + (root.artist !== "" && root.album !== "" ? " · " : "") + root.album
-
 
     elide: Text.ElideRight
     verticalAlignment: Text.AlignVCenter
@@ -312,14 +309,12 @@ Item {
       role: "caption"
       text: root.timelineAvailable ? root.formatTime(root.positionSeconds) : "--:--"
 
-
       anchors.left: parent.left
       anchors.verticalCenter: parent.verticalCenter
     }
     Label {
       role: "caption"
       text: root.trackLength > 0 ? root.formatTime(root.trackLength) : "--:--"
-
 
       anchors.right: parent.right
       anchors.verticalCenter: parent.verticalCenter

@@ -157,7 +157,6 @@ WlSessionLockSurface {
     anchors.centerIn: parent
     opacity: root.contentOpacity
 
-
     Behavior on opacity {
       NumberAnimation { duration: root.transitionDuration; easing.type: Easing.InOutCubic }
     }

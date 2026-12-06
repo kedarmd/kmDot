@@ -357,7 +357,6 @@ LauncherBase {
                 text: (SystemStatsState.cpuTemp >= 0 ? "" + SystemStatsState.cpuTempText + "  ·  " : "")
                   + "Load " + SystemStatsState.loadText
 
-
                 elide: Text.ElideRight
               }
 
@@ -374,9 +373,7 @@ LauncherBase {
                   id: cpuThreadsTitle
                   text: "CORES"
 
-
                   font.letterSpacing: 0.4
-
                 }
               }
 
@@ -404,9 +401,6 @@ LauncherBase {
                           role: "section"
                           id: coreName
                           text: "C" + index
-
-
-
                         }
                         Item {
                           width: Math.max(0, parent.width - coreName.implicitWidth - coreMetric.implicitWidth
@@ -425,8 +419,6 @@ LauncherBase {
                           id: coreTempSeparator
                           visible: SystemStatsState.threadTemp(index) >= 0
                           text: "·"
-
-
                         }
                         Label {
                           id: coreTemperature
@@ -551,8 +543,6 @@ LauncherBase {
                         width: metricsColumn.width
                         text: "IN USE"
                         horizontalAlignment: Text.AlignHCenter
-
-
                       }
                       Label {
                         width: metricsColumn.width
@@ -574,8 +564,6 @@ LauncherBase {
                         width: metricsColumn.width
                         text: "AVAILABLE"
                         horizontalAlignment: Text.AlignHCenter
-
-
                       }
                       Label {
                         width: metricsColumn.width
@@ -585,7 +573,6 @@ LauncherBase {
                       }
                     }
                   }
-
                 }
               }
             }
@@ -766,8 +753,6 @@ LauncherBase {
               verticalAlignment: Text.AlignVCenter
               horizontalAlignment: Text.AlignHCenter
               text: root.processes.length === 0 ? "Collecting process usage…" : "No matching processes"
-
-
             }
             }
           }

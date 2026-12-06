@@ -231,8 +231,6 @@ LauncherBase {
               width: parent.width
               text: root.selectedItem ? root.selectedItem.name : "Package details"
               wrapMode: Text.WrapAnywhere
-
-
             }
             Label {
               width: parent.width
@@ -279,8 +277,6 @@ LauncherBase {
               visible: root.uninstallMode
               text: "Removal clears Pacman-owned files and unused dependencies. User data and settings outside the package database need separate review."
               wrapMode: Text.Wrap
-
-
             }
           }
         }

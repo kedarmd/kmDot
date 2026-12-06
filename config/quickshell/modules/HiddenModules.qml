@@ -50,7 +50,6 @@ Item {
       font.pixelSize: Tokens.textHeading
       color: root.open ? Tokens.on_primary_container : Colors.text
     }
-
   }
 
   Row {

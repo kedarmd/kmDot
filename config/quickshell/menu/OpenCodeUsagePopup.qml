@@ -253,8 +253,6 @@ PopupBase {
               anchors.horizontalCenter: parent.horizontalCenter
               anchors.bottom: parent.bottom
               text: modelData.label.slice(0, 1)
-
-
             }
             HoverHandler {
               onHoveredChanged: {

@@ -141,7 +141,6 @@ PopupBase {
         id: displayTitle
         anchors.verticalCenter: parent.verticalCenter
         text: "Display";
-
       }
       Item { width: Math.max(0, parent.width - 36 - displayTitle.implicitWidth - 70); height: 1 }
       Label {
@@ -164,7 +163,6 @@ PopupBase {
           id: dragHint
           width: 180; horizontalAlignment: Text.AlignRight
         text: root.canArrange ? "Drag a screen to reposition" : DisplayState.currentMode === "mirror" ? "Mirrored · arrange in Extend" : root.displays.length > 1 ? "Switch to Extend to arrange" : ""
-
         }
       }
       Rectangle {
@@ -284,7 +282,6 @@ PopupBase {
       Label {
         role: "caption"
         text: root.selectedDisplay ? root.selectedDisplay.width + " × " + root.selectedDisplay.height + " · " + root.selectedDisplay.refresh.toFixed(2) + " Hz" : ""
-
       }
     }
 
@@ -457,7 +454,6 @@ PopupBase {
       visible: DisplayState.changeError !== ""
       width: parent.width; wrapMode: Text.WordWrap
       text: DisplayState.changeError
-
     }
   }
 }

@@ -252,9 +252,7 @@ Item {
         text: "WALLPAPERS"
         font.family: root.uiFont
 
-
         font.letterSpacing: 0.7
-
       }
 
       Item {
@@ -282,7 +280,6 @@ Item {
             width: parent.width
             text: root.subtitle()
             font.family: root.uiFont
-
 
             elide: Text.ElideRight
           }
@@ -397,7 +394,6 @@ Item {
                   font.family: root.uiFont
 
                   font.weight: Font.Bold
-
                 }
               }
             }
@@ -484,8 +480,6 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: "Wallpapers · " + root.resultCount
             font.family: root.uiFont
-
-
           }
         }
 

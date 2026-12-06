@@ -297,7 +297,6 @@ PopupBase {
     Label {
       role: "caption"
       y: 456; width: parent.width; text: root.selectedTitle().toUpperCase()
-
     }
     Flickable {
       id: agenda
@@ -316,7 +315,6 @@ PopupBase {
             Label {
               role: "caption"
               x: 16; width: parent.width - 16; text: root.eventTime(modelData)
-
             }
             Item {
               id: titleClip

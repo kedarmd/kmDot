@@ -474,7 +474,6 @@ Item {
     color: Qt.rgba(0, 0, 0, 0)
     focusable: true
 
-
     anchors {
       top: true
       bottom: true
@@ -528,8 +527,6 @@ Item {
         anchors { top: parent.top; left: parent.left; topMargin: 24; leftMargin: 24 }
         text: root.headerTitle
         visible: text !== ""
-
-
       }
 
       R1Icon {
@@ -622,7 +619,6 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             width: parent.width - (headerGlyphText.visible ? headerGlyphText.width + parent.spacing : 0)
             text: root.headerText
-
 
             elide: Text.ElideRight
           }
@@ -747,7 +743,6 @@ Item {
             }
             Keys.onBacktabPressed: function(event) { event.accepted = true }
           }
-
         }
 
         Label {
@@ -758,7 +753,6 @@ Item {
           horizontalAlignment: Text.AlignRight
 
           font.weight: Font.Medium
-
         }
       }
 
@@ -837,9 +831,6 @@ Item {
         visible: root.resultsLabel !== "" && !root.themePreview
         anchors { top: searchBar.bottom; left: parent.left; topMargin: 16; leftMargin: 36 }
         text: root.resultsLabel
-
-
-
       }
 
       ListView {
@@ -881,9 +872,6 @@ Item {
               role: "section"
               anchors { left: parent.left; leftMargin: 12; top: parent.top; topMargin: 12 }
               text: section
-
-
-
             }
           }
         }
@@ -942,7 +930,6 @@ Item {
                   return Quickshell.iconPath(ic)
                 })()
               }
-
             }
 
             Column {
@@ -957,8 +944,6 @@ Item {
                 width: parent.width
                 text: root.itemTitle(modelData.item)
                 elide: Text.ElideRight
-
-
               }
 
               Label {
@@ -1074,8 +1059,6 @@ Item {
         }
         visible: !root.detailMode && !root.promptMode && root.listStatusText !== ""
         text: root.listStatusText
-
-
       }
 
       Rectangle {
@@ -1229,7 +1212,6 @@ Item {
             anchors.verticalCenter: parent.verticalCenter
             text: root.promptMode ? root.promptHint : root.fullFooterHint
 
-
             // Keep the hint within its own space so it never runs underneath the
             // right-aligned footer pill (e.g. bluetooth/wifi on-off button).
             elide: Text.ElideRight
@@ -1251,7 +1233,6 @@ Item {
             text: root.countShown
               ? root.resultCount + " " + root.countNoun + (root.resultCount === 1 ? "" : "s")
               : root.closeHint
-
 
             horizontalAlignment: Text.AlignRight
             visible: root.countShown || (root.closeHint !== "" && (!root.footerActionVisible || root.footerActionText === ""))
@@ -1295,7 +1276,6 @@ Item {
               color: root.footerActionActive ? Tokens.on_pill : Tokens.mutedText
             }
           }
-
 
           MouseArea {
             id: pillHover

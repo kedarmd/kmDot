@@ -230,7 +230,6 @@ PanelWindow {
       remove: Transition {
         ParallelAnimation {
           NumberAnimation { property: "opacity"; to: 0; duration: Tokens.notificationDismissMotion; easing.type: Tokens.motionEasing }
-
         }
       }
       displaced: Transition {
@@ -309,8 +308,6 @@ PanelWindow {
               anchors.verticalCenter: parent.verticalCenter
               visible: false
               text: root.relativeTime(modelData.timestamp)
-
-
             }
 
             R1Icon {
@@ -350,7 +347,6 @@ PanelWindow {
             width: parent.width
             visible: text !== ""
             text: modelData.body
-
 
             elide: Text.ElideRight
             maximumLineCount: 3

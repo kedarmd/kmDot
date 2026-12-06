@@ -401,7 +401,6 @@ PopupBase {
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: DnDState.dndEnabled = !DnDState.dndEnabled }
       }
     }
-
   }
 
   Label { role: "caption"; width: parent.width; height: 17; text: root.groups.length ? "TODAY" : "" }

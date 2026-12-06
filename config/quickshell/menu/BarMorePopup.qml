@@ -28,8 +28,6 @@ PopupBase {
   Label {
     role: "subtitle"
     text: "More controls"
-
-
   }
   Column {
     width: parent.width
@@ -62,8 +60,8 @@ PopupBase {
       width: parent.width
       implicitHeight: 40
       glyph: "\uf233"
-      text: "Server mode · " + (server.mode === "on" ? "On" : "Off")
-      active: server.mode === "on"
+      text: "Server mode · " + (server.on ? "On" : "Off")
+      active: server.on
       onClicked: root.showPanel(root.scope.serverModeDropdown)
     }
     PillButton {

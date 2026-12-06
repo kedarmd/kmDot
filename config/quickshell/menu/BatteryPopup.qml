@@ -220,7 +220,6 @@ PopupBase {
             anchors.centerIn: parent
             visible: root.points.length < 2
             text: "No charge history yet"
-
           }
           Row {
             anchors.fill: parent
@@ -288,7 +287,6 @@ PopupBase {
       role: "caption"
       width: parent.width
       text: !PowerProfiles.hasPerformanceProfile ? "Performance is unavailable on this device." : PowerProfiles.profile === PowerProfile.PowerSaver ? "Lower power use for longer battery life." : PowerProfiles.profile === PowerProfile.Performance ? "More power for demanding tasks." : "Balanced power for everyday work."
-
     }
   }
 }

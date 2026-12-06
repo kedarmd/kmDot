@@ -127,7 +127,6 @@ Item {
       horizontalAlignment: Text.AlignRight
       verticalAlignment: Text.AlignVCenter
     }
-
   }
 
   Row {

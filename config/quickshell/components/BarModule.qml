@@ -145,7 +145,6 @@ Item {
         font.pixelSize: Tokens.textSubtitle
         color: root.trailingColor
       }
-
     }
   }
 

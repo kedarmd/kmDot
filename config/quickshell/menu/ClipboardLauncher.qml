@@ -171,7 +171,6 @@ LauncherBase {
         text: root.previewItem ? root.previewItem.label : "Image"
         font.family: CastCompat.Style.font.menuFamily
 
-
         elide: Text.ElideRight
       }
 
@@ -180,7 +179,6 @@ LauncherBase {
         anchors { top: imageFrame.bottom; left: parent.left; right: parent.right; topMargin: 40 }
         text: root.previewItem ? root.previewItem.previewSubtitle : "PNG image"
         font.family: CastCompat.Style.font.menuFamily
-
 
         elide: Text.ElideRight
       }

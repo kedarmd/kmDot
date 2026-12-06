@@ -81,7 +81,6 @@ Rectangle {
             color: root.fg
             anchors.verticalCenter: parent.verticalCenter
         }
-
     }
 
     MouseArea {
@@ -99,7 +98,5 @@ Rectangle {
             duration: Tokens.motionFast
             easing.type: Tokens.motionEasing
         }
-
     }
-
 }

@@ -21,20 +21,17 @@ Column {
     Label {
       role: "heading"
       text: "Color adjustment"
-
     }
     Label {
       role: "caption"
       width: parent.width
       text: DisplayState.selectedName + " · " + (root.changed ? "Custom" : "Default")
-
     }
   }
   Label {
     role: "caption"
     width: parent.width; wrapMode: Text.WordWrap
     text: DisplayColorState.supported ? "Fine-tune how this screen looks. Changes apply as you adjust." : DisplayColorState.unavailableReason
-
   }
   Repeater {
     model: DisplayColorState.supported ? [
@@ -50,7 +47,6 @@ Column {
         Label {
           role: "caption"
           width: parent.width - 64; text: modelData.label.toUpperCase()
-
         }
         Label {
           width: 64; horizontalAlignment: Text.AlignRight
@@ -78,7 +74,6 @@ Column {
       Label {
         role: "hint"
         width: parent.width; wrapMode: Text.WordWrap; text: modelData.hint
-
       }
     }
   }
@@ -96,6 +91,5 @@ Column {
     width: parent.width; wrapMode: Text.WordWrap
     visible: DisplayColorState.error !== ""
     text: DisplayColorState.error
-
   }
 }
