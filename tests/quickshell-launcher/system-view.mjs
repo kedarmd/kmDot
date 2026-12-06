@@ -40,7 +40,6 @@ Scope {
   property string lastCommand: ""
   function closeAllExcept(except) {
     if (except !== system) system.closeLauncher()
-    if (except !== legacy) legacy.closeLauncher()
     if (except !== confirmation) confirmation.close()
   }
   SystemLauncher {
@@ -48,12 +47,6 @@ Scope {
     scope: fixture
     sockName: "kmdot-system-fixture-${process.pid}"
     function runCommand(command) { fixture.commandCount++; fixture.lastCommand = command }
-  }
-  LauncherBase {
-    id: legacy
-    scope: fixture
-    sockName: "kmdot-legacy-fixture-${process.pid}"
-    items: [{label:"Legacy fixture"}]
   }
   ConfirmPopup { id: confirmation; scope: fixture }
   IpcHandler {
@@ -72,15 +65,12 @@ Scope {
         card:card ? {width:card.width,height:card.height,radius:card.radius,border:card.border.width} : null,
         header:header ? {height:header.height,y:header.y} : null,
         footer:footer ? {height:footer.height,y:footer.y} : null,
-        rowHeights:rows.map(function(r) { return r.height }),font:system.viewInput.font.family,
-        legacyStyle:legacy.castStyle,legacyFocused:legacy.viewInput && legacy.viewInput.activeFocus})
+        rowHeights:rows.map(function(r) { return r.height }),font:system.viewInput.font.family})
     }
     function activate(label: string): void {
       system.openLauncher()
       system.activateAt(system.results.findIndex(function(row) { return row.item.label === label }))
     }
-    function legacyOpen(): void { legacy.openLauncher() }
-    function legacyClose(): void { legacy.closeLauncher() }
   }
 }`)
   child = spawn('quickshell', ['-n', '-p', shell], { stdio: ['ignore', 'pipe', 'pipe'] })
@@ -126,13 +116,8 @@ Scope {
     assert.equal(state().commands, index + 1)
     assert.equal(state().lastCommand, command)
   }
-  ipc('legacyOpen')
-  await delay(200)
-  assert.equal(state().legacyStyle, false)
-  assert.equal(state().legacyFocused, true)
-  ipc('legacyClose')
   assert.ok(!/TypeError|ReferenceError|Cannot specify|Failed to load configuration/.test(log), log)
-  console.log(JSON.stringify({geometry, checks:'search, empty results, arrows, Escape, all five actions dispatch immediately without a modal, legacy focus'}, null, 2))
+  console.log(JSON.stringify({geometry, checks:'search, empty results, arrows, Escape, all five actions dispatch immediately without a modal'}, null, 2))
 } finally {
   if (child && child.exitCode === null) {
     child.kill('SIGTERM')

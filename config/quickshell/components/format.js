@@ -33,6 +33,17 @@ function formatHourMinute(epoch) {
   return h + ":" + pad2(m) + " " + ampm
 }
 
+// Relative time since ts (epoch ms): "now", "5m", "2h", "3d" (+ optional suffix like " ago").
+function relativeTime(ts, nowMs, suffix) {
+  const now = nowMs !== undefined ? nowMs : Date.now()
+  const sfx = suffix || ""
+  const diff = Math.floor((now - ts) / 1000)
+  if (diff < 60) return "now"
+  if (diff < 3600) return Math.floor(diff / 60) + "m" + sfx
+  if (diff < 86400) return Math.floor(diff / 3600) + "h" + sfx
+  return Math.floor(diff / 86400) + "d" + sfx
+}
+
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { formatClock, formatDuration, formatHourMinute }
+  module.exports = { formatClock, formatDuration, formatHourMinute, relativeTime }
 }

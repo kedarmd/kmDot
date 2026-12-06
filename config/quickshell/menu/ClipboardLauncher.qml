@@ -9,7 +9,6 @@ LauncherBase {
   id: root
 
   sockName: "kmdot-clipboard"
-  castStyle: true
   title: "Clipboard"
   searchPlaceholder: "Search clipboard history…"
   headerTitle: root.previewMode ? "Clipboard Preview" : "Clipboard"

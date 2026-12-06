@@ -7,7 +7,6 @@ LauncherBase {
   id: root
 
   sockName: "kmdot-bluetooth"
-  castStyle: true
   title: "Bluetooth"
   searchPlaceholder: "Search devices…"
   headerTitle: "Bluetooth"

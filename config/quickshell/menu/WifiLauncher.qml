@@ -10,7 +10,6 @@ LauncherBase {
   id: root
 
   sockName: "kmdot-wifi"
-  castStyle: true
   title: "Wi-Fi"
   searchPlaceholder: "Search networks…"
   headerTitle: "Wi-Fi"

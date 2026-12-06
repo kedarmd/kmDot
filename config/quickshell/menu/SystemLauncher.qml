@@ -5,7 +5,6 @@ LauncherBase {
   id: root
 
   sockName: "kmdot-system"
-  castStyle: true
   title: "Search power actions…"
   headerTitle: "System"
   cardHeight: 520

@@ -6,6 +6,8 @@ import qs
 import "../components"
 import "../components/notificationidentity.js" as Identity
 import "../components/notificationlive.mjs" as Live
+import "../components/notificationhistory.js" as History
+import "../components/format.js" as Format
 
 PopupBase {
   id: root
@@ -209,61 +211,9 @@ PopupBase {
         break
       }
     }
-    const map = {}
-    const order = []
-    for (let i = historyModel.count - 1; i >= 0; i--) {
-      const n = historyModel.get(i)
-      const key = n.appName || "(unknown)"
-      if (!map[key]) {
-        map[key] = {
-          appName: key,
-          appIcon: n.appIcon || "",
-          desktopEntry: n.desktopEntry || "",
-          entries: [],
-          expanded: false
-        }
-        order.push(key)
-      }
-      map[key].appIcon = n.appIcon || ""
-      map[key].desktopEntry = n.desktopEntry || ""
-      map[key].entries.push({
-        liveId: n.liveId,
-        appName: n.appName,
-        summary: n.summary,
-        body: n.body,
-        urgency: n.urgency,
-        hasInlineReply: !!n.hasInlineReply,
-        timestamp: n.timestamp
-      })
-    }
-    const oldExpanded = {}
-    for (let i = 0; i < root.groups.length; i++)
-      oldExpanded[root.groups[i].appName] = root.groups[i].expanded
-
-    const newGroups = []
-    for (let i = 0; i < order.length; i++) {
-      const g = map[order[i]]
-      g.entries.reverse()
-      g.expanded = Object.prototype.hasOwnProperty.call(oldExpanded, g.appName)
-        ? oldExpanded[g.appName]
-        : false
-      newGroups.push(g)
-    }
-    newGroups.sort((a, b) => {
-      const aTime = a.entries.length ? a.entries[0].timestamp : 0
-      const bTime = b.entries.length ? b.entries[0].timestamp : 0
-      return bTime - aTime
-    })
-
-    // Keep existing source order while the reader has the panel open.
-    if (root.opened && root.groups.length) {
-      const order = root.groups.map(g => g.appName)
-      newGroups.sort((a,b) => {
-        const ai = order.indexOf(a.appName), bi = order.indexOf(b.appName)
-        return (ai < 0 ? order.length : ai) - (bi < 0 ? order.length : bi)
-      })
-    }
-    root.groups = newGroups
+    const entries = []
+    for (let i = 0; i < historyModel.count; i++) entries.push(historyModel.get(i))
+    root.groups = History.buildGroups(entries, root.groups, root.opened)
     if (root.opened && anchor) Qt.callLater(() => {
       for (let i = 0; i < groupsRepeater.count; i++) {
         const item = groupsRepeater.itemAt(i)
@@ -320,13 +270,7 @@ PopupBase {
     historyFileView.setText(JSON.stringify(arr))
   }
 
-  function relativeTime(ts) {
-    const diff = Math.floor((Date.now() - ts) / 1000)
-    if (diff < 60) return "now"
-    if (diff < 3600) return Math.floor(diff / 60) + "m ago"
-    if (diff < 86400) return Math.floor(diff / 3600) + "h ago"
-    return Math.floor(diff / 86400) + "d ago"
-  }
+  function relativeTime(ts) { return Format.relativeTime(ts, Date.now(), " ago") }
 
   ListModel {
     id: historyModel

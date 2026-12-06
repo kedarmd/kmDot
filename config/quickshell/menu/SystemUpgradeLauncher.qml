@@ -6,7 +6,6 @@ LauncherBase {
   id: root
 
   sockName: "kmdot-system-upgrade"
-  castStyle: true
   title: "Search system actions…"
   headerTitle: "System Upgrade"
   cardHeight: 520

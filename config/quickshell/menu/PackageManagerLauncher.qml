@@ -9,7 +9,6 @@ LauncherBase {
 
   required property bool uninstallMode
   sockName: uninstallMode ? "kmdot-package-remove" : "kmdot-package-install"
-  castStyle: true
   title: uninstallMode ? "Search installed packages…" : "Search official packages…"
   searchPlaceholder: title
   headerTitle: uninstallMode ? "Remove Packages" : "Install Packages"

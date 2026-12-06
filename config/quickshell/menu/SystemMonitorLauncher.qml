@@ -2,13 +2,13 @@ import QtQuick
 import Quickshell.Io
 import qs
 import "../components"
+import "../components/sysmon.js" as Sysmon
 
 // Centered dashboard using the same live values as the topbar monitor.
 LauncherBase {
   id: root
 
   sockName: "kmdot-sysmon"
-  castStyle: true
   title: "System Monitor"
   headerTitle: "System Monitor"
   headerText: "System Monitor"
@@ -67,11 +67,7 @@ LauncherBase {
 
   property var processes: []
   property string processSort: "cpu"
-  readonly property var visibleProcesses: {
-    const query = root.query.trim().toLowerCase()
-    if (!query) return root.filterMode ? root.processes : root.processes.slice(0, 4)
-    return root.processes.filter(process => process.name.toLowerCase().includes(query))
-  }
+  readonly property var visibleProcesses: Sysmon.filterProcesses(root.processes, root.query, root.filterMode, 4)
   property bool pendingProcessRefresh: false
   property bool processSelectionActive: false
   property int selectedProcessPid: 0
@@ -84,13 +80,7 @@ LauncherBase {
   property var cpuHistory: []
   items: []
 
-  function appendHistory(values, percent) {
-    if (percent < 0) return values
-    const next = values.slice()
-    next.push(percent)
-    if (next.length > 30) next.shift()
-    return next
-  }
+  function appendHistory(values, percent) { return Sysmon.appendHistory(values, percent, 30) }
 
   function sampleHistory() {
     root.cpuHistory = root.appendHistory(root.cpuHistory, SystemStatsState.cpuPercent)
@@ -138,18 +128,7 @@ LauncherBase {
   }
 
   function applyProcesses(text) {
-    const rows = []
-    String(text).trim().split("\n").forEach(line => {
-      const parts = line.split("\t")
-      if (parts.length < 4) return
-      rows.push({
-        cpu: parseFloat(parts[0]) || 0,
-        mem: parseFloat(parts[1]) || 0,
-        pid: parseInt(parts[2], 10) || 0,
-        name: parts.slice(3).join(" ").trim()
-      })
-    })
-    root.processes = rows
+    root.processes = Sysmon.parseProcesses(text)
     Qt.callLater(function() {
       if (root.opened && root.processSelectionSyncHandler)
         root.processSelectionSyncHandler()
@@ -532,46 +511,26 @@ LauncherBase {
                     color: Colors.divider
                   }
 
-                  Item {
-                    id: inUseCell
-                    anchors { left: parent.left; right: parent.right; top: parent.top; bottom: metricRowDivider.top }
+                  component MemoryCell: Item {
+                    property string caption: ""
+                    property string valueText: ""
+                    anchors { left: parent.left; right: parent.right }
                     Column {
                       anchors.centerIn: parent
                       spacing: 4
-                      Label {
-                        role: "caption"
-                        width: metricsColumn.width
-                        text: "IN USE"
-                        horizontalAlignment: Text.AlignHCenter
-                      }
-                      Label {
-                        width: metricsColumn.width
-                        text: SystemStatsState.memUsedGb + "/" + SystemStatsState.memTotalGb + " GB"
-                        horizontalAlignment: Text.AlignHCenter
-                        font.pixelSize: Tokens.textCaption
-                      }
+                      Label { role: "caption"; width: metricsColumn.width; text: caption; horizontalAlignment: Text.AlignHCenter }
+                      Label { width: metricsColumn.width; text: valueText; horizontalAlignment: Text.AlignHCenter; font.pixelSize: Tokens.textCaption }
                     }
                   }
-
-                  Item {
-                    id: availableCell
-                    anchors { left: parent.left; right: parent.right; top: metricRowDivider.bottom; bottom: parent.bottom }
-                    Column {
-                      anchors.centerIn: parent
-                      spacing: 4
-                      Label {
-                        role: "caption"
-                        width: metricsColumn.width
-                        text: "AVAILABLE"
-                        horizontalAlignment: Text.AlignHCenter
-                      }
-                      Label {
-                        width: metricsColumn.width
-                        text: SystemStatsState.memFreeGb + " GB"
-                        horizontalAlignment: Text.AlignHCenter
-                        font.pixelSize: Tokens.textCaption
-                      }
-                    }
+                  MemoryCell {
+                    anchors { top: parent.top; bottom: metricRowDivider.top }
+                    caption: "IN USE"
+                    valueText: SystemStatsState.memUsedGb + "/" + SystemStatsState.memTotalGb + " GB"
+                  }
+                  MemoryCell {
+                    anchors { top: metricRowDivider.bottom; bottom: parent.bottom }
+                    caption: "AVAILABLE"
+                    valueText: SystemStatsState.memFreeGb + " GB"
                   }
                 }
               }
@@ -636,30 +595,21 @@ LauncherBase {
                 visible: !root.pendingKillConfirmation && root.killNotice === ""
                 width: 84
                 spacing: 8
-                Label {
-                  width: 38
-                  text: "CPU"
-                  horizontalAlignment: Text.AlignRight
-                  font.pixelSize: Tokens.textCaption
-                  font.weight: root.processSort === "cpu" ? Font.DemiBold : Font.Normal
-                  color: root.processSort === "cpu" ? Colors.primary : Colors.text_alt
-                  MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.setProcessSort("cpu")
-                  }
-                }
-                Label {
-                  width: 38
-                  text: "RAM"
-                  horizontalAlignment: Text.AlignRight
-                  font.pixelSize: Tokens.textCaption
-                  font.weight: root.processSort === "mem" ? Font.DemiBold : Font.Normal
-                  color: root.processSort === "mem" ? Colors.primary : Colors.text_alt
-                  MouseArea {
-                    anchors.fill: parent
-                    cursorShape: Qt.PointingHandCursor
-                    onClicked: root.setProcessSort("mem")
+                Repeater {
+                  model: [{ key: "cpu", title: "CPU" }, { key: "mem", title: "RAM" }]
+                  delegate: Label {
+                    required property var modelData
+                    width: 38
+                    text: modelData.title
+                    horizontalAlignment: Text.AlignRight
+                    font.pixelSize: Tokens.textCaption
+                    font.weight: root.processSort === modelData.key ? Font.DemiBold : Font.Normal
+                    color: root.processSort === modelData.key ? Colors.primary : Colors.text_alt
+                    MouseArea {
+                      anchors.fill: parent
+                      cursorShape: Qt.PointingHandCursor
+                      onClicked: root.setProcessSort(modelData.key)
+                    }
                   }
                 }
               }

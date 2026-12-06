@@ -6,6 +6,7 @@ import Quickshell.Hyprland
 import qs
 import "../components"
 import "../components/notificationidentity.js" as Identity
+import "../components/format.js" as Format
 import "../components/popuppos.js" as Pos
 
 PanelWindow {
@@ -128,13 +129,7 @@ PanelWindow {
     root.opened = false
   }
 
-  function relativeTime(ts) {
-    const diff = Math.floor((Date.now() - ts) / 1000)
-    if (diff < 60) return "now"
-    if (diff < 3600) return Math.floor(diff / 60) + "m"
-    if (diff < 86400) return Math.floor(diff / 3600) + "h"
-    return Math.floor(diff / 86400) + "d"
-  }
+  function relativeTime(ts) { return Format.relativeTime(ts, Date.now()) }
 
   function liveNotification(id) {
     return root.scope && root.scope.notificationById
