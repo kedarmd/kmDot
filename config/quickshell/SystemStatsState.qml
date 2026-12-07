@@ -68,7 +68,7 @@ Singleton {
   }
 
   function refresh() {
-    if (!statsProc.running) statsProc.running = true
+    stats.run()
   }
 
   function clampPercent(value) {
@@ -163,60 +163,54 @@ Singleton {
     if (!root.sameNumbers(root.threadTemps, next)) root.threadTemps = next
   }
 
-  Timer {
-    interval: 2000
-    repeat: true
-    running: root.polling
-    triggeredOnStart: true
-    onTriggered: root.refresh()
-  }
+  // Self-gated poller: runs its script every interval while `active`, never
+  // overlapping a run, and hands the collected stdout to `onOutput`.
+  component Poller: Item {
+    id: poller
+    property int interval: 2000
+    property bool active: false
+    property string script: ""
+    signal output(string text)
 
-  Process {
-    id: statsProc
-    command: ["bash", root.scriptsDir + "/system-stats.sh"]
-    stdout: StdioCollector {
-      onStreamFinished: root.applyStats(String(this.text))
+    function run() { if (!proc.running) proc.running = true }
+
+    Timer {
+      interval: poller.interval
+      repeat: true
+      running: poller.active
+      triggeredOnStart: true
+      onTriggered: poller.run()
+    }
+    Process {
+      id: proc
+      command: ["bash", root.scriptsDir + "/" + poller.script]
+      stdout: StdioCollector {
+        onStreamFinished: poller.output(String(this.text))
+      }
     }
   }
 
-  // Thread detail is launcher-only: this timer runs exclusively while the
-  // launcher holds keepPolling, so a closed launcher costs nothing.
-  Timer {
+  Poller {
+    id: stats
+    active: root.polling
+    script: "system-stats.sh"
+    onOutput: text => root.applyStats(text)
+  }
+
+  // Thread and temperature detail are launcher-only: they run exclusively while
+  // the launcher holds keepPolling, so a closed launcher costs nothing.
+  Poller {
     interval: 1000
-    repeat: true
-    running: root.keepPolling
-    triggeredOnStart: true
-    onTriggered: {
-      if (!threadProc.running) threadProc.running = true
-    }
+    active: root.keepPolling
+    script: "thread-stats.sh"
+    onOutput: text => root.applyThreads(text)
   }
 
-  Process {
-    id: threadProc
-    command: ["bash", root.scriptsDir + "/thread-stats.sh"]
-    stdout: StdioCollector {
-      onStreamFinished: root.applyThreads(String(this.text))
-    }
-  }
-
-  // Temperatures change slowly; a 2s cadence is plenty and keeps the extra
-  // sysfs reads off the thread meter's 1s path. Launcher-only, like the threads.
-  Timer {
-    interval: 2000
-    repeat: true
-    running: root.keepPolling
-    triggeredOnStart: true
-    onTriggered: {
-      if (!tempProc.running) tempProc.running = true
-    }
-  }
-
-  Process {
-    id: tempProc
-    command: ["bash", root.scriptsDir + "/cpu-temps.sh"]
-    stdout: StdioCollector {
-      onStreamFinished: root.applyTemps(String(this.text))
-    }
+  // Temperatures change slowly; 2s keeps sysfs reads off the thread meter's 1s path.
+  Poller {
+    active: root.keepPolling
+    script: "cpu-temps.sh"
+    onOutput: text => root.applyTemps(text)
   }
 
   // ---- persisted bar visibility ----

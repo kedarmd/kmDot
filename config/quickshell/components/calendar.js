@@ -9,6 +9,7 @@ var WEEKDAYS = [
   "Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"
 ]
 
+// Same as format.js pad2; kept local so this file stays node-requirable alone.
 function pad(n) {
   return n < 10 ? "0" + n : "" + n
 }

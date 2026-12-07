@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import "../components"
+import "../components/format.js" as Format
 import "../launcher/plugin/compat" as CastCompat
 import qs
 
@@ -32,21 +33,6 @@ LauncherBase {
   property bool previewMode: false
   property var previewItem: null
 
-  function fmtTime(epoch) {
-    const now = Math.floor(Date.now() / 1000)
-    const delta = Math.max(0, now - epoch)
-    if (delta < 60) return "Just now"
-    if (delta < 3600) {
-      const n = Math.floor(delta / 60)
-      return n + (n === 1 ? " minute ago" : " minutes ago")
-    }
-    if (delta < 86400) {
-      const n = Math.floor(delta / 3600)
-      return n + (n === 1 ? " hour ago" : " hours ago")
-    }
-    const n = Math.floor(delta / 86400)
-    return n + (n === 1 ? " day ago" : " days ago")
-  }
 
   function refreshItems() {
     root.loading = true
@@ -73,15 +59,15 @@ LauncherBase {
     root.pool = root.pool.concat([{
       hash: hash,
       label: snippet || "(empty)",
-      subtitle: (isImage ? "Image" : "Text") + " · " + root.fmtTime(epoch),
+      subtitle: (isImage ? "Image" : "Text") + " · " + Format.relativeTimeLong(epoch),
       body: body,
       meta: isImage ? "Copy image" : "Copy",
       glyph: isImage ? "" : "\uf0ea",
       icon: isImage ? preview : "",
       imageSource: isImage ? imageSource : "",
       previewSubtitle: isImage && detail
-        ? detail.replace(" · ", " · Copied " + root.fmtTime(epoch) + " · ")
-        : "PNG image · Copied " + root.fmtTime(epoch),
+        ? detail.replace(" · ", " · Copied " + Format.relativeTimeLong(epoch) + " · ")
+        : "PNG image · Copied " + Format.relativeTimeLong(epoch),
       isImage: isImage
     }])
   }

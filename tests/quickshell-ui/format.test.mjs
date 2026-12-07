@@ -30,3 +30,11 @@ test("formatHourMinute formats 12-hour wall clock", () => {
   assert.equal(format.formatHourMinute(noon), "12:00 PM");
   assert.equal(format.formatHourMinute(evening), "7:05 PM");
 });
+
+test('relativeTimeLong gives verbose pluralised spans', () => {
+  const now = 1_000_000 * 1000;
+  assert.equal(format.relativeTimeLong(1_000_000 - 5, now), 'Just now');
+  assert.equal(format.relativeTimeLong(1_000_000 - 60, now), '1 minute ago');
+  assert.equal(format.relativeTimeLong(1_000_000 - 7200, now), '2 hours ago');
+  assert.equal(format.relativeTimeLong(1_000_000 - 86400 * 3, now), '3 days ago');
+});

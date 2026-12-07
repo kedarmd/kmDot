@@ -44,6 +44,21 @@ function relativeTime(ts, nowMs, suffix) {
   return Math.floor(diff / 86400) + "d" + sfx
 }
 
+// Verbose relative time for epoch seconds: "Just now", "5 minutes ago", "1 hour ago".
+function relativeTimeLong(epoch, nowMs) {
+  const now = Math.floor((nowMs !== undefined ? nowMs : Date.now()) / 1000)
+  const delta = Math.max(0, now - epoch)
+  if (delta < 60) return "Just now"
+  const units = [[3600, 60, "minute"], [86400, 3600, "hour"], [Infinity, 86400, "day"]]
+  for (const u of units) {
+    if (delta < u[0]) {
+      const n = Math.floor(delta / u[1])
+      return n + " " + u[2] + (n === 1 ? "" : "s") + " ago"
+    }
+  }
+  return ""
+}
+
 if (typeof module !== "undefined" && module.exports) {
-  module.exports = { formatClock, formatDuration, formatHourMinute, relativeTime }
+  module.exports = { formatClock, formatDuration, formatHourMinute, relativeTime, relativeTimeLong }
 }
