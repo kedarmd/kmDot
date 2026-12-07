@@ -3,6 +3,7 @@ pragma ComponentBehavior: Bound
 import QtQuick
 import Quickshell
 import Quickshell.Io
+import "components/displaystate.js" as DS
 
 // Owns monitor discovery, display changes, persistence, and backlight state.
 // UI code submits one intent at a time; Hyprland's actual monitor inventory is
@@ -103,155 +104,24 @@ Singleton {
     monitorsProc.exec(["hyprctl", "monitors", "all", "-j"])
   }
 
-  function _parseModes(values) {
-    const modes = {}
-    for (const raw of values || []) {
-      const match = /^(\d+)x(\d+)@([\d.]+)Hz$/.exec(String(raw))
-      if (!match) continue
-      const mode = { width: Number(match[1]), height: Number(match[2]), refresh: Number(match[3]) }
-      modes[mode.width + "x" + mode.height + "@" + mode.refresh.toFixed(2)] = mode
-    }
-    return Object.keys(modes).map(key => modes[key]).sort((a, b) =>
-      (b.width * b.height - a.width * a.height) || b.refresh - a.refresh)
-  }
-
-  function _readMonitor(raw, inventory) {
-    const modes = _parseModes(raw.availableModes)
-    let width = Number(raw.width) || 0
-    let height = Number(raw.height) || 0
-    let refresh = Number(raw.refreshRate) || 60
-    // Hyprland reports 0x0 for a disabled output even though it still exposes
-    // availableModes. Keep a real mode in state so re-enabling it never emits
-    // an invalid `mode = "0x0@…"` monitor rule.
-    if (width <= 0 || height <= 0) {
-      const fallback = modes.length ? modes[0] : null
-      if (fallback) {
-        width = fallback.width
-        height = fallback.height
-        refresh = fallback.refresh
-      }
-    }
-    // Hyprland 0.56 reports the source monitor ID (including ID 0), not its
-    // connector name. Normalize once so detection and confirmation agree.
-    let mirrorOf = raw.mirrorOf === undefined || raw.mirrorOf === null ? "none" : String(raw.mirrorOf)
-    if (mirrorOf !== "none" && mirrorOf !== "") {
-      const source = (inventory || []).find(item => String(item.id) === mirrorOf || String(item.name) === mirrorOf)
-      if (source) mirrorOf = String(source.name)
-    } else mirrorOf = "none"
-    return {
-      name: String(raw.name),
-      colorPreset: String(raw.colorManagementPreset || "srgb"),
-      width: width,
-      height: height,
-      refresh: refresh,
-      modes: modes,
-      x: Number(raw.x) || 0,
-      y: Number(raw.y) || 0,
-      scale: Number(raw.scale) || 1,
-      focused: !!raw.focused,
-      disabled: !!raw.disabled,
-      mirrorOf: mirrorOf
-    }
-  }
-
-  function _internalName(items) {
-    const monitors = items || displays
-    for (const monitor of monitors)
-      if (/^(eDP|LVDS|DSI)/i.test(monitor.name)) return monitor.name
-    for (const monitor of monitors)
-      if (monitor.name in backlightMap) return monitor.name
-    return monitors.length ? monitors[0].name : "eDP-1"
-  }
+  function _parseModes(values) { return DS.parseModes(values) }
+  function _readMonitor(raw, inventory) { return DS.readMonitor(raw, inventory) }
+  function _internalName(items) { return DS.internalName(items || displays, backlightMap) }
   function _isInternal(name) { return name === _internalName() }
-
-  function _detectMode(items) {
-    const internal = _internalName(items)
-    if (items.some(monitor => !monitor.disabled && monitor.mirrorOf !== "none")) return "mirror"
-    const laptop = items.find(monitor => monitor.name === internal)
-    if (laptop && laptop.disabled && items.some(monitor => monitor.name !== internal && !monitor.disabled)) return "external"
-    return "extend"
-  }
-
-  function _logicalWidth(monitor) { return monitor.width / (monitor.scale || 1) }
-  function _logicalHeight(monitor) { return monitor.height / (monitor.scale || 1) }
-  function _monitorExpectation(monitor) {
-    return {
-      name: monitor.name,
-      width: monitor.width,
-      height: monitor.height,
-      x: Math.round(monitor.x),
-      y: Math.round(monitor.y),
-      scale: monitor.scale,
-      disabled: !!monitor.disabled,
-      mirrorOf: monitor.mirrorOf || "none"
-    }
-  }
-  function _layoutValid(items) {
-    const active = items.filter(monitor => !monitor.disabled && (!monitor.mirrorOf || monitor.mirrorOf === "none"))
-    for (let i = 0; i < active.length; i++) {
-      const a = active[i]
-      for (let j = i + 1; j < active.length; j++) {
-        const b = active[j]
-        const apart = a.x + _logicalWidth(a) <= b.x || b.x + _logicalWidth(b) <= a.x
-          || a.y + _logicalHeight(a) <= b.y || b.y + _logicalHeight(b) <= a.y
-        if (!apart) return false
-      }
-    }
-    return true
-  }
-  function _defaultExtendedLayout(items) {
-    const ordered = items.map(monitor => Object.assign({}, monitor))
-      .sort((a, b) => Number(_isInternal(b.name)) - Number(_isInternal(a.name)))
-    let x = 0
-    for (const monitor of ordered) {
-      monitor.x = x
-      monitor.y = 0
-      monitor.disabled = false
-      monitor.mirrorOf = "none"
-      x += _logicalWidth(monitor)
-    }
-    return items.map(monitor => ordered.find(item => item.name === monitor.name))
-  }
-  function _extendedLayout(items) {
-    const hasSaved = items.every(monitor => monitor.name in extendPositions)
-    if (hasSaved) {
-      const saved = items.map(monitor => Object.assign({}, monitor, {
-        x: Number(extendPositions[monitor.name].x),
-        y: Number(extendPositions[monitor.name].y),
-        disabled: false,
-        mirrorOf: "none"
-      }))
-      if (_layoutValid(saved)) return saved
-    }
-    const current = items.map(monitor => Object.assign({}, monitor, { disabled: false, mirrorOf: "none" }))
-    if (_layoutValid(current)) return current
-    return _defaultExtendedLayout(items)
-  }
+  function _detectMode(items) { return DS.detectMode(items, backlightMap) }
+  function _logicalWidth(monitor) { return DS.logicalWidth(monitor) }
+  function _logicalHeight(monitor) { return DS.logicalHeight(monitor) }
+  function _monitorExpectation(monitor) { return DS.monitorExpectation(monitor) }
+  function _layoutValid(items) { return DS.layoutValid(items) }
+  function _defaultExtendedLayout(items) { return DS.defaultExtendedLayout(items, _internalName(items)) }
+  function _extendedLayout(items) { return DS.extendedLayout(items, extendPositions, _internalName(items)) }
   function _rememberExtended(items) {
     const next = Object.assign({}, extendPositions)
     for (const monitor of items) next[monitor.name] = { x: Math.round(monitor.x), y: Math.round(monitor.y) }
     extendPositions = next
   }
-  function _parkingPositions(items, names) {
-    let x = 0
-    for (const monitor of items) x = Math.max(x, monitor.x + _logicalWidth(monitor))
-    x += 256
-    const positions = ({})
-    for (const name of names) {
-      const monitor = items.find(item => item.name === name)
-      positions[name] = { x: Math.ceil(x), y: 0 }
-      x += _logicalWidth(monitor) + 64
-    }
-    return positions
-  }
-  function _loadExtendedPositions(text) {
-    const result = ({})
-    const regex = /^-- kmdot-extend-position: ([^|\n]+)\|(-?\d+)\|(-?\d+)$/gm
-    let match
-    while ((match = regex.exec(String(text))) !== null)
-      result[match[1]] = { x: Number(match[2]), y: Number(match[3]) }
-    extendPositions = result
-  }
+  function _parkingPositions(items, names) { return DS.parkingPositions(items, names) }
+  function _loadExtendedPositions(text) { extendPositions = DS.loadExtendedPositions(text) }
 
   function selectDisplay(index) {
     if (index >= 0 && index < displays.length) selectedIdx = index
@@ -261,20 +131,8 @@ Singleton {
   property var _queuedChange: null
   property var _activeChange: null
 
-  function _luaString(value) { return JSON.stringify(String(value)) }
-  function _monitorRule(monitor, patch) {
-    const fields = [
-      "output = " + _luaString(monitor.name),
-      "mode = " + _luaString(monitor.width + "x" + monitor.height + "@" + Number(monitor.refresh).toFixed(2)),
-      "position = " + _luaString(Math.round(monitor.x) + "x" + Math.round(monitor.y)),
-      "scale = " + Number(monitor.scale)
-    ]
-    if (monitor.disabled) fields.push("disabled = true")
-    else if (patch && patch.enable) fields.push("disabled = false")
-    if (monitor.mirrorOf && monitor.mirrorOf !== "none") fields.push("mirror = " + _luaString(monitor.mirrorOf))
-    else if (patch && patch.clearMirror) fields.push('mirror = ""')
-    return "hl.monitor({ " + fields.join(", ") + " })"
-  }
+  function _luaString(value) { return DS.luaString(value) }
+  function _monitorRule(monitor, patch) { return DS.monitorRule(monitor, patch) }
 
   function _submitMonitorChange(lua, nextDisplays, mode, recoverShell, saveLayout) {
     if (!lua) return

@@ -25,12 +25,9 @@ PopupBase {
     Bluetooth { id: bluetooth; popupRef: root.scope.bluetoothDropdown }
   }
 
-  Text {
+  Label {
+    role: "subtitle"
     text: "More controls"
-    color: Colors.text
-    font.family: "JetBrainsMono Nerd Font"
-    font.pixelSize: 16
-    font.weight: Font.DemiBold
   }
   Column {
     width: parent.width
@@ -63,8 +60,8 @@ PopupBase {
       width: parent.width
       implicitHeight: 40
       glyph: "\uf233"
-      text: "Server mode · " + (server.mode === "on" ? "On" : "Off")
-      active: server.mode === "on"
+      text: "Server mode · " + (server.on ? "On" : "Off")
+      active: server.on
       onClicked: root.showPanel(root.scope.serverModeDropdown)
     }
     PillButton {

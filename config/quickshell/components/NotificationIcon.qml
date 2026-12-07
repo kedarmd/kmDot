@@ -56,7 +56,7 @@ Item {
     anchors.centerIn: parent
     visible: image.status !== Image.Ready
     iconName: root.deviceIcon || (root.category === "camera-photo" ? "camera" : root.category)
-    font.pixelSize: 24
-    color: Colors.text_alt
+    font.pixelSize: Tokens.textTitle
+    color: Tokens.on_surface_variant
   }
 }

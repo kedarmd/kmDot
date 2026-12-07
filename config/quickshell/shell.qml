@@ -4,7 +4,6 @@ import Quickshell.Hyprland
 import Quickshell.Io
 import Quickshell.Services.Notifications
 import Quickshell.Wayland
-import Quickshell.Services.Pam
 import "components"
 import "menu"
 import "modules"
@@ -16,13 +15,12 @@ Scope {
   property var openingSurface: null
   property bool hasNotifications: false
   property var pendingNotificationRefreshes: ({})
-  property bool lockRequested: false
-  property bool lockRevealVisible: false
-  property bool lockRevealCovered: false
-  readonly property int lockTransitionDuration: Tokens.reducedMotion ? 0 : 320
-  property bool loginRevealVisible: false
-  property bool loginRevealCovered: true
-  readonly property string loginRevealMarker: Quickshell.env("XDG_RUNTIME_DIR") + "/kmdot-login-reveal"
+  property var overlaySurfaces: []
+
+  function registerSurface(surface) {
+    if (!surface || shellRoot.overlaySurfaces.indexOf(surface) >= 0) return
+    shellRoot.overlaySurfaces = shellRoot.overlaySurfaces.concat([surface])
+  }
   property KmdotLauncher kmdotLauncher: KmdotLauncher { scope: shellRoot }
   property SystemLauncher systemLauncher: SystemLauncher { scope: shellRoot }
   property ThemeLauncher themeLauncher: ThemeLauncher { scope: shellRoot }
@@ -54,15 +52,6 @@ Scope {
   property OSDBase volumeOsd: OSDBase { sockName: "kmdot-osd-volume"; kind: "volume" }
   property OSDBase brightnessOsd: OSDBase { sockName: "kmdot-osd-brightness"; kind: "brightness" }
   property OSDBase microphoneOsd: OSDBase { sockName: "kmdot-osd-mic"; kind: "microphone" }
-
-  // Keep all radio views in one registry. The stores deliberately do not know
-  // about overlays; this is the shell-owned close-all boundary for the two
-  // launchers, two dropdowns, and two add flows.
-  readonly property var radioSurfaces: [
-    shellRoot.wifiLauncher, shellRoot.bluetoothLauncher,
-    shellRoot.wifiDropdown, shellRoot.bluetoothDropdown,
-    shellRoot.wifiAddPopup, shellRoot.bluetoothAddPopup
-  ]
 
   // Resolve native notification objects by ID at the point of use. UI models
   // keep scalar IDs only; storing QObject wrappers in ListModel roles can leave
@@ -98,32 +87,13 @@ Scope {
     })
   }
 
-  // Overlay coordinator: every PopupBase routes open() through here. The toast
-  // (notificationPopup) is excluded — it stacks above cards and never closes them.
+  // Overlay coordinator: every PopupBase, LauncherBase, WallpaperLauncher, and
+  // KmdotLauncher registers itself on completion. The toast (notificationPopup)
+  // is excluded — it stacks above cards and never closes them.
   function closeAllExcept(except) {
     const previousOpening = shellRoot.openingSurface
     shellRoot.openingSurface = except
-    const launchers = [shellRoot.kmdotLauncher, shellRoot.systemLauncher,
-      shellRoot.themeLauncher, shellRoot.connectionsLauncher, shellRoot.keybindsLauncher,
-      shellRoot.clipboardLauncher,
-      shellRoot.wallpaperLauncher, shellRoot.systemMonitorLauncher,
-      shellRoot.packageInstallLauncher, shellRoot.packageRemoveLauncher,
-      shellRoot.systemUpgradeLauncher]
-    for (const l of launchers) {
-      if (l && l !== except) l.closeLauncher()
-    }
-    const popups = [shellRoot.confirmPopup, shellRoot.batteryPopup,
-      shellRoot.volumePopup, shellRoot.calendarPopup, shellRoot.serverModeDropdown,
-      shellRoot.openCodeUsagePopup, shellRoot.displayPopup,
-      shellRoot.notificationCenter, shellRoot.notificationReplyPopup, shellRoot.barMorePopup]
-    for (const p of popups) {
-      if (p && p !== except) p.close()
-    }
-
-    // Keep this explicit after the kind-specific loops: it documents and
-    // enforces that every radio view participates in cross-kind coordination,
-    // including the two add flows which have no socket of their own.
-    for (const surface of shellRoot.radioSurfaces) {
+    for (const surface of shellRoot.overlaySurfaces) {
       if (!surface || surface === except) continue
       if (surface.closeLauncher) surface.closeLauncher()
       else if (surface.close) surface.close()
@@ -173,206 +143,12 @@ Scope {
     }
   }
 
-  // Native Wayland session lock. Keep it in the long-lived shell process so
-  // the lock owner is never a short-lived overlay or launcher process.
-  WlSessionLock {
-    id: sessionLock
-
-    LockScreenSurface {
-      lock: sessionLock
-      shell: shellRoot
-    }
-  }
-
-  PamContext {
-    id: lockPam
-    config: "hyprlock"
-    onResponseRequiredChanged: {
-      if (lockPam.responseRequired) lockPam.respond(lockState.password)
-    }
-    onCompleted: result => {
-      lockState.password = ""
-      if (result === PamResult.Success) {
-        lockState.unlocking = true
-        shellRoot.lockRevealVisible = true
-        shellRoot.lockRevealCovered = true
-        unlockTransitionTimer.restart()
-      } else {
-        lockState.unlocking = false
-        shellRoot.lockRevealCovered = false
-        shellRoot.lockRevealVisible = false
-        shellRoot.lockRequested = false
-        lockError = true
-      }
-    }
-  }
-
-  IpcHandler {
-    target: "lockscreen"
-    function lock(): void {
-      if (sessionLock.locked || shellRoot.lockRequested) return
-      unlockTransitionTimer.stop()
-      unlockRevealCleanupTimer.stop()
-      shellRoot.lockRevealVisible = false
-      shellRoot.lockRevealCovered = false
-      shellRoot.lockRequested = true
-      lockError = false
-      lockState.password = ""
-      lockState.unlocking = false
-      sessionLock.locked = true
-    }
-    function isLocked(): bool { return sessionLock.locked }
-  }
+  LockController { id: lockController }
 
   IpcHandler {
     target: "displayBrightness"
     function increase(): void { DisplayState.nudgeBar(1) }
     function decrease(): void { DisplayState.nudgeBar(-1) }
-  }
-
-  // Shared credential state is surfaced into each per-screen surface through
-  // this shell-owned object, while password input itself stays in the surface.
-  QtObject {
-    id: lockState
-    property string password: ""
-    property bool error: false
-    property bool authenticating: lockPam.active
-    property bool unlocking: false
-  }
-  property alias lockPassword: lockState.password
-  property alias lockError: lockState.error
-  readonly property bool lockAuthenticating: lockPam.active
-  readonly property bool lockUnlocking: lockState.unlocking
-
-  Timer {
-    id: unlockTransitionTimer
-    // Let the one shell-wide cover finish covering the lockscreen before
-    // releasing the native lock surface.
-    interval: shellRoot.lockTransitionDuration + 50
-    onTriggered: {
-      sessionLock.locked = false
-      shellRoot.lockRequested = false
-      lockState.unlocking = false
-      unlockRevealHoldTimer.restart()
-    }
-  }
-
-  Timer {
-    id: unlockRevealHoldTimer
-    // Keep the cover fully opaque while Wayland tears down the lock surface.
-    interval: 60
-    onTriggered: {
-      shellRoot.lockRevealCovered = false
-      unlockRevealCleanupTimer.restart()
-    }
-  }
-
-  Timer {
-    id: unlockRevealCleanupTimer
-    // Let the opacity animation finish before the overlay is unmapped.
-    interval: shellRoot.lockTransitionDuration + 50
-    onTriggered: shellRoot.lockRevealVisible = false
-  }
-
-  FileView {
-    id: loginRevealMarkerFile
-    path: shellRoot.loginRevealMarker
-    printErrors: false
-    onLoadFailed: function(error) {
-      if (error !== FileViewError.FileNotFound) return
-      // XDG_RUNTIME_DIR is cleared when this login session ends, so manual
-      // Quickshell restarts won't replay the transition.
-      loginRevealMarkerProc.running = true
-      shellRoot.loginRevealVisible = true
-      loginRevealStartTimer.restart()
-    }
-  }
-
-  Process {
-    id: loginRevealMarkerProc
-    command: ["touch", shellRoot.loginRevealMarker]
-  }
-
-  Timer {
-    id: loginRevealStartTimer
-    interval: shellRoot.lockTransitionDuration > 0 ? 60 : 0
-    onTriggered: {
-      shellRoot.loginRevealCovered = false
-      loginRevealCleanupTimer.restart()
-    }
-  }
-
-  Timer {
-    id: loginRevealCleanupTimer
-    interval: shellRoot.lockTransitionDuration + 50
-    onTriggered: shellRoot.loginRevealVisible = false
-  }
-
-  // The greeter cannot keep its surface alive after successful authentication.
-  // This one-shot session overlay begins fully covered, then reveals the desktop
-  // using the same base color and timing as the SDDM greeter's exit cover.
-  Variants {
-    model: Quickshell.screens
-    PanelWindow {
-      required property var modelData
-      screen: modelData
-      visible: shellRoot.loginRevealVisible
-      color: "transparent"
-      focusable: false
-      WlrLayershell.layer: WlrLayer.Overlay
-      WlrLayershell.exclusionMode: ExclusionMode.Ignore
-      anchors { top: true; bottom: true; left: true; right: true }
-
-      Rectangle {
-        anchors.fill: parent
-        color: Colors.base
-        opacity: shellRoot.loginRevealCovered ? 1 : 0
-        Behavior on opacity {
-          enabled: !shellRoot.loginRevealCovered
-          NumberAnimation {
-            duration: shellRoot.lockTransitionDuration
-            easing.type: Easing.InOutCubic
-          }
-        }
-      }
-    }
-  }
-
-  // The native session-lock surface is destroyed at unlock, so it cannot
-  // animate the desktop reveal itself. One full-screen cover fades over the
-  // unchanged lockscreen, holds across lock teardown, then fades off the
-  // desktop. This keeps the whole handoff on a single opacity animation.
-  Variants {
-    model: Quickshell.screens
-    PanelWindow {
-      required property var modelData
-      screen: modelData
-      visible: shellRoot.lockRevealVisible
-      color: "transparent"
-      focusable: false
-      WlrLayershell.layer: WlrLayer.Overlay
-      WlrLayershell.exclusionMode: ExclusionMode.Ignore
-      anchors { top: true; bottom: true; left: true; right: true }
-
-      Rectangle {
-        anchors.fill: parent
-        color: Colors.base
-        opacity: shellRoot.lockRevealCovered ? 1 : 0
-        Behavior on opacity {
-          NumberAnimation {
-            duration: shellRoot.lockTransitionDuration
-            easing.type: Easing.InOutCubic
-          }
-        }
-      }
-    }
-  }
-
-  function submitLockPassword() {
-    if (!sessionLock.secure || lockPam.active || !lockState.password.length) return
-    lockState.error = false
-    lockPam.user = Quickshell.env("USER")
-    if (!lockPam.start()) lockState.error = true
   }
 
   Timer {

@@ -8,6 +8,6 @@ R1Icon {
   property bool connected: false
   property bool radioEnabled: true
 
-  font.pixelSize: 20
+  font.pixelSize: Tokens.textHeading
   iconName: !root.radioEnabled ? "wifi-off" : "wifi"
 }

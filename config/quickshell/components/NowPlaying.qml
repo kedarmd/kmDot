@@ -3,6 +3,7 @@ import Qt5Compat.GraphicalEffects
 import Quickshell.Services.Mpris
 import qs
 import "../components"
+import "format.js" as Format
 
 Item {
   id: root
@@ -56,14 +57,6 @@ Item {
     ? Math.max(0, Math.min(1, root.positionSeconds / root.trackLength)) : 0
   property real hoverSeconds: 0
   property real seekPendingUntil: 0
-
-  function formatTime(value) {
-    const seconds = Math.max(0, Math.floor(Number(value) || 0))
-    const minutes = Math.floor(seconds / 60)
-    const remainder = String(seconds % 60).padStart(2, "0")
-    if (minutes >= 60) return Math.floor(minutes / 60) + ":" + String(minutes % 60).padStart(2, "0") + ":" + remainder
-    return minutes + ":" + remainder
-  }
 
   function seekTo(x) {
     if (!root.player || !root.player.canSeek || root.trackLength <= 0) return
@@ -128,97 +121,76 @@ Item {
 
   Item {
     id: disc
-    x: 0
-    y: 0
-    width: root.artHeight
-    height: root.artHeight
+    x: 0; y: 0
+    width: root.artHeight; height: root.artHeight
     transformOrigin: Item.Center
 
-        Item {
-          id: fallbackDisc
-          anchors.fill: parent
-          visible: !disc.artImageReady
-          Rectangle { anchors.fill: parent; radius: 16; color: Tokens.primaryContainer }
-          R1Icon { anchors.centerIn: parent; glyph: "\uf001"; font.family: "JetBrainsMono Nerd Font Propo"; font.pixelSize: 24; color: Colors.primary }
+    Item {
+      anchors.fill: parent
+      visible: !disc.artImageReady
+      Rectangle { anchors.fill: parent; radius: 16; color: Tokens.primaryContainer }
+      R1Icon { anchors.centerIn: parent; glyph: "\uf001"; font.pixelSize: Tokens.textTitle; color: Colors.primary }
+    }
+
+    Image {
+      id: artImage
+      anchors.fill: parent
+      visible: false
+      source: root.maxresMissing ? root.hqArtUrl : root.artUrl
+      fillMode: Image.PreserveAspectCrop
+      sourceSize: Qt.size(256, 256)
+      onStatusChanged: {
+        if (status === Image.Ready && !root.maxresMissing && root.youtubeVideoId !== "" &&
+            artImage.implicitWidth > 0 &&
+            (artImage.implicitWidth / artImage.implicitHeight) < 1.5) {
+          root.maxresMissing = true
+        } else if (status === Image.Error && !root.maxresMissing && root.youtubeVideoId !== "") {
+          root.maxresMissing = true
         }
+      }
+    }
 
-        Image {
-          id: artImage
-          anchors.fill: parent
-          visible: false
-          source: root.maxresMissing ? root.hqArtUrl : root.artUrl
-          fillMode: Image.PreserveAspectCrop
-          sourceSize: Qt.size(256, 256)
-          onStatusChanged: {
-            if (status === Image.Ready && !root.maxresMissing && root.youtubeVideoId !== "" &&
-                artImage.implicitWidth > 0 &&
-                (artImage.implicitWidth / artImage.implicitHeight) < 1.5) {
-              root.maxresMissing = true
-            } else if (status === Image.Error && !root.maxresMissing && root.youtubeVideoId !== "") {
-              root.maxresMissing = true
-            }
-          }
-        }
+    readonly property bool artImageReady: root.showArt && artImage.status === Image.Ready
 
-        readonly property bool artImageReady: root.showArt && artImage.status === Image.Ready
+    OpacityMask {
+      anchors.fill: parent
+      visible: disc.artImageReady
+      source: artImage
+      maskSource: Rectangle {
+        width: disc.width; height: disc.height
+        radius: 16; color: "white"
+      }
+    }
 
-        OpacityMask {
-          anchors.fill: parent
-          visible: disc.artImageReady
-          source: artImage
-          maskSource: Rectangle {
-            width: disc.width
-            height: disc.height
-            radius: 16
-            color: "white"
-          }
-        }
-
-        Rectangle {
-          anchors.fill: parent
-          radius: 16
-          color: "transparent"
-          border.width: 1
-          border.color: Colors.outline_variant
-        }
-
+    Rectangle {
+      anchors.fill: parent
+      radius: 16; color: "transparent"
+      border.width: 1; border.color: Colors.outline_variant
+    }
   }
 
-  Text {
-    id: titleLine
-    x: 88
-    y: 0
-    width: root.width - 88
-    height: 30
+  Label {
+    role: "heading"
+    x: 88; y: 0
+    width: root.width - 88; height: 30
     text: root.title
-    font.family: "JetBrainsMono Nerd Font"
-    font.pixelSize: 20
-    font.weight: Font.DemiBold
-    color: Colors.text
     elide: Text.ElideRight
     verticalAlignment: Text.AlignVCenter
   }
 
-  Text {
-    id: artistLine
-    x: 88
-    y: 34
-    width: root.width - 88
-    height: 18
+  Label {
+    role: "caption"
+    x: 88; y: 34
+    width: root.width - 88; height: 18
     visible: root.artist !== "" || root.album !== ""
     text: root.artist + (root.artist !== "" && root.album !== "" ? " · " : "") + root.album
-    font.family: "JetBrainsMono Nerd Font"
-    font.pixelSize: 12
-    color: Colors.text_alt
     elide: Text.ElideRight
     verticalAlignment: Text.AlignVCenter
   }
 
   Row {
-    x: 88
-    y: 64
-    width: 144
-    height: 24
+    x: 88; y: 64
+    width: 144; height: 24
     spacing: 36
 
     Repeater {
@@ -229,15 +201,12 @@ Item {
       ]
       delegate: Item {
         required property var modelData
-        width: 24
-        height: 24
+        width: 24; height: 24
         opacity: modelData.enabled ? 1 : 0.45
         R1Icon {
           anchors.centerIn: parent
           glyph: modelData.glyph
           color: Colors.text
-          font.family: "JetBrainsMono Nerd Font Propo"
-          font.pixelSize: 16
         }
         MouseArea {
           anchors.fill: parent
@@ -256,10 +225,8 @@ Item {
 
   Rectangle {
     id: progressTrack
-    x: 0
-    y: 112
-    width: root.width
-    height: 4
+    x: 0; y: 112
+    width: root.width; height: 4
     radius: 2
     color: Tokens.outlineVariant
     Rectangle {
@@ -273,27 +240,22 @@ Item {
       z: 2
       x: Math.max(0, Math.min(progressTrack.width - width, root.hoverSeconds / root.trackLength * progressTrack.width - width / 2))
       y: -25
-      width: hoverTime.implicitWidth + 16
-      height: 20
+      width: hoverTime.implicitWidth + 16; height: 20
       radius: 8
       color: Colors.surface_highest
-      border.width: 1
-      border.color: Colors.border
-      Text {
+      border.width: 1; border.color: Colors.border
+      Label {
         id: hoverTime
         anchors.centerIn: parent
-        text: root.formatTime(root.hoverSeconds)
-        color: Colors.text
-        font.family: "JetBrainsMono Nerd Font"
-        font.pixelSize: 11
+        role: "caption"
+        color: Tokens.on_surface
+        text: Format.formatClock(root.hoverSeconds)
       }
     }
     MouseArea {
       id: progressArea
-      x: 0
-      y: -8
-      width: parent.width
-      height: parent.height + 16
+      x: 0; y: -8
+      width: parent.width; height: parent.height + 16
       hoverEnabled: true
       enabled: root.timelineAvailable
       cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
@@ -307,25 +269,17 @@ Item {
   }
 
   Item {
-    x: 0
-    y: 122
-    width: root.width
-    height: 16
-    Text {
-      text: root.timelineAvailable ? root.formatTime(root.positionSeconds) : "--:--"
-      color: Colors.text_alt
-      font.family: "JetBrainsMono Nerd Font"
-      font.pixelSize: 11
-      anchors.left: parent.left
-      anchors.verticalCenter: parent.verticalCenter
+    x: 0; y: 122
+    width: root.width; height: 16
+    Label {
+      role: "caption"
+      text: root.timelineAvailable ? Format.formatClock(root.positionSeconds) : "--:--"
+      anchors { left: parent.left; verticalCenter: parent.verticalCenter }
     }
-    Text {
-      text: root.trackLength > 0 ? root.formatTime(root.trackLength) : "--:--"
-      color: Colors.text_alt
-      font.family: "JetBrainsMono Nerd Font"
-      font.pixelSize: 11
-      anchors.right: parent.right
-      anchors.verticalCenter: parent.verticalCenter
+    Label {
+      role: "caption"
+      text: root.trackLength > 0 ? Format.formatClock(root.trackLength) : "--:--"
+      anchors { right: parent.right; verticalCenter: parent.verticalCenter }
     }
   }
 }

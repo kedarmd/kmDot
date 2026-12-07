@@ -10,7 +10,6 @@ LauncherBase {
   id: root
 
   sockName: "kmdot-wifi"
-  castStyle: true
   title: "Wi-Fi"
   searchPlaceholder: "Search networks…"
   headerTitle: "Wi-Fi"
@@ -32,7 +31,6 @@ LauncherBase {
   // promptSsid tracks the secured network currently in the password flow
   // across submits and re-prompts (survives startPrompt resets).
   property string promptSsid: ""
-  property string forgetSsid: ""
   itemActions: !root.promptMode
     ? [{ key: Qt.Key_R, ctrl: true, hint: "Ctrl+R refresh" }].concat(
         root.selectedItem && root.selectedItem.saved
@@ -115,11 +113,8 @@ LauncherBase {
       Wifi.scan()
       return
     }
-    if (action.key !== Qt.Key_Delete || !item || !item.saved || !root.scope || !root.scope.confirmPopup) return
-    root.forgetSsid = item.ssid
-    root.closeLauncher()
-    root.scope.confirmPopup.anchorX = -1
-    root.scope.confirmPopup.ask("Forget Wi-Fi network", "Forget '" + item.ssid + "'? You will need to re-enter the password to connect again.")
+    if (action.key !== Qt.Key_Delete || !item || !item.saved) return
+    forget.ask(item.ssid, "Forget Wi-Fi network", "Forget '" + item.ssid + "'? You will need to re-enter the password to connect again.")
   }
 
   onListStatusActionClicked: Wifi.scan()
@@ -168,19 +163,9 @@ LauncherBase {
     }
   }
 
-  Connections {
-    target: root.scope ? root.scope.confirmPopup : null
-    function onConfirmed() {
-      if (!root.forgetSsid) return
-      const ssid = root.forgetSsid
-      root.forgetSsid = ""
-      Wifi.forget(ssid)
-      root.openLauncher()
-    }
-    function onCancelled() {
-      if (!root.forgetSsid) return
-      root.forgetSsid = ""
-      root.openLauncher()
-    }
+  ForgetConfirm {
+    id: forget
+    launcher: root
+    onForgotten: ssid => Wifi.forget(ssid)
   }
 }

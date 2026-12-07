@@ -8,7 +8,6 @@ LauncherBase {
   id: root
 
   sockName: "kmdot-connections"
-  castStyle: true
   title: "Connections"
   searchPlaceholder: "Search connections…"
   headerTitle: "Connections"

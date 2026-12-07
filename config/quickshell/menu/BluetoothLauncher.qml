@@ -7,7 +7,6 @@ LauncherBase {
   id: root
 
   sockName: "kmdot-bluetooth"
-  castStyle: true
   title: "Bluetooth"
   searchPlaceholder: "Search devices…"
   headerTitle: "Bluetooth"
@@ -28,7 +27,6 @@ LauncherBase {
   // derives from the shared devices list; this view keeps pool derivation,
   // activate intent, and the footer pill only.
   readonly property var adapter: BluetoothStore.adapter
-  property string forgetPath: ""
   itemActions: root.selectedItem && root.selectedItem.paired
     ? [{ key: Qt.Key_Delete, ctrl: true, hint: "Ctrl+Del forget" }] : []
 
@@ -122,12 +120,8 @@ LauncherBase {
   }
 
   onItemAction: function(action, item) {
-    if (action.key !== Qt.Key_Delete || !item || !item.paired
-        || !root.scope || !root.scope.confirmPopup) return
-    root.forgetPath = item.path
-    root.closeLauncher()
-    root.scope.confirmPopup.anchorX = -1
-    root.scope.confirmPopup.ask("Forget Bluetooth device", "Remove '" + item.label + "'? You will need to pair it again to use it.")
+    if (action.key !== Qt.Key_Delete || !item || !item.paired) return
+    forget.ask(item.path, "Forget Bluetooth device", "Remove '" + item.label + "'? You will need to pair it again to use it.")
   }
 
   onFooterActionClicked: {
@@ -136,19 +130,9 @@ LauncherBase {
     root.rebuild()
   }
 
-  Connections {
-    target: root.scope ? root.scope.confirmPopup : null
-    function onConfirmed() {
-      if (!root.forgetPath) return
-      const path = root.forgetPath
-      root.forgetPath = ""
-      BluetoothStore.forget(path)
-      root.openLauncher()
-    }
-    function onCancelled() {
-      if (!root.forgetPath) return
-      root.forgetPath = ""
-      root.openLauncher()
-    }
+  ForgetConfirm {
+    id: forget
+    launcher: root
+    onForgotten: path => BluetoothStore.forget(path)
   }
 }

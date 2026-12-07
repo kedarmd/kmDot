@@ -112,19 +112,18 @@ PopupBase {
         height: 26
         anchors { left: parent.left; verticalCenter: parent.verticalCenter }
         glyph: root.titleGlyph
-        font.pixelSize: 20
+        font.pixelSize: Tokens.textHeading
         color: root.titleGlyphColor
       }
-      Text {
+      Label {
         id: titleText
         anchors { left: titleIcon.right; right: escapeButton.left; verticalCenter: parent.verticalCenter; leftMargin: 10; rightMargin: 12 }
         text: root.title
         textFormat: Text.PlainText
         elide: Text.ElideRight
         font.family: root.uiFont
-        font.pixelSize: 17
+        font.pixelSize: Tokens.textSubtitle
         font.weight: Font.Medium
-        color: Colors.text
       }
       Item {
         id: escapeButton
@@ -136,7 +135,7 @@ PopupBase {
       }
     }
 
-    Text {
+    Label {
       objectName: "confirmationMessage"
       width: parent.width
       text: root.message
@@ -144,9 +143,8 @@ PopupBase {
       wrapMode: Text.Wrap
       color: Colors.text_alt
       font.family: root.uiFont
-      font.pixelSize: 14
     }
-    Text {
+    Label {
       objectName: "confirmationSupportingText"
       width: parent.width
       visible: root.supportingText !== ""
@@ -155,7 +153,6 @@ PopupBase {
       wrapMode: Text.Wrap
       color: Colors.text_alt
       font.family: root.uiFont
-      font.pixelSize: 14
     }
   }
 
@@ -171,10 +168,8 @@ PopupBase {
       PillButton {
         objectName: "confirmationCancel"
         width: Math.max(100, implicitWidth)
-        height: 34
         horizontalPadding: 16
         fontFamily: root.uiFont
-        textSize: 14
         filled: true
         keyboardSelected: root.selectedAction === 0
         text: root.cancelText
@@ -183,10 +178,8 @@ PopupBase {
       PillButton {
         objectName: "confirmationAccept"
         width: Math.max(100, implicitWidth)
-        height: 34
         horizontalPadding: 16
         fontFamily: root.uiFont
-        textSize: 14
         active: true
         keyboardSelected: root.selectedAction === 1
         fillColor: root.confirmFill
@@ -199,9 +192,9 @@ PopupBase {
       visible: root.showKeyboardHints
       anchors { top: actionButtons.bottom; right: parent.right; topMargin: 12 }
       spacing: 6
-      Text { anchors.verticalCenter: parent.verticalCenter; text: "Choose"; color: Colors.text_alt; font.family: root.uiFont; font.pixelSize: 11 }
+      Label { role: "caption"; anchors.verticalCenter: parent.verticalCenter; text: "Choose"; font.family: root.uiFont }
       Cast.KeyHint { anchors.verticalCenter: parent.verticalCenter; keys: "← →"; color: Colors.text; fontFamily: root.uiFont }
-      Text { anchors.verticalCenter: parent.verticalCenter; text: "Activate"; color: Colors.text_alt; font.family: root.uiFont; font.pixelSize: 11 }
+      Label { role: "caption"; anchors.verticalCenter: parent.verticalCenter; text: "Activate"; font.family: root.uiFont }
       Cast.KeyHint { anchors.verticalCenter: parent.verticalCenter; keys: "↵"; color: Colors.text; fontFamily: root.uiFont }
     }
   }

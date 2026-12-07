@@ -34,5 +34,4 @@ Rectangle {
     id: contentItem
     anchors.fill: parent
   }
-
 }

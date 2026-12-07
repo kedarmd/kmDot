@@ -6,6 +6,7 @@ import Quickshell.Hyprland
 import qs
 import "../components"
 import "../components/notificationidentity.js" as Identity
+import "../components/format.js" as Format
 import "../components/popuppos.js" as Pos
 
 PanelWindow {
@@ -128,13 +129,7 @@ PanelWindow {
     root.opened = false
   }
 
-  function relativeTime(ts) {
-    const diff = Math.floor((Date.now() - ts) / 1000)
-    if (diff < 60) return "now"
-    if (diff < 3600) return Math.floor(diff / 60) + "m"
-    if (diff < 86400) return Math.floor(diff / 3600) + "h"
-    return Math.floor(diff / 86400) + "d"
-  }
+  function relativeTime(ts) { return Format.relativeTime(ts, Date.now()) }
 
   function liveNotification(id) {
     return root.scope && root.scope.notificationById
@@ -230,7 +225,6 @@ PanelWindow {
       remove: Transition {
         ParallelAnimation {
           NumberAnimation { property: "opacity"; to: 0; duration: Tokens.notificationDismissMotion; easing.type: Tokens.motionEasing }
-
         }
       }
       displaced: Transition {
@@ -295,36 +289,30 @@ PanelWindow {
               appName: card.modelData.appName
             }
 
-            Text {
+            Label {
+              role: "section"
+              color: Tokens.on_surface
               anchors.verticalCenter: parent.verticalCenter
               width: parent.width - 32
               text: (modelData.appName || "Notification") + " · now"
-              font.family: "JetBrainsMono Nerd Font"
-              font.pixelSize: 12
-              font.weight: Font.DemiBold
-              color: Colors.text
               elide: Text.ElideRight
             }
 
-            Text {
+            Label {
+              role: "hint"
               anchors.verticalCenter: parent.verticalCenter
               visible: false
               text: root.relativeTime(modelData.timestamp)
-              font.family: "JetBrainsMono Nerd Font"
-              font.pixelSize: 12
-              color: Tokens.mutedText
             }
 
             R1Icon {
               anchors.right: parent.right
               anchors.verticalCenter: parent.verticalCenter
               glyph: "\uf00d"
-              font.family: "JetBrainsMono Nerd Font Propo"
               width: 24
               height: 24
               horizontalAlignment: Text.AlignHCenter
               verticalAlignment: Text.AlignVCenter
-              font.pixelSize: 16
               color: Tokens.mutedText
 
               MouseArea {
@@ -335,12 +323,10 @@ PanelWindow {
             }
           }
 
-          Text {
+          Label {
             width: parent.width
             visible: text !== ""
             text: modelData.summary
-            font.family: "JetBrainsMono Nerd Font"
-            font.pixelSize: 14
             font.weight: Font.Bold
             color: modelData.urgency === 2 ? Colors.error : Colors.text
             elide: Text.ElideRight
@@ -348,14 +334,13 @@ PanelWindow {
             wrapMode: Text.Wrap
           }
 
-          Text {
+          Label {
+            role: "caption"
             id: bodyText
             width: parent.width
             visible: text !== ""
             text: modelData.body
-            font.family: "JetBrainsMono Nerd Font"
-            font.pixelSize: 12
-            color: Colors.text_alt
+
             elide: Text.ElideRight
             maximumLineCount: 3
             wrapMode: Text.Wrap
@@ -380,13 +365,10 @@ PanelWindow {
 
               PillButton {
                 required property int index
-                height: 34
                 readonly property bool replyAction: card.modelData.hasInlineReply
                   && index === card.modelData.actionCount
                 text: replyAction ? "Reply" : root.actionText(card.modelData.notifId, index)
-                textSize: 14
                 horizontalPadding: 16
-                filled: true
                 active: true
                 onClicked: {
                   const live = root.liveNotification(card.modelData.notifId)

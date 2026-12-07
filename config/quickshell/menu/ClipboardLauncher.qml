@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import "../components"
+import "../components/format.js" as Format
 import "../launcher/plugin/compat" as CastCompat
 import qs
 
@@ -9,7 +10,6 @@ LauncherBase {
   id: root
 
   sockName: "kmdot-clipboard"
-  castStyle: true
   title: "Clipboard"
   searchPlaceholder: "Search clipboard history…"
   headerTitle: root.previewMode ? "Clipboard Preview" : "Clipboard"
@@ -33,21 +33,6 @@ LauncherBase {
   property bool previewMode: false
   property var previewItem: null
 
-  function fmtTime(epoch) {
-    const now = Math.floor(Date.now() / 1000)
-    const delta = Math.max(0, now - epoch)
-    if (delta < 60) return "Just now"
-    if (delta < 3600) {
-      const n = Math.floor(delta / 60)
-      return n + (n === 1 ? " minute ago" : " minutes ago")
-    }
-    if (delta < 86400) {
-      const n = Math.floor(delta / 3600)
-      return n + (n === 1 ? " hour ago" : " hours ago")
-    }
-    const n = Math.floor(delta / 86400)
-    return n + (n === 1 ? " day ago" : " days ago")
-  }
 
   function refreshItems() {
     root.loading = true
@@ -74,15 +59,15 @@ LauncherBase {
     root.pool = root.pool.concat([{
       hash: hash,
       label: snippet || "(empty)",
-      subtitle: (isImage ? "Image" : "Text") + " · " + root.fmtTime(epoch),
+      subtitle: (isImage ? "Image" : "Text") + " · " + Format.relativeTimeLong(epoch),
       body: body,
       meta: isImage ? "Copy image" : "Copy",
       glyph: isImage ? "" : "\uf0ea",
       icon: isImage ? preview : "",
       imageSource: isImage ? imageSource : "",
       previewSubtitle: isImage && detail
-        ? detail.replace(" · ", " · Copied " + root.fmtTime(epoch) + " · ")
-        : "PNG image · Copied " + root.fmtTime(epoch),
+        ? detail.replace(" · ", " · Copied " + Format.relativeTimeLong(epoch) + " · ")
+        : "PNG image · Copied " + Format.relativeTimeLong(epoch),
       isImage: isImage
     }])
   }
@@ -165,22 +150,21 @@ LauncherBase {
         }
       }
 
-      Text {
+      Label {
+        role: "subtitle"
         anchors { top: imageFrame.bottom; left: parent.left; right: parent.right; topMargin: 14 }
         text: root.previewItem ? root.previewItem.label : "Image"
         font.family: CastCompat.Style.font.menuFamily
-        font.pixelSize: 17
-        font.weight: Font.DemiBold
-        color: Colors.text
+
         elide: Text.ElideRight
       }
 
-      Text {
+      Label {
+        role: "caption"
         anchors { top: imageFrame.bottom; left: parent.left; right: parent.right; topMargin: 40 }
         text: root.previewItem ? root.previewItem.previewSubtitle : "PNG image"
         font.family: CastCompat.Style.font.menuFamily
-        font.pixelSize: 12
-        color: Colors.text_alt
+
         elide: Text.ElideRight
       }
 
@@ -191,11 +175,11 @@ LauncherBase {
         anchors { right: parent.right; bottom: parent.bottom; bottomMargin: 8 }
         color: Colors.primary
 
-        Text {
+        Label {
           anchors.centerIn: parent
           text: "Copy image"
           font.family: CastCompat.Style.font.menuFamily
-          font.pixelSize: 12
+          font.pixelSize: Tokens.textCaption
           font.weight: Font.DemiBold
           color: Colors.on_primary
         }

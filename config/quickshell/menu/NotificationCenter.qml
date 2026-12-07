@@ -6,6 +6,8 @@ import qs
 import "../components"
 import "../components/notificationidentity.js" as Identity
 import "../components/notificationlive.mjs" as Live
+import "../components/notificationhistory.js" as History
+import "../components/format.js" as Format
 
 PopupBase {
   id: root
@@ -209,61 +211,9 @@ PopupBase {
         break
       }
     }
-    const map = {}
-    const order = []
-    for (let i = historyModel.count - 1; i >= 0; i--) {
-      const n = historyModel.get(i)
-      const key = n.appName || "(unknown)"
-      if (!map[key]) {
-        map[key] = {
-          appName: key,
-          appIcon: n.appIcon || "",
-          desktopEntry: n.desktopEntry || "",
-          entries: [],
-          expanded: false
-        }
-        order.push(key)
-      }
-      map[key].appIcon = n.appIcon || ""
-      map[key].desktopEntry = n.desktopEntry || ""
-      map[key].entries.push({
-        liveId: n.liveId,
-        appName: n.appName,
-        summary: n.summary,
-        body: n.body,
-        urgency: n.urgency,
-        hasInlineReply: !!n.hasInlineReply,
-        timestamp: n.timestamp
-      })
-    }
-    const oldExpanded = {}
-    for (let i = 0; i < root.groups.length; i++)
-      oldExpanded[root.groups[i].appName] = root.groups[i].expanded
-
-    const newGroups = []
-    for (let i = 0; i < order.length; i++) {
-      const g = map[order[i]]
-      g.entries.reverse()
-      g.expanded = Object.prototype.hasOwnProperty.call(oldExpanded, g.appName)
-        ? oldExpanded[g.appName]
-        : false
-      newGroups.push(g)
-    }
-    newGroups.sort((a, b) => {
-      const aTime = a.entries.length ? a.entries[0].timestamp : 0
-      const bTime = b.entries.length ? b.entries[0].timestamp : 0
-      return bTime - aTime
-    })
-
-    // Keep existing source order while the reader has the panel open.
-    if (root.opened && root.groups.length) {
-      const order = root.groups.map(g => g.appName)
-      newGroups.sort((a,b) => {
-        const ai = order.indexOf(a.appName), bi = order.indexOf(b.appName)
-        return (ai < 0 ? order.length : ai) - (bi < 0 ? order.length : bi)
-      })
-    }
-    root.groups = newGroups
+    const entries = []
+    for (let i = 0; i < historyModel.count; i++) entries.push(historyModel.get(i))
+    root.groups = History.buildGroups(entries, root.groups, root.opened)
     if (root.opened && anchor) Qt.callLater(() => {
       for (let i = 0; i < groupsRepeater.count; i++) {
         const item = groupsRepeater.itemAt(i)
@@ -320,13 +270,7 @@ PopupBase {
     historyFileView.setText(JSON.stringify(arr))
   }
 
-  function relativeTime(ts) {
-    const diff = Math.floor((Date.now() - ts) / 1000)
-    if (diff < 60) return "now"
-    if (diff < 3600) return Math.floor(diff / 60) + "m ago"
-    if (diff < 86400) return Math.floor(diff / 3600) + "h ago"
-    return Math.floor(diff / 86400) + "d ago"
-  }
+  function relativeTime(ts) { return Format.relativeTime(ts, Date.now(), " ago") }
 
   ListModel {
     id: historyModel
@@ -374,37 +318,19 @@ PopupBase {
     onTriggered: root.refreshItems()
   }
 
-  Item {
-    width: parent.width; height: 108
-    Row {
-      width: parent.width; height: 34; spacing: 16
-      R1Icon { anchors.verticalCenter: parent.verticalCenter; glyph: ""; font.pixelSize: 24; color: Colors.text }
-      Text { anchors.verticalCenter: parent.verticalCenter; text: "Notifications"; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 24; font.weight: Font.DemiBold; color: Colors.text }
-    }
-
-    Item {
-      y: 72; width: parent.width; height: 46
-      Text { anchors.left: parent.left; anchors.verticalCenter: parent.verticalCenter; text: "Do not disturb"; color: Colors.text; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 16; font.weight: Font.DemiBold }
-      Rectangle {
-        anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter
-        width: 48; height: 28; radius: 14
-        color: DnDState.dndEnabled ? Colors.control : Colors.control_off
-        border.width: DnDState.dndEnabled ? 0 : 1
-        border.color: Colors.control_off_outline
-        Rectangle {
-          anchors.verticalCenter: parent.verticalCenter
-          x: DnDState.dndEnabled ? parent.width - width - 4 : 4
-          width: 20; height: 20; radius: 10
-          color: DnDState.dndEnabled ? Colors.on_control : Colors.on_control_off
-          Behavior on x { NumberAnimation { duration: Tokens.notificationMotion; easing.type: Tokens.motionEasing } }
-        }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: DnDState.dndEnabled = !DnDState.dndEnabled }
-      }
-    }
-
+  PopupHeader {
+    title: "Notifications"
+    icon: R1Icon { glyph: "\uf0f3"; font.pixelSize: Tokens.textTitle }
   }
 
-  Text { width: parent.width; height: 17; text: root.groups.length ? "TODAY" : ""; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt }
+  SettingToggleRow {
+    title: "Do not disturb"
+    subtitle: DnDState.dndEnabled ? "Popups muted" : "Show notification popups"
+    checked: DnDState.dndEnabled
+    onToggled: DnDState.dndEnabled = !DnDState.dndEnabled
+  }
+
+  Label { role: "section"; width: parent.width; text: root.groups.length ? "TODAY" : "" }
 
   Flickable {
     id: groupsViewport
@@ -421,8 +347,8 @@ PopupBase {
       width: parent.width
       visible: !root.groups.length
       spacing: 24
-      R1Icon { anchors.horizontalCenter: parent.horizontalCenter; glyph: "\uf0f3"; font.pixelSize: 24; color: Colors.text_alt }
-      Text { width: parent.width; text: "You’re all caught up"; horizontalAlignment: Text.AlignHCenter; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 16; color: Colors.text }
+      R1Icon { anchors.horizontalCenter: parent.horizontalCenter; glyph: "\uf0f3"; font.pixelSize: Tokens.textTitle; color: Colors.text_alt }
+      Label { width: parent.width; text: "You’re all caught up"; horizontalAlignment: Text.AlignHCenter; font.pixelSize: Tokens.textSubtitle }
     }
 
     Column {
@@ -451,20 +377,20 @@ PopupBase {
             x: 16; y: 16; width: parent.width - 32; height: 24
             MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleGroup(groupCard.groupData.appName) }
             NotificationIcon { desktopEntry: groupCard.groupData.desktopEntry; appIcon: groupCard.groupData.appIcon; appName: groupCard.groupData.appName }
-            Text {
+            Label {
               x: 36; anchors.verticalCenter: parent.verticalCenter; width: parent.width - 108
               text: groupCard.groupData.appName + " · " + groupCard.groupData.entries.length
-              font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14; font.weight: Font.DemiBold; color: Colors.text; elide: Text.ElideRight
+              font.weight: Font.DemiBold; elide: Text.ElideRight
             }
             R1Icon {
               anchors.right: dismissGroupButton.left; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter
-              glyph: "\uf107"; font.pixelSize: 16; color: Colors.text_alt
+              glyph: "\uf107"; color: Tokens.on_surface_variant
               rotation: groupCard.groupData.expanded ? 180 : 0
               Behavior on rotation { NumberAnimation { duration: Tokens.notificationMotion; easing.type: Tokens.motionEasing } }
             }
             R1Icon {
               id: dismissGroupButton
-              anchors.right: parent.right; width: 24; height: 24; glyph: "\uf00d"; font.pixelSize: 16; color: Colors.text_alt
+              anchors.right: parent.right; width: 24; height: 24; glyph: "\uf00d"; color: Tokens.on_surface_variant
               horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
               MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.dismissGroup(groupCard.groupData.appName) }
             }
@@ -473,10 +399,11 @@ PopupBase {
             id: collapsed
             x: 16; y: 56; width: parent.width - 32; spacing: 8
             visible: !groupCard.groupData.expanded
-            Text { width: parent.width; text: groupCard.groupData.entries[0].summary; font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14; color: Colors.text; elide: Text.ElideRight }
-            Text {
+            Label { width: parent.width; text: groupCard.groupData.entries[0].summary; elide: Text.ElideRight }
+            Label {
+              role: "caption"
               width: parent.width; text: groupCard.groupData.entries.length + (groupCard.groupData.entries.length === 1 ? " notification · Show all" : " notifications · Show all")
-              font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt
+
               MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.toggleGroup(groupCard.groupData.appName) }
             }
           }
@@ -496,24 +423,25 @@ PopupBase {
                 spacing: 8
                 Item {
                   width: parent.width; height: Math.max(24, summary.implicitHeight)
-                  Text {
+                  Label {
                     id: summary
                     width: parent.width - 100; text: entry.modelData.summary
-                    font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 14; font.weight: Font.DemiBold
+                    font.weight: Font.DemiBold
                     wrapMode: Text.Wrap; color: entry.modelData.urgency === 2 ? Colors.error : Colors.text
                   }
-                  Text { anchors.right: entryClose.left; anchors.rightMargin: 8; text: root.relativeTime(entry.modelData.timestamp); font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt }
+                  Label { role: "caption"; anchors.right: entryClose.left; anchors.rightMargin: 8; text: root.relativeTime(entry.modelData.timestamp) }
                   R1Icon {
                     id: entryClose
-                    anchors.right: parent.right; width: 24; height: 24; glyph: "\uf00d"; font.pixelSize: 16; color: Colors.text_alt
+                    anchors.right: parent.right; width: 24; height: 24; glyph: "\uf00d"; color: Tokens.on_surface_variant
                     horizontalAlignment: Text.AlignHCenter; verticalAlignment: Text.AlignVCenter
                     MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: root.dismissEntry(entry.modelData) }
                   }
                 }
-                Text {
+                Label {
+                  role: "caption"
                   width: parent.width; visible: text !== ""; text: entry.modelData.body
-                  font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; lineHeightMode: Text.FixedHeight; lineHeight: 17
-                  color: Colors.text_alt; wrapMode: Text.Wrap; textFormat: Text.PlainText
+                  lineHeightMode: Text.FixedHeight; lineHeight: 17
+                  wrapMode: Text.Wrap; textFormat: Text.PlainText
                 }
                 Item {
                   width: parent.width
@@ -529,11 +457,11 @@ PopupBase {
                         required property int index
                         readonly property var action: root.actionAt(entry.live.actions, index)
                         width: Math.min(implicitWidth, entries.width)
-                        height: 34; textSize: 12; filled: true; active: true; text: action ? (action.text || "Open") : "Open"
+                        textSize: Tokens.textCaption; active: true; text: action ? (action.text || "Open") : "Open"
                         onClicked: root.invokeEntryAction(entry.modelData, action, entry.live)
                       }
                     }
-                    PillButton { visible: !!entry.live && entry.live.hasInlineReply; height: 34; text: "Reply"; textSize: 12; filled: true; active: true; onClicked: root.openReply(entry.modelData) }
+                    PillButton { visible: !!entry.live && entry.live.hasInlineReply; text: "Reply"; textSize: Tokens.textCaption; active: true; onClicked: root.openReply(entry.modelData) }
                   }
                 }
                 Rectangle { width: parent.width; height: 1; visible: entry.index < groupCard.groupData.entries.length - 1; color: Colors.outline_variant }
@@ -548,7 +476,7 @@ PopupBase {
   bottomContent: Item {
     width: parent.width; height: 56
     Rectangle { width: parent.width; height: 1; color: Colors.outline_variant }
-    Text { anchors.left: parent.left; anchors.bottom: parent.bottom; anchors.bottomMargin: 12; text: historyModel.count + (historyModel.count === 1 ? " notification" : " notifications"); font.family: "JetBrainsMono Nerd Font"; font.pixelSize: 12; color: Colors.text_alt }
-    PillButton { anchors.right: parent.right; anchors.bottom: parent.bottom; width: 120; height: 34; filled: true; active: true; text: "Clear all"; visible: historyModel.count > 0; onClicked: root.clearAll() }
+    Label { role: "caption"; anchors.left: parent.left; anchors.bottom: parent.bottom; anchors.bottomMargin: 12; text: historyModel.count + (historyModel.count === 1 ? " notification" : " notifications") }
+    PillButton { anchors.right: parent.right; anchors.bottom: parent.bottom; width: 120; active: true; text: "Clear all"; visible: historyModel.count > 0; onClicked: root.clearAll() }
   }
 }

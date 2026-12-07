@@ -9,7 +9,6 @@ LauncherBase {
   id: root
 
   sockName: "kmdot-theme"
-  castStyle: true
   title: "Appearance"
   headerTitle: "Appearance"
   cardHeight: 520

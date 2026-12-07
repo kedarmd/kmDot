@@ -8,7 +8,6 @@ LauncherBase {
   id: root
 
   sockName: "kmdot-keybinds"
-  castStyle: true
   metaAsKeys: true
   title: "Keybinds"
   searchPlaceholder: "Search shortcuts…"

@@ -15,7 +15,7 @@ Rectangle {
     // selectors such as tabs, profiles, and display options.
     property string buttonStyle: "action"
     property string text: ""
-    property string fontFamily: "JetBrainsMono Nerd Font"
+    property string fontFamily: Tokens.fontUi
     property string glyph: ""
     property string iconName: ""
     property real glyphSize: 12
@@ -65,14 +65,14 @@ Rectangle {
             visible: root.glyph !== "" || root.iconName !== ""
             glyph: root.glyph
             iconName: root.iconName
-            font.family: "JetBrainsMono Nerd Font Propo"
+            font.family: Tokens.fontGlyph
             font.pixelSize: root.glyphSize
             font.weight: Font.Normal
             color: root.fg
             anchors.verticalCenter: parent.verticalCenter
         }
 
-        Text {
+        Label {
             visible: root.text !== ""
             text: root.text
             font.family: root.fontFamily
@@ -81,7 +81,6 @@ Rectangle {
             color: root.fg
             anchors.verticalCenter: parent.verticalCenter
         }
-
     }
 
     MouseArea {
@@ -99,7 +98,5 @@ Rectangle {
             duration: Tokens.motionFast
             easing.type: Tokens.motionEasing
         }
-
     }
-
 }

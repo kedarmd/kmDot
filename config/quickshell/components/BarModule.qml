@@ -88,7 +88,7 @@ Item {
         visible: !root.busy && (root.glyph !== "" || root.iconName !== "")
         glyph: root.glyph
         iconName: root.iconName
-        font.family: "JetBrainsMono Nerd Font Propo"
+        font.family: Tokens.fontGlyph
         font.pixelSize: root.iconSize
         color: root.busy ? Tokens.primary : (root.active ? root.on_color : root.iconForeground)
         opacity: root.dimmed ? 0.4 : 1.0
@@ -104,7 +104,7 @@ Item {
         }
       }
 
-      Text {
+      Label {
         id: textLabel
         anchors.verticalCenter: parent.verticalCenter
         // Font line boxes include unequal ascent/descent space. Center the
@@ -115,7 +115,6 @@ Item {
         FontMetrics { id: labelMetrics; font: textLabel.font }
         visible: !root.busy && root.text !== ""
         text: root.text
-        font.family: "JetBrainsMono Nerd Font"
         font.pixelSize: root.textSize
         font.weight: Font.Medium
         color: root.active ? root.on_color : root.foreground
@@ -142,11 +141,10 @@ Item {
         height: 18
         glyph: root.trailingGlyph
         iconName: root.trailingIconName
-        font.family: "JetBrainsMono Nerd Font Propo"
-        font.pixelSize: 16
+        font.family: Tokens.fontGlyph
+        font.pixelSize: Tokens.textSubtitle
         color: root.trailingColor
       }
-
     }
   }
 

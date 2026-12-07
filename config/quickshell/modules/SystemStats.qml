@@ -43,18 +43,17 @@ Item {
       R1Icon {
         anchors.verticalCenter: parent.verticalCenter
         iconName: "cpu"
-        font.family: "JetBrainsMono Nerd Font Propo"
-        font.pixelSize: 16
+        font.family: Tokens.fontGlyph
+        font.pixelSize: Tokens.textSubtitle
         color: SystemStatsState.cpuHot ? Colors.warning : Colors.text_alt
       }
 
-      Text {
+      Label {
         anchors.verticalCenter: parent.verticalCenter
         width: 30
         horizontalAlignment: Text.AlignRight
         text: SystemStatsState.cpuText
-        font.family: "JetBrainsMono Nerd Font"
-        font.pixelSize: 12
+        font.pixelSize: Tokens.textCaption
         font.weight: Font.Medium
         color: SystemStatsState.cpuHot ? Colors.warning : Colors.text_alt
       }
@@ -68,18 +67,17 @@ Item {
       R1Icon {
         anchors.verticalCenter: parent.verticalCenter
         iconName: "memory"
-        font.family: "JetBrainsMono Nerd Font Propo"
-        font.pixelSize: 16
+        font.family: Tokens.fontGlyph
+        font.pixelSize: Tokens.textSubtitle
         color: SystemStatsState.memHot ? Colors.warning : Colors.text_alt
       }
 
-      Text {
+      Label {
         anchors.verticalCenter: parent.verticalCenter
         width: 30
         horizontalAlignment: Text.AlignRight
         text: SystemStatsState.memText
-        font.family: "JetBrainsMono Nerd Font"
-        font.pixelSize: 12
+        font.pixelSize: Tokens.textCaption
         font.weight: Font.Medium
         color: SystemStatsState.memHot ? Colors.warning : Colors.text_alt
       }

@@ -97,6 +97,10 @@ PanelWindow {
     if (root.anchorX < 0 || !root.screen) root.pickScreen()
   }
 
+  Component.onCompleted: {
+    if (root.scope && root.scope.registerSurface) root.scope.registerSurface(root)
+  }
+
   function open() {
     if (root.scope && root.scope.closeAllExcept) root.scope.closeAllExcept(root)
     root.applyAnchor()
@@ -109,6 +113,16 @@ PanelWindow {
   function toggle() { if (root.opened) root.close(); else root.open() }
   function refreshItems() {}
   function openedChange() {}
+
+  // Hand off to a sub-popup: it appears at this popup's anchor/screen and
+  // returns here (via its returnPopup) on back/success.
+  function openChild(popup) {
+    if (!popup) return
+    root.close()
+    root.inheritAnchor(popup)
+    popup.returnPopup = root
+    popup.open()
+  }
 
   function inheritAnchor(popup) {
     if (!popup) return
@@ -257,8 +271,8 @@ PanelWindow {
         height: 24
         anchors { top: parent.top; right: parent.right; topMargin: 24; rightMargin: 24 }
         glyph: "\uf00d"
-        font.family: "JetBrainsMono Nerd Font Propo"
-        font.pixelSize: 16
+        font.family: Tokens.fontGlyph
+        font.pixelSize: Tokens.textSubtitle
         color: Colors.text_alt
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter

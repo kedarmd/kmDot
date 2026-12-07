@@ -19,6 +19,17 @@ Singleton {
   readonly property int notificationMotion: motionStandard
   readonly property int notificationDismissMotion: motionFast
 
+  // ---- typography (single design-system scale) ----
+  readonly property string fontUi: "JetBrainsMono Nerd Font"
+  // Proportional variant: glyph/icon text that must not be width-constrained.
+  readonly property string fontGlyph: "JetBrainsMono Nerd Font Propo"
+  readonly property int textCaption: 12
+  readonly property int textBody: 14
+  readonly property int textSubtitle: 16
+  readonly property int textHeading: 20
+  readonly property int textTitle: 24
+  readonly property int textDisplay: 40
+
   // Shared outline weight for major cards, panels, and popup surfaces.
   readonly property real surfaceBorderWidth: 1.5
 
