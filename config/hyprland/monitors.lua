@@ -15,6 +15,12 @@ if ok and type(overrides) == "table" and #overrides > 0 then
         return set
     end
 
+    -- Same built-in connector types as the display UI (displaystate.js).
+    local function isInternalOutput(name)
+        local n = name:lower()
+        return n:match('^edp') ~= nil or n:match('^lvds') ~= nil or n:match('^dsi') ~= nil
+    end
+
     -- The display UI persists external-only mode for the next login. If no
     -- enabled external output is physically connected, keep the laptop usable
     -- by enabling its panel for this session. The saved mode is left untouched,
@@ -24,7 +30,7 @@ if ok and type(overrides) == "table" and #overrides > 0 then
     local connected = connectedOutputs()
     for _, rule in ipairs(overrides) do
         if type(rule) == 'table' and type(rule.output) == 'string' then
-            if rule.output:match('^eDP%-') then
+            if isInternalOutput(rule.output) then
                 if rule.disabled == true then internalRule = rule end
             elseif rule.disabled ~= true and connected[rule.output] then
                 externalConnected = true

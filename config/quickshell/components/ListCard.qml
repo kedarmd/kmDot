@@ -61,6 +61,7 @@ Rectangle {
   }
   Item {
     id: trailingSlot
+    z: 1 // above the row MouseArea so trailing controls receive their own clicks
     width: childrenRect.width; height: parent.height
     anchors { right: parent.right; rightMargin: 16 }
   }
