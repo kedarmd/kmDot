@@ -10,7 +10,7 @@ Codex CLI (`@openai/codex`) installs from its official pinned npm package. OpenC
 
 ## Dictation
 
-Install Hex separately using its [official Linux instructions](https://github.com/anomalyco/hex/blob/dev/docs/linux.md#install-a-published-build). Hyprland binds **Alt+Space** to Hex dictation and **Super+H** to Hex’s History window. Hex handles recording feedback, models, and transcripts in its own app. Enable **Launch at login** in Hex if you want the shortcuts available when you sign in.
+Install Hex separately using its [official Linux instructions](https://github.com/anomalyco/hex/blob/dev/docs/linux.md#install-a-published-build). Hyprland binds **Alt+Space** to Hex dictation, **Super+H** to Hex’s History window, and starts `hex start` on login when installed (keep **Launch at login** off in Hex to avoid duplicate startup). Hex handles recording feedback, models, and transcripts in its own app.
 
 ## Screenshots
 
