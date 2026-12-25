@@ -18,6 +18,9 @@ return {
 				go = function()
 					return vim.fn.executable("gofmt") == 1 and { "gofmt" } or {}
 				end,
+				rust = function()
+					return vim.fn.executable("rustfmt") == 1 and { "rustfmt" } or {}
+				end,
 				-- markdown = { "prettier" },
 				lua = { "stylua" },
 			},

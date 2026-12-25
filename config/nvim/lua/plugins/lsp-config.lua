@@ -11,6 +11,11 @@ return {
 		-- 2. Set up blink.cmp capabilities
 		local capabilities = require("blink.cmp").get_lsp_capabilities()
 		local has_go = vim.fn.executable("go") == 1
+		local has_rust = vim.fn.executable("cargo") == 1
+		-- rustup installs a proxy shim at ~/.cargo/bin/rust-analyzer even when the
+		-- component is missing, so verify it actually runs before trusting it.
+		local has_rust_analyzer = vim.fn.executable("rust-analyzer") == 1
+			and vim.system({ "rust-analyzer", "--version" }, { text = true }):wait().code == 0
 
 		-- 3. Define servers using the Native 0.12 syntax
 		local servers = {
@@ -25,6 +30,19 @@ return {
 				filetypes = { "go", "gomod", "gowork", "gotmpl" },
 				capabilities = capabilities,
 				root_markers = { "go.work", "go.mod", ".git" },
+			},
+			rust_analyzer = {
+				cmd = { "rust-analyzer" },
+				filetypes = { "rust" },
+				capabilities = capabilities,
+				root_markers = { "Cargo.toml", "rust-project.json", ".git" },
+				settings = {
+					["rust-analyzer"] = {
+						check = {
+							command = vim.fn.executable("cargo-clippy") == 1 and "clippy" or "check",
+						},
+					},
+				},
 			},
 			lua_ls = {
 				cmd = { "lua-language-server" },
@@ -51,6 +69,11 @@ return {
 			table.insert(ensure_installed, "gopls")
 		else
 			servers.gopls = nil
+		end
+		if has_rust and not has_rust_analyzer then
+			table.insert(ensure_installed, "rust-analyzer")
+		elseif not has_rust and not has_rust_analyzer then
+			servers.rust_analyzer = nil
 		end
 		require("mason-tool-installer").setup({ ensure_installed = ensure_installed })
 
