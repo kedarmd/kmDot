@@ -44,6 +44,7 @@ Scope {
   property CalendarPopup calendarPopup: CalendarPopup { scope: shellRoot }
   property ServerModeDropdown serverModeDropdown: ServerModeDropdown { scope: shellRoot }
   property OpenCodeUsagePopup openCodeUsagePopup: OpenCodeUsagePopup { scope: shellRoot }
+  property SubscriptionQuotaPopup subscriptionQuotaPopup: SubscriptionQuotaPopup { scope: shellRoot }
   property BarMorePopup barMorePopup: BarMorePopup { scope: shellRoot }
   property DisplayPopup displayPopup: DisplayPopup { scope: shellRoot }
   property NotificationCenter notificationCenter: NotificationCenter { scope: shellRoot }
@@ -265,6 +266,9 @@ PanelWindow {
         BarIsland {
           visible: SystemStatsState.anyEnabled
           SystemStats { launcherRef: systemMonitorLauncher }
+        }
+        BarIsland {
+          SubscriptionQuota { popupRef: subscriptionQuotaPopup; active: subscriptionQuotaPopup.opened }
         }
         BarIsland {
           Network { popupRef: wifiDropdown; active: wifiDropdown.opened }
