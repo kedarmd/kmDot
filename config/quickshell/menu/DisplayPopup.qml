@@ -11,9 +11,6 @@ PopupBase {
   title: "Display"
   cardWidth: 424
   cardChrome: 48
-  cardRadius: 20
-  cardBorderWidth: 1
-  cardBorderColor: Colors.outline_variant
 
   readonly property var displays: DisplayState.displays
   readonly property var selectedDisplay: DisplayState.selectedDisplay

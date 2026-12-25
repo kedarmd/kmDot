@@ -81,7 +81,7 @@ LauncherBase {
         const columns = String(line).replace(/[\r\n]+$/, "").split("\t")
         if (columns.length < 2 || !columns[0]) return
         if (root.uninstallMode) {
-          root.pendingRows.push({ name: columns[0], label: columns[0], subtitle: "Installed · " + columns[1], version: columns[1], glyph: "\uf1b2" })
+          root.pendingRows.push({ name: columns[0], label: columns[0], subtitle: columns[1], version: columns[1], glyph: "\uf1b2" })
         } else {
           root.pendingRows.push({ name: columns[0], label: columns[0], subtitle: columns[1] + " · " + columns[2], version: columns[1], repo: columns[2], installed: columns[3] === "installed", glyph: "\uf1b2" })
         }
@@ -180,7 +180,7 @@ LauncherBase {
             width: packageRows.width
             height: 54
             radius: 10
-            color: root.selectedIndex === index ? Colors.primary_container : "transparent"
+            color: root.selectedIndex === index ? Colors.surface_high : "transparent"
             Column {
               anchors { left: parent.left; right: parent.right; verticalCenter: parent.verticalCenter; leftMargin: 12; rightMargin: 10 }
               spacing: 3
@@ -189,14 +189,14 @@ LauncherBase {
                 text: modelData.item.name
                 elide: Text.ElideRight
                 font.weight: Font.DemiBold
-                color: root.selectedIndex === index ? Colors.on_primary_container : Colors.text
+                color: Colors.text
               }
               Label {
                 width: parent.width
                 text: modelData.item.subtitle
                 elide: Text.ElideRight
                 font.pixelSize: Tokens.textCaption
-                color: root.selectedIndex === index ? Colors.on_primary_container : Colors.text_alt
+                color: Colors.text_alt
               }
             }
             MouseArea {

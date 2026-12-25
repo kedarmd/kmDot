@@ -12,32 +12,33 @@ LauncherBase {
   sockName: "kmdot-clipboard"
   title: "Clipboard"
   searchPlaceholder: "Search clipboard history…"
-  headerTitle: root.previewMode ? "Clipboard Preview" : "Clipboard"
+  headerTitle: "Clipboard"
   cardHeight: 520
-  primaryActionText: root.previewMode ? "Copy image" : "Copy"
-  closeOnActivate: false
-  footerHint: root.resultCount > 0 ? "↑↓ navigate · ↵ copy" : ""
-  footerActionText: root.previewMode || root.loading || root.pool.length === 0 ? "" : "Clear history"
+  cardWidth: 960
+  previewPaneWidth: 340
+  primaryActionText: "Copy"
+  footerHint: ""
+  footerActionText: root.loading || root.pool.length === 0 ? "" : "Clear history"
   footerActionVisible: false
   emptyText: root.pool.length === 0 ? "Copy text or an image to see it here." : "No matching entries"
   emptyIconName: "clipboard"
   loadingText: "Loading clipboard…"
-  listStatusText: root.previewMode || root.pool.length === 0 ? "" : "History expires after 24 hours"
-  listStatusActionText: ""
-  listStatusActionWidth: 160
-  detailMode: root.previewMode
-  searchEnabled: !root.previewMode
-  detailContent: imagePreview
-  countShown: false
-
-  property bool previewMode: false
-  property var previewItem: null
-
+  // Day groups only while browsing; a search result is ranked, not chronological.
+  sectionRole: root.query === "" ? "group" : ""
+  previewPane: preview
 
   function refreshItems() {
     root.loading = true
     root.pool = []
     listProc.exec(["sh", "-c", "$HOME/.config/kmdot/quickshell/scripts/clipboard-list.sh"])
+  }
+
+  function dayGroup(epoch) {
+    const now = new Date()
+    const startToday = new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime() / 1000
+    if (epoch >= startToday) return "Today"
+    if (epoch >= startToday - 86400) return "Yesterday"
+    return "Earlier"
   }
 
   function addLine(line) {
@@ -47,10 +48,8 @@ LauncherBase {
     if (parts.length < 4) return
 
     const hash = parts[0]
-    const type = parts[1]
     const epoch = parseInt(parts[2], 10) || 0
-    const isImage = type === "img"
-    const snippet = parts[3] || (isImage ? "Image" : "")
+    const isImage = parts[1] === "img"
     const preview = parts.length > 4 ? parts[4] : ""
     const body = parts.length > 5 ? parts[5] : ""
     const detail = parts.length > 6 ? parts[6] : ""
@@ -58,16 +57,14 @@ LauncherBase {
 
     root.pool = root.pool.concat([{
       hash: hash,
-      label: snippet || "(empty)",
-      subtitle: (isImage ? "Image" : "Text") + " · " + Format.relativeTimeLong(epoch),
-      body: body,
-      meta: isImage ? "Copy image" : "Copy",
-      glyph: isImage ? "" : "\uf0ea",
+      label: parts[3] || (isImage ? "Image" : "(empty)"),
+      subtitle: Format.relativeTimeLong(epoch),
+      group: root.dayGroup(epoch),
+      text: body,
+      glyph: isImage ? "\uf03e" : "\uf0ea",
       icon: isImage ? preview : "",
       imageSource: isImage ? imageSource : "",
-      previewSubtitle: isImage && detail
-        ? detail.replace(" · ", " · Copied " + Format.relativeTimeLong(epoch) + " · ")
-        : "PNG image · Copied " + Format.relativeTimeLong(epoch),
+      detail: detail,
       isImage: isImage
     }])
   }
@@ -92,30 +89,8 @@ LauncherBase {
   }
 
   onActivated: function(item) {
-    if (root.previewMode) {
-      root.copyItem(root.previewItem)
-      return
-    }
-    if (item.isImage) {
-      root.previewItem = item
-      root.previewMode = true
-      return
-    }
     root.copyItem(item)
     root.closeLauncher()
-  }
-
-  onDetailBackRequested: root.previewMode = false
-  onDetailAcceptRequested: {
-    root.copyItem(root.previewItem)
-    root.closeLauncher()
-  }
-
-  function onOpenedChange() {
-    if (!root.opened) {
-      root.previewMode = false
-      root.previewItem = null
-    }
   }
 
   onFooterActionClicked: {
@@ -123,75 +98,41 @@ LauncherBase {
   }
 
   Component {
-    id: imagePreview
+    id: preview
 
     Item {
-      Rectangle {
-        id: imageFrame
-        anchors { top: parent.top; left: parent.left; right: parent.right }
-        height: 256
-        radius: 16
-        color: Colors.base
+      readonly property var item: root.selectedItem
+      readonly property bool isLink: !!item && !item.isImage && /^https?:\/\/\S+$/.test(item.label.trim())
 
-        Rectangle {
-          anchors { top: parent.top; left: parent.left; right: parent.right; margins: 16 }
-          height: 18
-          radius: 9
-          color: Colors.surface_high
-        }
-
-        Image {
-          anchors.centerIn: parent
-          width: Math.min(560, parent.width - 48)
-          height: 196
-          source: root.previewItem ? root.previewItem.imageSource : ""
-          fillMode: Image.PreserveAspectFit
-          asynchronous: true
-        }
+      Image {
+        visible: !!parent.item && parent.item.isImage
+        anchors { top: parent.top; left: parent.left; right: parent.right; bottom: caption.top; bottomMargin: 12 }
+        source: parent.item && parent.item.isImage ? parent.item.imageSource : ""
+        fillMode: Image.PreserveAspectFit
+        asynchronous: true
       }
 
-      Label {
-        role: "subtitle"
-        anchors { top: imageFrame.bottom; left: parent.left; right: parent.right; topMargin: 14 }
-        text: root.previewItem ? root.previewItem.label : "Image"
-        font.family: CastCompat.Style.font.menuFamily
-
+      Text {
+        visible: !!parent.item && !parent.item.isImage
+        anchors { top: parent.top; left: parent.left; right: parent.right; bottom: caption.top; bottomMargin: 12 }
+        text: !parent.item ? "" : parent.item.text !== "" ? parent.item.text : parent.item.label
+        textFormat: Text.PlainText
+        wrapMode: Text.Wrap
         elide: Text.ElideRight
-      }
-
-      Label {
-        role: "caption"
-        anchors { top: imageFrame.bottom; left: parent.left; right: parent.right; topMargin: 40 }
-        text: root.previewItem ? root.previewItem.previewSubtitle : "PNG image"
         font.family: CastCompat.Style.font.menuFamily
-
-        elide: Text.ElideRight
+        font.pixelSize: 13
+        color: parent.isLink ? Colors.primary : Colors.text
       }
 
-      Rectangle {
-        width: 124
-        height: 34
-        radius: 8
-        anchors { right: parent.right; bottom: parent.bottom; bottomMargin: 8 }
-        color: Colors.primary
-
-        Label {
-          anchors.centerIn: parent
-          text: "Copy image"
-          font.family: CastCompat.Style.font.menuFamily
-          font.pixelSize: Tokens.textCaption
-          font.weight: Font.DemiBold
-          color: Colors.on_primary
-        }
-
-        MouseArea {
-          anchors.fill: parent
-          cursorShape: Qt.PointingHandCursor
-          onClicked: {
-            root.copyItem(root.previewItem)
-            root.closeLauncher()
-          }
-        }
+      Text {
+        id: caption
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+        text: !parent.item ? "" : parent.item.isImage && parent.item.detail !== ""
+          ? parent.item.detail : parent.item.isImage ? "Image" : parent.isLink ? "Link" : "Text"
+        font.family: CastCompat.Style.font.menuFamily
+        font.pixelSize: 12
+        color: Colors.text_alt
+        elide: Text.ElideRight
       }
     }
   }

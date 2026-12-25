@@ -14,20 +14,17 @@ RadioDropdown {
 
   radioEnabled: Wifi.enabled
   toggleEnabled: true
-  statusTitle: !radioEnabled ? "Wi-Fi is off" : loading ? "Looking for networks" : "Wi-Fi is on"
-  statusSubtitle: !radioEnabled ? "Turn on to see available networks"
-    : loading ? "This can take a few seconds"
-    : Wifi.connectedSsid ? "Connected to " + Wifi.connectedSsid : "Not connected"
-  sectionLabel: "YOUR NETWORKS"
   model: networks
   rowDelegate: networkDelegate
-  emptyText: Wifi.scanning ? "Refreshing available networks..." : "No available networks"
+  emptyText: Wifi.scanning ? "Scanning…" : "No networks found"
   loading: Wifi.scanning && networks.length === 0
-  loadingText: "Scanning nearby networks…"
   offlineIcon: "wifi-off"
-  offlineText: "Saved networks will be here when you reconnect."
+  offlineTitle: "Wi-Fi is off"
+  refreshBusy: Wifi.scanning
+  addEnabled: !Wifi.scanning
   errorText: Wifi.errorText
   onToggleRequested: Wifi.toggleRadio()
+  onAddRequested: root.openAddPopup({})
 
   headerIcon: WifiIcon { radioEnabled: root.radioEnabled; connected: Wifi.connectedSsid !== ""; font.pixelSize: Tokens.textTitle }
 
@@ -77,8 +74,8 @@ RadioDropdown {
       required property var modelData
       readonly property bool isBusy: root.busySsid === modelData.ssid
       title: modelData.ssid
-      subtitle: isBusy ? (Wifi.busyAction === "disconnect" ? "Disconnecting..." : "Connecting...")
-        : modelData.active ? "Connected · Secured" : modelData.open ? "Open network" : modelData.saved ? "Saved" : "Secured"
+      subtitle: isBusy ? (Wifi.busyAction === "disconnect" ? "Disconnecting…" : "Connecting…")
+        : modelData.open ? "Open" : modelData.saved ? "Saved" : "Secured"
       highlighted: modelData.active
       busy: isBusy
       checked: modelData.active
@@ -87,32 +84,11 @@ RadioDropdown {
       leading: WifiIcon {
         radioEnabled: root.radioEnabled
         connected: modelData.active
+        signal: modelData.signal > 0 ? modelData.signal : -1
         color: modelData.active || isBusy ? Tokens.on_primary_container : Tokens.on_surface_variant
         anchors.centerIn: parent
       }
     }
   }
 
-  bottomContent: Row {
-    width: parent.width
-    spacing: 10
-    visible: root.radioEnabled
-    PillButton {
-      width: (parent.width - parent.spacing) / 2
-      filled: true
-      iconName: "refresh"
-      text: Wifi.scanning ? "Scanning…" : "Refresh networks"
-      enabled: !Wifi.scanning
-      onClicked: Wifi.scan()
-    }
-    PillButton {
-      width: (parent.width - parent.spacing) / 2
-      filled: true
-      active: true
-      glyph: "\uf067"
-      text: "Join network"
-      enabled: root.radioEnabled && !Wifi.scanning
-      onClicked: root.openAddPopup({})
-    }
-  }
 }

@@ -6,10 +6,8 @@ import "../modules"
 PopupBase {
   id: root
   sockName: "kmdot-bar-more"
-  cardWidth: 320
-  cardRadius: 20
-  cardBorderWidth: 1
-  cardBorderColor: Colors.outline_variant
+  title: "Extras"
+  cardWidth: 360
   focusItem: displayAction
 
   function showPanel(panel) {
@@ -25,51 +23,71 @@ PopupBase {
     Bluetooth { id: bluetooth; popupRef: root.scope.bluetoothDropdown }
   }
 
-  Label {
-    role: "subtitle"
-    text: "More controls"
-  }
   Column {
     width: parent.width
-    spacing: 6
-    PillButton {
-      id: displayAction
-      width: parent.width
-      implicitHeight: 40
-      iconName: "display"
-      text: "Display"
-      onClicked: root.showPanel(root.scope.displayPopup)
+    spacing: 16
+
+    PopupHeader {
+      title: "Extras"
+      icon: R1Icon { glyph: "\uf141"; font.pixelSize: Tokens.textTitle; color: Colors.primary }
     }
-    PillButton {
+
+    Column {
       width: parent.width
-      implicitHeight: 40
-      iconName: bluetooth.iconName
-      text: "Bluetooth · " + (bluetooth.connectedCount > 0 ? bluetooth.connectedCount + " connected" : bluetooth.btEnabled ? "On" : "Off")
-      onClicked: root.showPanel(root.scope.bluetoothDropdown)
-    }
-    Rectangle { width: parent.width; height: 1; color: Colors.divider }
-    PillButton {
-      width: parent.width
-      implicitHeight: 40
-      iconName: attention.attentionOn ? "eye" : "eye-off"
-      text: "Attention mode · " + (attention.attentionOn ? "On" : "Off")
-      active: attention.attentionOn
-      onClicked: attention.toggleMode()
-    }
-    PillButton {
-      width: parent.width
-      implicitHeight: 40
-      glyph: "\uf233"
-      text: "Server mode · " + (server.on ? "On" : "Off")
-      active: server.on
-      onClicked: root.showPanel(root.scope.serverModeDropdown)
-    }
-    PillButton {
-      width: parent.width
-      implicitHeight: 40
-      glyph: "\uf121"
-      text: "AI agent usage"
-      onClicked: root.showPanel(root.scope.openCodeUsagePopup)
+      spacing: 8
+
+      Grid {
+        width: parent.width
+        columns: 2
+        spacing: 8
+        readonly property real tileWidth: (width - spacing) / 2
+
+        PillButton {
+          id: displayAction
+          width: parent.tileWidth
+          implicitHeight: 48
+          filled: true
+          iconName: "display"
+          text: "Display"
+          onClicked: root.showPanel(root.scope.displayPopup)
+        }
+        PillButton {
+          width: parent.tileWidth
+          implicitHeight: 48
+          filled: true
+          iconName: bluetooth.iconName
+          text: "Bluetooth"
+          active: bluetooth.btEnabled
+          onClicked: root.showPanel(root.scope.bluetoothDropdown)
+        }
+        PillButton {
+          width: parent.tileWidth
+          implicitHeight: 48
+          filled: true
+          iconName: attention.attentionOn ? "eye" : "eye-off"
+          text: "Attention"
+          active: attention.attentionOn
+          onClicked: attention.toggleMode()
+        }
+        PillButton {
+          width: parent.tileWidth
+          implicitHeight: 48
+          filled: true
+          glyph: "\uf233"
+          text: "Server"
+          active: server.on
+          onClicked: root.showPanel(root.scope.serverModeDropdown)
+        }
+      }
+
+      PillButton {
+        width: parent.width
+        implicitHeight: 48
+        filled: true
+        glyph: "\uf121"
+        text: "AI usage"
+        onClicked: root.showPanel(root.scope.openCodeUsagePopup)
+      }
     }
   }
 }

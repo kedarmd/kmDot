@@ -266,7 +266,7 @@ LauncherBase {
             width: (parent.width - parent.spacing) * 0.72
             height: parent.height
             radius: 14
-            color: Colors.surface_high
+            color: Colors.surface
             border.width: 1
             border.color: Colors.outline_variant
 
@@ -431,7 +431,7 @@ LauncherBase {
             width: parent.width - cpuCard.width - parent.spacing
             height: parent.height
             radius: 14
-            color: Colors.surface_high
+            color: Colors.surface
             border.width: 1
             border.color: Colors.outline_variant
 
@@ -543,7 +543,7 @@ LauncherBase {
           width: parent.width
           height: Math.max(148, dashboard.height - summaryRow.height - dashboardColumn.spacing)
           radius: 14
-          color: Colors.surface_high
+          color: Colors.surface
           border.width: 1
           border.color: Colors.outline_variant
 
@@ -639,7 +639,7 @@ LauncherBase {
                   anchors { fill: parent; topMargin: 1; bottomMargin: 1 }
                   visible: root.filterMode && root.processSelectionActive && selected
                   radius: 8
-                  color: Colors.primary_container
+                  color: Colors.surface_high
                 }
                 TapHandler {
                   enabled: root.filterMode
@@ -659,7 +659,7 @@ LauncherBase {
                     text: process ? process.name : ""
                     elide: Text.ElideRight
                     font.pixelSize: Tokens.textCaption
-                    color: root.processSelectionActive && selected ? Colors.on_primary_container : Colors.text
+                    color: Colors.text
                   }
                   Rectangle {
                     width: Math.max(40, parent.width - 235)
@@ -682,7 +682,7 @@ LauncherBase {
                     text: process ? process.cpu.toFixed(1) + "%" : ""
                     horizontalAlignment: Text.AlignRight
                     font.pixelSize: Tokens.textCaption
-                    color: root.processSelectionActive && selected ? Colors.on_primary_container : Colors.text_alt
+                    color: Colors.text_alt
                   }
                   Label {
                     width: 38
@@ -690,7 +690,7 @@ LauncherBase {
                     text: process ? process.mem.toFixed(1) + "%" : ""
                     horizontalAlignment: Text.AlignRight
                     font.pixelSize: Tokens.textCaption
-                    color: root.processSelectionActive && selected ? Colors.on_primary_container : Colors.text_alt
+                    color: Colors.text_alt
                   }
                 }
               }

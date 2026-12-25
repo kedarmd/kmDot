@@ -16,19 +16,20 @@ RadioDropdown {
 
   radioEnabled: BluetoothStore.enabled
   toggleEnabled: !!adapter
-  statusTitle: radioEnabled ? "Bluetooth is on" : "Bluetooth is off"
-  statusSubtitle: radioEnabled ? "Visible while this panel is open" : "Nearby devices are unavailable"
-  sectionLabel: "YOUR DEVICES"
   model: devices
   rowDelegate: deviceDelegate
-  emptyText: !adapter ? "No Bluetooth adapter" : BluetoothStore.discovering ? "Scanning for devices..." : "No devices found"
+  emptyText: !adapter ? "No Bluetooth adapter" : BluetoothStore.discovering ? "Scanning…" : "No devices found"
   loading: BluetoothStore.discovering && devices.length === 0
-  loadingText: "Scanning for devices…"
   offlineIcon: "bluetooth-off"
-  offlineText: "Nearby devices are unavailable."
+  offlineTitle: "Bluetooth is off"
+  addEnabled: !!adapter
   errorText: BluetoothStore.errorText
   listMaxHeight: 240
   onToggleRequested: BluetoothStore.setEnabled(!radioEnabled)
+  onAddRequested: {
+    const popup = root.scope ? root.scope.bluetoothAddPopup : null
+    root.openChild(popup)
+  }
 
   headerIcon: R1Icon {
     iconName: !root.radioEnabled ? "bluetooth-off" : root.connectedDevices.length > 0 ? "bluetooth-connected" : "bluetooth-on"
@@ -43,11 +44,11 @@ RadioDropdown {
       return "Connecting…"
     }
     if (device.connected) {
-      return "Connected" + (device.batteryAvailable && device.battery >= 0 ? " · Battery " + device.battery + "%" : "")
+      return device.batteryAvailable && device.battery >= 0 ? device.battery + "%" : ""
     }
-    if (device.paired) return "Paired · Not connected"
+    if (device.paired) return "Paired"
     if (device.pairing) return "Pairing…"
-    return "Available to pair"
+    return ""
   }
 
   function refreshItems() {
@@ -76,7 +77,6 @@ RadioDropdown {
       readonly property bool isBusy: root.busyPath === modelData.path
       title: modelData.name
       subtitle: root.deviceSubtitle(modelData)
-      subtitleColor: modelData.connected ? Colors.success : Tokens.on_surface_variant
       highlighted: modelData.connected
       busy: isBusy
       checked: modelData.connected
@@ -90,15 +90,4 @@ RadioDropdown {
     }
   }
 
-  bottomContent: PillButton {
-    width: parent.width
-    filled: true
-    glyph: "\uf067"
-    text: "Pair new device"
-    enabled: root.radioEnabled
-    onClicked: {
-      const popup = root.scope ? root.scope.bluetoothAddPopup : null
-      root.openChild(popup)
-    }
-  }
 }

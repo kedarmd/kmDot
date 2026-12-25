@@ -214,7 +214,7 @@ Item {
       height: Math.min(520, parent.height - 32)
       anchors.centerIn: parent
       radius: 20
-      color: Colors.surface_high
+      color: Colors.surface
       border.width: 1
       border.color: Colors.outline_variant
       opacity: root.opened ? 1 : 0
@@ -339,7 +339,7 @@ Item {
             width: grid.cellWidth - 10
             height: 154
             radius: 12
-            color: root.selectedIndex === index ? Colors.primary_container : "transparent"
+            color: root.selectedIndex === index ? Colors.surface_high : "transparent"
             border.width: 1
             border.color: root.selectedIndex === index ? Colors.primary : Colors.outline_variant
 
@@ -408,7 +408,7 @@ Item {
               elide: Text.ElideRight
               font.family: root.uiFont
               font.weight: root.selectedIndex === index ? Font.Bold : Font.Normal
-              color: root.selectedIndex === index ? Colors.on_primary_container : Colors.text_alt
+              color: Colors.text_alt
             }
 
             Label {
@@ -417,7 +417,7 @@ Item {
               elide: Text.ElideRight
               font.family: root.uiFont
               font.pixelSize: Tokens.textCaption
-              color: root.selectedIndex === index ? Colors.on_primary_container : Colors.text_alt
+              color: Colors.text_alt
             }
 
             MouseArea {

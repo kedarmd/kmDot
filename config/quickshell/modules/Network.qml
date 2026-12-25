@@ -34,8 +34,18 @@ BarModule {
   readonly property bool disabled: !Networking.wifiHardwareEnabled || !Networking.wifiEnabled
   readonly property bool connected: !!net || wiredConnected()
 
+  readonly property int signalPercent: {
+    if (!net) return -1
+    if (typeof net.signalStrength === "number" && net.signalStrength > 0)
+      return Math.round(net.signalStrength <= 1 ? net.signalStrength * 100 : net.signalStrength)
+    for (const n of Wifi.networks) {
+      if (n.active && n.signal > 0) return n.signal
+    }
+    return -1
+  }
+
   tooltipText: connected
-    ? ("Connected to: " + (net ? net.name : "Wired Connection"))
+    ? ("Connected to: " + (net ? net.name + (signalPercent > 0 ? " (" + signalPercent + "%)" : "") : "Wired Connection"))
     : (disabled ? "Wi-Fi disabled" : "Wi-Fi on · Not connected")
 
   glyph: ""
@@ -45,7 +55,9 @@ BarModule {
     if (wiredConnected()) return "ethernet"
     if (disabled) return "wifi-off"
     if (net) {
-      // Connection detail lives in the tooltip; keep the bar glyph stable.
+      if (signalPercent >= 70) return "wifi-connected-high"
+      if (signalPercent >= 40) return "wifi-connected-medium"
+      if (signalPercent >= 0) return "wifi-connected-low"
       return "wifi"
     }
     return "wifi-on"

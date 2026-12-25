@@ -28,9 +28,44 @@ PopupBase {
     objects: root.sinks.concat(root.sources)
   }
 
-  // Two device sections share one card. Extra hardware devices scroll inside
-  // their short lists so the primary controls stay visible.
+  // The default output / input stay on top; every other device sits behind a
+  // per-group expander (collapsed by default) and scrolls inside a short list.
   readonly property int listMaxHeight: 176
+  property bool outputsOpen: false
+  property bool inputsOpen: false
+  readonly property var defaultSink: Pipewire.defaultAudioSink
+  readonly property bool hasDefaultSink: !!root.defaultSink && root.sinks.some(n => String(n.id) === String(root.defaultSink.id))
+  readonly property bool hasDefaultSource: !!root.source && root.sources.some(n => String(n.id) === String(root.source.id))
+  readonly property int otherOutputs: Math.max(0, root.sinks.length - (root.hasDefaultSink ? 1 : 0)) + root.availableBluetoothAudioDevices.length
+  readonly property int otherInputs: Math.max(0, root.sources.length - (root.hasDefaultSource ? 1 : 0)) + root.availableBluetoothAudioDevices.length
+
+  component Expander: Item {
+    id: exp
+    property string text: ""
+    property bool expanded: false
+    signal toggled()
+    width: parent ? parent.width : 0
+    height: 28
+    activeFocusOnTab: true
+    Keys.onReturnPressed: exp.toggled()
+    Keys.onEnterPressed: exp.toggled()
+    Keys.onSpacePressed: exp.toggled()
+    Rectangle {
+      anchors.fill: parent
+      radius: 8
+      color: expMouse.containsMouse ? Colors.surface_alt : "transparent"
+      border.width: exp.activeFocus ? 2 : 0
+      border.color: Colors.focus
+    }
+    Label { anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter } role: "caption"; text: exp.text }
+    R1Icon {
+      anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+      glyph: exp.expanded ? "\uf077" : "\uf078"
+      font.pixelSize: Tokens.textCaption
+      color: Tokens.on_surface_variant
+    }
+    MouseArea { id: expMouse; anchors.fill: parent; hoverEnabled: true; cursorShape: Qt.PointingHandCursor; onClicked: exp.toggled() }
+  }
 
   // Classify capture nodes off base PwNodeType bits (Audio=1 Video=2 Stream=4 Source=8 Sink=16)
   // so app streams, V4L2 camera, and loopback monitor sources are excluded.
@@ -170,86 +205,116 @@ PopupBase {
     Rectangle {
       visible: nowPlaying.player !== null
       width: parent.width
-      height: 176
-      radius: 16
+      height: nowPlaying.implicitHeight + 24
+      radius: 12
       color: Colors.surface_alt
-      NowPlaying { id: nowPlaying; active: root.opened; anchors { left: parent.left; right: parent.right; top: parent.top; margins: 16 } }
+      NowPlaying { id: nowPlaying; active: root.opened; anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12 } }
     }
 
-    Label { role: "section"; text: "OUTPUT DEVICES" }
+    // ---- Output ----
+    Column {
+      width: parent.width
+      spacing: 8
 
-    ScrollList {
-      maxHeight: root.listMaxHeight
-      minHeight: 24
-      spacing: 16
-      Label {
-        visible: root.sinks.length === 0
-        width: parent.width
-        horizontalAlignment: Text.AlignHCenter
-        role: "hint"
-        text: root.sinkListRecovering ? "Switching output device…" : "No output devices"
-      }
-      Repeater {
-        model: root.sinks
-        delegate: AudioDeviceControl { isInput: false }
-      }
-    }
+      Label { role: "section"; text: "OUTPUT" }
 
-    Repeater {
-      model: root.availableBluetoothAudioDevices
-      delegate: Item {
-        required property var modelData
-        width: parent.width
-        height: 24
-        Label { anchors.left: parent.left; width: parent.width - 80; role: "subtitle"; text: modelData.name; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter }
-        Label { anchors.right: parent.right; width: 80; role: "caption"; text: "Connect"; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
-        MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: BluetoothStore.activate(modelData) }
+      ScrollList {
+        maxHeight: root.listMaxHeight
+        minHeight: 24
+        spacing: 8
+        Label {
+          visible: root.sinks.length === 0
+          width: parent.width
+          horizontalAlignment: Text.AlignHCenter
+          role: "hint"
+          text: root.sinkListRecovering ? "Switching output device…" : "No output devices"
+        }
+        Repeater {
+          model: root.sinks
+          delegate: AudioDeviceControl {
+            isInput: false
+            visible: shownActive || root.outputsOpen || !root.hasDefaultSink
+          }
+        }
+        Repeater {
+          model: root.outputsOpen ? root.availableBluetoothAudioDevices : []
+          delegate: Item {
+            required property var modelData
+            width: parent.width
+            height: 28
+            Label { anchors.left: parent.left; width: parent.width - 80; role: "subtitle"; text: modelData.name; color: Colors.text_alt; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter; height: parent.height }
+            Label { anchors.right: parent.right; width: 80; height: parent.height; role: "caption"; text: "Connect"; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: BluetoothStore.activate(modelData) }
+          }
+        }
+      }
+
+      Expander {
+        visible: root.otherOutputs > 0
+        text: root.outputsOpen ? "Fewer outputs" : root.otherOutputs + " more"
+        expanded: root.outputsOpen
+        onToggled: root.outputsOpen = !root.outputsOpen
       }
     }
 
     Rectangle { width: parent.width; height: 1; color: Tokens.divider }
 
-    Item {
+    // ---- Input (live meter stays with the active microphone) ----
+    Column {
       width: parent.width
-      height: inputLabel.implicitHeight
-      Label { id: inputLabel; role: "section"; text: "INPUT DEVICES" }
-      Rectangle {
-        width: 152; height: 4; radius: 2
-        anchors { right: parent.right; verticalCenter: parent.verticalCenter }
-        color: Tokens.outlineVariant
+      spacing: 8
+
+      Item {
+        width: parent.width
+        height: inputLabel.implicitHeight
+        Label { id: inputLabel; role: "section"; text: "INPUT" }
         Rectangle {
-          width: parent.width * root.micLevel; height: parent.height; radius: parent.radius; color: Colors.success
-          Behavior on width { NumberAnimation { duration: Tokens.meterMotion; easing.type: Easing.Linear } }
+          width: 152; height: 4; radius: 2
+          anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+          color: Tokens.outlineVariant
+          Rectangle {
+            width: parent.width * root.micLevel; height: parent.height; radius: parent.radius; color: Colors.success
+            Behavior on width { NumberAnimation { duration: Tokens.meterMotion; easing.type: Easing.Linear } }
+          }
         }
       }
-    }
 
-    ScrollList {
-      maxHeight: root.listMaxHeight
-      minHeight: 24
-      spacing: 16
-      Label {
-        visible: root.sources.length === 0
-        width: parent.width
-        horizontalAlignment: Text.AlignHCenter
-        role: "hint"
-        text: root.sourceListRecovering ? "Switching input device…" : "No input devices"
+      ScrollList {
+        maxHeight: root.listMaxHeight
+        minHeight: 24
+        spacing: 8
+        Label {
+          visible: root.sources.length === 0
+          width: parent.width
+          horizontalAlignment: Text.AlignHCenter
+          role: "hint"
+          text: root.sourceListRecovering ? "Switching input device…" : "No input devices"
+        }
+        Repeater {
+          model: root.sources
+          delegate: AudioDeviceControl {
+            isInput: true
+            visible: shownActive || root.inputsOpen || !root.hasDefaultSource
+          }
+        }
+        Repeater {
+          model: root.inputsOpen ? root.availableBluetoothAudioDevices : []
+          delegate: Item {
+            required property var modelData
+            width: parent.width
+            height: 28
+            Label { anchors.left: parent.left; width: parent.width - 80; height: parent.height; role: "subtitle"; text: modelData.name + " microphone"; color: Colors.text_alt; elide: Text.ElideRight; verticalAlignment: Text.AlignVCenter }
+            Label { anchors.right: parent.right; width: 80; height: parent.height; role: "caption"; text: "Connect"; horizontalAlignment: Text.AlignRight; verticalAlignment: Text.AlignVCenter }
+            MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: BluetoothStore.activate(modelData) }
+          }
+        }
       }
-      Repeater {
-        model: root.sources
-        delegate: AudioDeviceControl { isInput: true }
-      }
-    }
 
-    Repeater {
-      model: root.availableBluetoothAudioDevices
-      delegate: ListCard {
-        required property var modelData
-        title: modelData.name + " microphone"
-        subtitle: "Not connected"
-        glyph: "\uf130"
-        trailing: R1Icon { glyph: "\uf105"; color: Colors.text_alt; anchors.verticalCenter: parent.verticalCenter }
-        onClicked: BluetoothStore.activate(modelData)
+      Expander {
+        visible: root.otherInputs > 0
+        text: root.inputsOpen ? "Fewer inputs" : root.otherInputs + " more"
+        expanded: root.inputsOpen
+        onToggled: root.inputsOpen = !root.inputsOpen
       }
     }
   }

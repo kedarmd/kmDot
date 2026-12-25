@@ -8,7 +8,7 @@ PopupBase {
   id: root
   title: "Confirm"
   cardWidth: 424
-  cardMinHeight: 220
+  cardMinHeight: 0
   cardRadius: 20
   cardBorderWidth: 1
   cardBorderColor: Colors.outline_variant
@@ -158,12 +158,11 @@ PopupBase {
 
   bottomContent: Item {
     width: parent.width
-    height: 51 + (root.showKeyboardHints ? 30 : 0)
-    Rectangle { anchors { top: parent.top; left: parent.left; right: parent.right } height: 1; color: Colors.divider }
+    height: 34 + (root.showKeyboardHints ? 28 : 0)
     Row {
       id: actionButtons
       objectName: "confirmationActions"
-      anchors { top: parent.top; right: parent.right; topMargin: 17 }
+      anchors { top: parent.top; right: parent.right }
       spacing: 8
       PillButton {
         objectName: "confirmationCancel"

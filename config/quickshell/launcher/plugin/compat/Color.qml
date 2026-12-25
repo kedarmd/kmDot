@@ -10,9 +10,9 @@ Singleton {
   property bool loaded: false
   property string lastError: ""
   property bool unavailable: false
-  property var palette: ({ surface_high: "#16161e", text: "#c0caf5", primary: "#7aa2f7", primary_container: "#40292e42", on_primary_container: "#c0caf5", outline_variant: "#292e42" })
+  property var palette: ({ surface: "#1a1b26", surface_high: "#343a55", text: "#c0caf5", primary: "#7aa2f7", primary_container: "#343a55", on_primary_container: "#c0caf5", outline_variant: "#3b4261" })
   readonly property string themePath: Quickshell.env("KMDOT_LAUNCHER_THEME_FILE") || (Quickshell.env("XDG_CONFIG_HOME") || Quickshell.env("HOME") + "/.config") + "/kmdot/quickshell/Colors.qml"
-  readonly property var menu: ({ background: palette.surface_high, text: palette.text, selectedText: palette.on_primary_container, selectedBackground: palette.primary_container, border: palette.outline_variant })
+  readonly property var menu: ({ background: palette.surface || palette.surface_high, text: palette.text, selectedText: palette.text, selectedBackground: palette.surface_high, border: palette.outline_variant })
   function refresh() { paletteFile.reload() }
   // kmDot sync can remove this directory and recreate it later. A watcher on
   // the old directory cannot see its replacement; retry only while unavailable.

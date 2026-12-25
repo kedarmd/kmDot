@@ -238,7 +238,7 @@ PanelWindow {
         width: popupColumn.width
         height: cardBody.implicitHeight + 32
         radius: 20
-        color: Colors.surface_high
+        color: Colors.surface
         border.width: 1
         border.color: modelData.urgency === 2 ? Colors.error : Colors.outline_variant
         enabled: root.opened && index >= 0

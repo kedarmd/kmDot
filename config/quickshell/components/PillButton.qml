@@ -51,9 +51,10 @@ Rectangle {
     radius: root.buttonStyle === "pill" ? height / 2 : 8
     opacity: root.enabled ? 1 : 0.38
     // Hover/keyboard emphasis uses the theme focus outline, without inventing a tint.
-    color: !root.enabled ? (root.outlined ? "transparent" : root.inactiveFillColor) : root.outlined ? (root.hovering ? Colors.surface_alt : "transparent") : root.active ? root.fillColor : root.filled ? root.inactiveFillColor : root.hovering ? Colors.surface_alt : "transparent"
-    border.width: root.keyboardSelected || root.activeFocus || root.hovering ? 2 : root.outlined ? 1 : 0
-    border.color: root.keyboardSelected || root.activeFocus || root.hovering ? Colors.focus : Colors.outline_variant
+    // Hover is a quiet tonal lift; only keyboard focus draws a ring.
+    color: !root.enabled ? (root.outlined ? "transparent" : root.inactiveFillColor) : root.active ? root.fillColor : root.filled ? (root.hovering ? Colors.surface_high : root.inactiveFillColor) : root.hovering ? Colors.surface_alt : "transparent"
+    border.width: root.keyboardSelected || root.activeFocus ? 2 : root.outlined ? 1 : 0
+    border.color: root.keyboardSelected || root.activeFocus ? Colors.focus : Colors.outline_variant
 
     Row {
         id: row

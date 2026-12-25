@@ -20,8 +20,8 @@ Rectangle {
   readonly property color fg: root.highlighted || root.busy ? Tokens.on_primary_container : Tokens.on_surface
 
   width: parent ? parent.width : 0
-  height: 72
-  radius: 16
+  height: root.subtitle !== "" ? 64 : 52
+  radius: 12
   opacity: root.enabled ? 1 : 0.55
   color: root.highlighted || root.busy ? Tokens.primaryContainer : Colors.device_inactive
   border.width: root.highlighted || root.busy ? 0 : 1
@@ -29,8 +29,8 @@ Rectangle {
 
   Row {
     anchors.fill: parent
-    anchors.margins: 16
-    spacing: 16
+    anchors.margins: 14
+    spacing: 14
     Item {
       id: leadingSlot
       width: 24; height: parent.height
@@ -46,6 +46,7 @@ Rectangle {
       anchors.verticalCenter: parent.verticalCenter
       Label { width: parent.width; text: root.title; color: root.fg; elide: Text.ElideRight; font.weight: Font.DemiBold }
       Label {
+        visible: root.subtitle !== ""
         width: parent.width; text: root.subtitle; role: "caption"
         color: root.highlighted || root.busy ? Tokens.on_primary_container : root.subtitleColor
         elide: Text.ElideRight

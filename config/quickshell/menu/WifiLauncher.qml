@@ -38,8 +38,12 @@ LauncherBase {
           : [])
     : []
 
-  function networkGlyph(active) {
-    return NerdIcons.glyph(!Wifi.enabled ? "wifi-off" : "wifi")
+  function networkGlyph(signal) {
+    if (!Wifi.enabled) return NerdIcons.glyph("wifi-off")
+    if (signal >= 70) return NerdIcons.glyph("wifi-connected-high")
+    if (signal >= 40) return NerdIcons.glyph("wifi-connected-medium")
+    if (signal > 0) return NerdIcons.glyph("wifi-connected-low")
+    return NerdIcons.glyph("wifi")
   }
 
   function refreshItems() {
@@ -66,7 +70,7 @@ LauncherBase {
         label: n.ssid,
         subtitle: descriptor,
         meta: n.active ? "Disconnect" : "Connect",
-        glyph: root.networkGlyph(!!n.active),
+        glyph: root.networkGlyph(n.signal),
         ssid: n.ssid,
         active: !!n.active,
         saved: !!(n.saved || Wifi.isSaved(n.ssid)),

@@ -9,9 +9,6 @@ PopupBase {
   id: root
   sockName: "kmdot-opencode-usage"
   cardWidth: 424
-  cardRadius: 20
-  cardBorderWidth: 1
-  cardBorderColor: Colors.outline_variant
   cardMinHeight: 576
   tabNavigation: true
 

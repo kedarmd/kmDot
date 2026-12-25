@@ -42,9 +42,9 @@ PanelWindow {
   property string title: "Connections"
   property real cardWidth: 424
   // Opt-in chrome lets individual popups migrate without restyling siblings.
-  property real cardRadius: 32
-  property real cardBorderWidth: Tokens.surfaceBorderWidth
-  property color cardBorderColor: Colors.border
+  property real cardRadius: 20
+  property real cardBorderWidth: 1
+  property color cardBorderColor: Colors.outline_variant
   property bool closeButtonVisible: true
   property bool dimBackground: false
   property bool centerCard: false
@@ -216,7 +216,7 @@ PanelWindow {
         ? Math.min(Math.max(body.implicitHeight + footerSlot.height + (footerSlot.children.length > 0 ? 16 : 0) + root.cardChrome, root.cardMinHeight), root.cardMaxHeight)
         : Math.max(body.implicitHeight + footerSlot.height + (footerSlot.children.length > 0 ? 16 : 0) + root.cardChrome, root.cardMinHeight))
       radius: root.cardRadius
-      color: Colors.surface_high
+      color: Colors.surface
       border.width: root.cardBorderWidth
       border.color: root.cardBorderColor
       opacity: root.opened ? 1 : 0

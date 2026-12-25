@@ -40,7 +40,7 @@ PanelWindow {
 
   readonly property var look: ({
     background: Commons.Color.menu.background,
-    elevatedBackground: Commons.Color.palette.surface || Commons.Color.menu.background,
+    elevatedBackground: Commons.Color.palette.surface_high || Commons.Color.menu.background,
     foreground: Commons.Color.menu.text,
     secondaryForeground: Commons.Color.palette.text_alt || Commons.Color.menu.text,
     accent: Commons.Color.palette.primary,

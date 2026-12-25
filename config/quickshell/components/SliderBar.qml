@@ -59,7 +59,7 @@ Item {
     visible: root.thumbVisible
     width: root.thumbSize
     height: width
-    x: root.displayedValue * root.width - width / 2
+    x: root.displayedValue * Math.max(0, root.width - width)
     anchors.verticalCenter: parent.verticalCenter
     radius: width / 2
     color: root.thumbColor

@@ -9,7 +9,7 @@ Item {
   id: root
 
   width: parent.width
-  implicitHeight: 144
+  implicitHeight: 60
   visible: root.player !== null
 
   property var player: null
@@ -48,7 +48,7 @@ Item {
 
   onArtUrlChanged: root.maxresMissing = false
 
-  readonly property real artHeight: 72
+  readonly property real artHeight: 48
   property real positionSeconds: 0
   readonly property real trackLength: root.player && root.player.lengthSupported ? root.player.length : 0
   readonly property bool timelineAvailable: root.player && root.player.positionSupported
@@ -128,8 +128,8 @@ Item {
     Item {
       anchors.fill: parent
       visible: !disc.artImageReady
-      Rectangle { anchors.fill: parent; radius: 16; color: Tokens.primaryContainer }
-      R1Icon { anchors.centerIn: parent; glyph: "\uf001"; font.pixelSize: Tokens.textTitle; color: Colors.primary }
+      Rectangle { anchors.fill: parent; radius: 8; color: Tokens.primaryContainer }
+      R1Icon { anchors.centerIn: parent; glyph: "\uf001"; font.pixelSize: Tokens.textSubtitle; color: Colors.primary }
     }
 
     Image {
@@ -158,21 +158,22 @@ Item {
       source: artImage
       maskSource: Rectangle {
         width: disc.width; height: disc.height
-        radius: 16; color: "white"
+        radius: 8; color: "white"
       }
     }
 
     Rectangle {
       anchors.fill: parent
-      radius: 16; color: "transparent"
+      radius: 8; color: "transparent"
       border.width: 1; border.color: Colors.outline_variant
     }
   }
 
   Label {
-    role: "heading"
-    x: 88; y: 0
-    width: root.width - 88; height: 30
+    role: "subtitle"
+    font.weight: Font.DemiBold
+    x: 60; y: 4
+    width: root.width - 60 - controls.width - 8; height: 20
     text: root.title
     elide: Text.ElideRight
     verticalAlignment: Text.AlignVCenter
@@ -180,8 +181,8 @@ Item {
 
   Label {
     role: "caption"
-    x: 88; y: 34
-    width: root.width - 88; height: 18
+    x: 60; y: 26
+    width: root.width - 60 - controls.width - 8; height: 18
     visible: root.artist !== "" || root.album !== ""
     text: root.artist + (root.artist !== "" && root.album !== "" ? " · " : "") + root.album
     elide: Text.ElideRight
@@ -189,9 +190,9 @@ Item {
   }
 
   Row {
-    x: 88; y: 64
-    width: 144; height: 24
-    spacing: 36
+    id: controls
+    anchors { right: parent.right; verticalCenter: disc.verticalCenter }
+    spacing: 4
 
     Repeater {
       model: [
@@ -199,17 +200,20 @@ Item {
         { glyph: root.playing ? "\uf04c" : "\uf04b", enabled: root.canToggle, act: "toggle" },
         { glyph: "\uf051", enabled: root.canNext, act: "next" }
       ]
-      delegate: Item {
+      delegate: Rectangle {
         required property var modelData
-        width: 24; height: 24
-        opacity: modelData.enabled ? 1 : 0.45
+        width: 32; height: 32; radius: 8
+        opacity: modelData.enabled ? 1 : 0.38
+        color: ctl.containsMouse && modelData.enabled ? Colors.surface_high : "transparent"
         R1Icon {
           anchors.centerIn: parent
           glyph: modelData.glyph
           color: Colors.text
         }
         MouseArea {
+          id: ctl
           anchors.fill: parent
+          hoverEnabled: true
           enabled: modelData.enabled
           cursorShape: enabled ? Qt.PointingHandCursor : Qt.ArrowCursor
           onClicked: {
@@ -225,7 +229,7 @@ Item {
 
   Rectangle {
     id: progressTrack
-    x: 0; y: 112
+    x: 0; y: 56
     width: root.width; height: 4
     radius: 2
     color: Tokens.outlineVariant
@@ -249,7 +253,7 @@ Item {
         anchors.centerIn: parent
         role: "caption"
         color: Tokens.on_surface
-        text: Format.formatClock(root.hoverSeconds)
+        text: Format.formatClock(root.hoverSeconds) + " / " + Format.formatClock(root.trackLength)
       }
     }
     MouseArea {
@@ -265,21 +269,6 @@ Item {
       }
       onPressed: root.seekTo(mouse.x)
       onEntered: root.hoverSeconds = root.trackLength * Math.max(0, Math.min(1, mouseX / width))
-    }
-  }
-
-  Item {
-    x: 0; y: 122
-    width: root.width; height: 16
-    Label {
-      role: "caption"
-      text: root.timelineAvailable ? Format.formatClock(root.positionSeconds) : "--:--"
-      anchors { left: parent.left; verticalCenter: parent.verticalCenter }
-    }
-    Label {
-      role: "caption"
-      text: root.trackLength > 0 ? Format.formatClock(root.trackLength) : "--:--"
-      anchors { right: parent.right; verticalCenter: parent.verticalCenter }
     }
   }
 }

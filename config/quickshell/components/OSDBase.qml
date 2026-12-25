@@ -17,9 +17,9 @@ PanelWindow {
   property real brightnessAmount: DisplayState.barPercent / 100
   readonly property var audioNode: kind === "microphone" ? Pipewire.defaultAudioSource : Pipewire.defaultAudioSink
   readonly property real amount: kind === "volume" || kind === "microphone"
-    ? Math.max(0, Math.min(1, (root.audioNode?.audio?.volume ?? 0)))
+    ? Math.max(0, Math.min(1, root.audioNode && root.audioNode.audio ? root.audioNode.audio.volume : 0))
     : Math.max(0, Math.min(1, brightnessAmount))
-  readonly property bool isMuted: (kind === "volume" || kind === "microphone") && (root.audioNode?.audio?.muted ?? false)
+  readonly property bool isMuted: (kind === "volume" || kind === "microphone") && !!(root.audioNode && root.audioNode.audio && root.audioNode.audio.muted)
   readonly property string iconName: {
     if (kind === "brightness") return "sun"
     if (kind === "microphone") return isMuted ? "mic-off" : "mic"
@@ -74,7 +74,7 @@ PanelWindow {
     width: Math.min(360, parent.width - 32)
     height: 84
     radius: 20
-    color: Colors.surface_high
+    color: Colors.surface
     border.color: Colors.outline_variant
     border.width: 1
     opacity: root.opened ? 1 : 0

@@ -36,6 +36,10 @@ Item {
   property Component bodyContent: null
   property bool toolbarBeforeSearch: false
   property real cardHeight: 608
+  property real cardWidth: 680
+  // Optional right-hand preview pane (two-pane layout); reads root.selectedItem.
+  property Component previewPane: null
+  property real previewPaneWidth: 280
   property real listTopMargin: 16
   property bool themePreview: false
   // Optional palette for a live theme preview; defaults to the active shell palette.
@@ -191,6 +195,7 @@ Item {
   function itemSubtitleLive(item) { return root.itemSubtitle(item) }
   function itemProgress(item) { return item.progress || 0 }
   function itemBody(item) { return item.body || "" }
+  function itemSection(item) { return root.sectionRole && item[root.sectionRole] ? String(item[root.sectionRole]) : "" }
 
   function themePreviewColor(role) {
     if (!root.themePreview) return Colors[role]

@@ -9,9 +9,6 @@ PopupBase {
   id: root
   sockName: "kmdot-calendar"
   cardWidth: 424
-  cardRadius: 20
-  cardBorderWidth: 1
-  cardBorderColor: Colors.outline_variant
   cardMinHeight: 704
   focusItem: nav
 

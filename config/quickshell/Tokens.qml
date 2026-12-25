@@ -31,7 +31,7 @@ Singleton {
   readonly property int textDisplay: 40
 
   // Shared outline weight for major cards, panels, and popup surfaces.
-  readonly property real surfaceBorderWidth: 1.5
+  readonly property real surfaceBorderWidth: 1
 
   readonly property int barGap: 6
   readonly property int barIslandHeight: 32

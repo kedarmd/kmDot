@@ -10,7 +10,7 @@ PopupBase {
   cardRadius: 20
   cardBorderWidth: 1
   cardBorderColor: Colors.outline_variant
-  cardMinHeight: root.failed ? 464 : 416
+  cardMinHeight: 0
   socketEnabled: false
   focusItem: root.enteringSsid ? ssidInput : passwordInput
 
@@ -92,31 +92,57 @@ PopupBase {
   }
 
   Column {
-    width: parent.width; spacing: 12
+    width: parent.width; spacing: 16
     PopupHeader {
-      title: root.failed ? "Try again" : "Join a network"
-      role: "heading"
-      icon: R1Icon { iconName: "wifi"; font.pixelSize: Tokens.textHeading; color: Colors.primary }
+      title: "Join network"
+      icon: R1Icon { iconName: "wifi"; font.pixelSize: Tokens.textTitle; color: Colors.primary }
     }
-    Label { role: "heading"; visible: !root.enteringSsid; text: root.ssid }
-    Label { role: "caption"; visible: !root.enteringSsid; width: parent.width; text: root.failed ? "The connection failed. Check your password and retry." : "Enter the password for this secured network."; wrapMode: Text.Wrap }
-    Label { role: "hint"; visible: root.enteringSsid; text: "Network name (SSID)" }
-    Rectangle { visible: root.enteringSsid; width: parent.width; height: 34; radius: 8; color: Tokens.surfaceContainerHighest
-      TextInput { selectionColor: Colors.text_selection; selectedTextColor: Colors.on_text_selection; cursorDelegate: Rectangle { width: 2; height: ssidInput.cursorRectangle.height; color: Colors.cursor }
-              id: ssidInput; anchors.fill: parent; anchors.margins: 9; text: root.ssid; color: Colors.text; font.family: Tokens.fontUi; font.pixelSize: Tokens.textCaption; onTextChanged: root.ssid = text }
+
+    Column {
+      visible: root.enteringSsid
+      width: parent.width; spacing: 6
+      Label { role: "caption"; text: "Network name" }
+      Rectangle {
+        width: parent.width; height: 40; radius: 8; color: Colors.surface_alt
+        border.width: ssidInput.activeFocus ? 2 : 1; border.color: ssidInput.activeFocus ? Colors.focus : Colors.outline_variant
+        TextInput {
+          id: ssidInput
+          anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 12
+          verticalAlignment: TextInput.AlignVCenter
+          selectionColor: Colors.text_selection; selectedTextColor: Colors.on_text_selection
+          cursorDelegate: Rectangle { width: 2; height: ssidInput.cursorRectangle.height; color: Colors.cursor }
+          text: root.ssid; color: Colors.text; font.family: Tokens.fontUi; font.pixelSize: Tokens.textBody
+          onTextChanged: root.ssid = text
+        }
+      }
     }
-    Label { role: "section"; text: !root.enteringSsid ? "PASSWORD" : "Password"; topPadding: !root.enteringSsid ? 24 : 0 }
-    Rectangle { width: parent.width; height: !root.enteringSsid ? 42 : 34; radius: 8; color: Colors.surface_alt; border.width: root.failed ? 2 : 0; border.color: Colors.error
-      TextInput { selectionColor: Colors.text_selection; selectedTextColor: Colors.on_text_selection; cursorDelegate: Rectangle { width: 2; height: passwordInput.cursorRectangle.height; color: Colors.cursor }
-              id: passwordInput; anchors.left: parent.left; anchors.right: parent.right; anchors.verticalCenter: parent.verticalCenter; anchors.leftMargin: 16; anchors.rightMargin: !root.enteringSsid ? 48 : 16; height: parent.height - 12; echoMode: TextInput.Password; text: root.password; color: Colors.text; font.family: Tokens.fontUi; font.pixelSize: Tokens.textBody; onTextChanged: root.password = text; onAccepted: root.connect() }
-      R1Icon { visible: !root.enteringSsid; anchors.right: parent.right; anchors.rightMargin: 16; anchors.verticalCenter: parent.verticalCenter; glyph: "\uf023"; color: Colors.text_alt; font.family: Tokens.fontGlyph; font.pixelSize: Tokens.textSubtitle }
+
+    Column {
+      width: parent.width; spacing: 6
+      Label { role: "caption"; text: root.enteringSsid ? "Password" : root.ssid; elide: Text.ElideRight; width: parent.width }
+      Rectangle {
+        width: parent.width; height: 40; radius: 8; color: Colors.surface_alt
+        border.width: root.failed || passwordInput.activeFocus ? 2 : 1
+        border.color: root.failed ? Colors.error : passwordInput.activeFocus ? Colors.focus : Colors.outline_variant
+        TextInput {
+          id: passwordInput
+          anchors.fill: parent; anchors.leftMargin: 12; anchors.rightMargin: 12
+          verticalAlignment: TextInput.AlignVCenter
+          selectionColor: Colors.text_selection; selectedTextColor: Colors.on_text_selection
+          cursorDelegate: Rectangle { width: 2; height: passwordInput.cursorRectangle.height; color: Colors.cursor }
+          echoMode: TextInput.Password; text: root.password; color: Colors.text
+          font.family: Tokens.fontUi; font.pixelSize: Tokens.textBody
+          onTextChanged: root.password = text
+          onAccepted: root.connect()
+        }
+      }
     }
-    Label { role: "caption"; visible: !root.enteringSsid; text: "Your password is stored by NetworkManager." }
-    Label { role: "error"; visible: root.failed && root.resultText !== ""; width: parent.width; text: root.resultText }
+
+    Label { role: "error"; visible: root.failed && root.resultText !== ""; width: parent.width; text: root.resultText; wrapMode: Text.Wrap }
   }
   bottomContent: Row {
     width: parent.width; height: 34; spacing: 8
-    PillButton { buttonStyle: "action"; width: (parent.width - 8) / 2; anchors.top: parent.top; anchors.bottom: parent.bottom; filled: true; text: "Cancel"; textSize: 13; enabled: !root.busy; onClicked: root.goBack() }
-    PillButton { buttonStyle: "action"; width: (parent.width - 8) / 2; anchors.top: parent.top; anchors.bottom: parent.bottom; active: true; fillColor: Colors.button; activeTextColor: Colors.on_button; textSize: 13; text: root.busy ? "Connecting…" : root.failed ? "Try again" : "Connect"; enabled: root.radioAllowed && !root.busy && root.ssid.trim() !== "" && (root.editingExisting || root.password !== ""); onClicked: root.connect() }
+    PillButton { width: (parent.width - 8) / 2; height: 34; filled: true; text: "Cancel"; enabled: !root.busy; onClicked: root.goBack() }
+    PillButton { width: (parent.width - 8) / 2; height: 34; active: true; text: root.busy ? "Connecting…" : root.failed ? "Try again" : "Connect"; enabled: root.radioAllowed && !root.busy && root.ssid.trim() !== "" && (root.editingExisting || root.password !== ""); onClicked: root.connect() }
   }
 }

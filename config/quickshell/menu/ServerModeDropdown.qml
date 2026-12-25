@@ -24,64 +24,71 @@ PopupBase {
   function openedChange() { srv.watching = root.opened }
 
   readonly property var services: [
-    { name: "Tailscale", service: "tailscale", state: srv.tailscale, detail: srv.tailscaleIp || "Private network", icon: "globe" },
-    { name: "Jellyfin", service: "jellyfin", state: srv.jellyfin, detail: "Media server", icon: "play-circle-outline" }
+    { name: "Tailscale", service: "tailscale", state: srv.tailscale, detail: srv.tailscaleIp || "", icon: "globe" },
+    { name: "Jellyfin", service: "jellyfin", state: srv.jellyfin, detail: "", icon: "play-circle-outline" }
   ]
 
   Column {
     width: parent.width
-    spacing: 12
-
-    PopupHeader { title: "Server mode"; icon: R1Icon { glyph: "\uf233"; font.pixelSize: Tokens.textTitle } }
+    spacing: 16
 
     // ---- normal view ----
-    SettingToggleRow {
+    Item {
       visible: !root.serviceFailed
-      title: "Keep the laptop available"
-      subtitle: "Sleep " + (srv.inhibitor === "active" ? "blocked" : "allowed") + " · Screen follows idle"
-      checked: root.on
-      toggleEnabled: !root.busy
-      onToggled: srv.toggleMode(false)
+      width: parent.width
+      height: 32
+      PopupHeader { title: "Server mode"; icon: R1Icon { glyph: "\uf233"; font.pixelSize: Tokens.textTitle; color: Colors.primary }
+        width: implicitWidth; anchors.verticalCenter: parent.verticalCenter
+      }
+      ToggleSwitch {
+        anchors { right: parent.right; rightMargin: 36; verticalCenter: parent.verticalCenter }
+        checked: root.on
+        enabled: !root.busy
+        onToggled: srv.toggleMode(false)
+      }
     }
-    Row {
+    PopupHeader { visible: root.serviceFailed; title: "Server mode"; icon: R1Icon { glyph: "\uf233"; font.pixelSize: Tokens.textTitle; color: Colors.primary } }
+
+    Label {
+      visible: !root.serviceFailed && root.on
+      text: "Sleep " + (srv.inhibitor === "active" ? "blocked" : "allowed")
+      role: "caption"
+    }
+
+    Column {
       visible: !root.serviceFailed
       width: parent.width
       spacing: 8
-      PillButton {
-        width: 224; filled: true; active: true; enabled: !root.busy
-        text: srv.busyAction === "mode" ? "Working…" : root.on ? "Turn off + services" : "Turn on + services"
-        onClicked: srv.toggleMode(true)
+      Item {
+        width: parent.width
+        height: 34
+        Label { text: "SERVICES"; role: "section"; anchors.verticalCenter: parent.verticalCenter }
+        PillButton {
+          anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+          filled: true; enabled: !root.busy
+          textSize: 13
+          text: srv.busyAction === "mode" ? "Working…" : root.on ? "Turn off + services" : "Turn on + services"
+          onClicked: srv.toggleMode(true)
+        }
       }
-      PillButton {
-        width: parent.width - 232; filled: true; enabled: !root.busy
-        text: srv.busyAction === "mode:nosvc" ? "Working…" : "Mode only"
-        onClicked: srv.toggleMode(false)
-      }
-    }
-    Label { visible: !root.serviceFailed; text: "SERVICES"; role: "section" }
-    Repeater {
-      model: root.serviceFailed ? [] : root.services
-      delegate: ListCard {
-        required property var modelData
-        title: modelData.name
-        subtitle: (modelData.state === "active" ? "Running" : "Stopped") + " · " + modelData.detail
-        highlighted: modelData.state === "active"
-        leading: R1Icon { iconName: modelData.icon; font.pixelSize: Tokens.textHeading; anchors.centerIn: parent }
-        trailing: PillButton {
-          anchors.verticalCenter: parent.verticalCenter
-          width: 72; filled: true; inactiveFillColor: Colors.surface; enabled: !root.busy
-          text: srv.busyAction === "service:" + modelData.service ? "…" : modelData.state === "active" ? "Stop" : "Start"
-          onClicked: srv.serviceAction(modelData.service, modelData.state === "active" ? "stop" : "start")
+      Repeater {
+        model: root.serviceFailed ? [] : root.services
+        delegate: ListCard {
+          required property var modelData
+          title: modelData.name
+          subtitle: modelData.detail
+          highlighted: modelData.state === "active"
+          leading: R1Icon { iconName: modelData.icon; font.pixelSize: Tokens.textHeading; anchors.centerIn: parent }
+          trailing: PillButton {
+            anchors.verticalCenter: parent.verticalCenter
+            width: 72; filled: true; inactiveFillColor: Colors.surface; enabled: !root.busy
+            text: srv.busyAction === "service:" + modelData.service ? "…" : modelData.state === "active" ? "Stop" : "Start"
+            onClicked: srv.serviceAction(modelData.service, modelData.state === "active" ? "stop" : "start")
+          }
         }
       }
     }
-    ListCard {
-      visible: !root.serviceFailed
-      title: "Sleep is " + (srv.inhibitor === "active" ? "blocked" : "allowed")
-      subtitle: "Battery safeguards stay active"
-      leading: R1Icon { glyph: srv.inhibitor === "active" ? "\uf023" : "\uf09c"; font.pixelSize: Tokens.textHeading; anchors.centerIn: parent }
-    }
-    Label { visible: !root.serviceFailed && !!srv.errorText; width: parent.width; text: srv.errorText; role: "error" }
+    Label { visible: !root.serviceFailed && !!srv.errorText; width: parent.width; text: srv.errorText; role: "error"; wrapMode: Text.Wrap }
 
     // ---- service failure view ----
     Label {
@@ -93,7 +100,7 @@ PopupBase {
     Label {
       visible: root.serviceFailed
       width: parent.width
-      text: "Server mode is still " + (root.on ? "on" : "off") + ". You can retry or leave the service unchanged.\n" + srv.errorText
+      text: srv.errorText
       role: "caption"; wrapMode: Text.Wrap; maximumLineCount: 3; elide: Text.ElideRight
     }
     Row {

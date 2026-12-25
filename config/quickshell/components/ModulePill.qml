@@ -19,7 +19,7 @@ Rectangle {
   border.color: Colors.focus
   radius: height / 2
   color: root.disabled ? "transparent" : root.active ? root.fill
-    : root.hovered || root.pressed ? Colors.border : "transparent"
+    : root.hovered || root.pressed ? Colors.surface_high : "transparent"
 
   Behavior on color {
     ColorAnimation {

@@ -11,9 +11,6 @@ PopupBase {
   cardWidth: 424
   cardMinHeight: 456
   cardMaxHeight: Math.min(488, root.height - 80)
-  cardRadius: 20
-  cardBorderWidth: 1
-  cardBorderColor: Colors.outline_variant
   socketEnabled: false
   property var notificationId: null
   property string notificationAppName: ""
@@ -73,7 +70,7 @@ PopupBase {
   }
 
   Rectangle {
-    width: parent.width; height: 88; radius: 16; color: Tokens.surfaceContainer
+    width: parent.width; height: 88; radius: 12; color: Tokens.surfaceContainer
     ListView {
       id: messageList
       anchors { fill: parent; margins: 16 }

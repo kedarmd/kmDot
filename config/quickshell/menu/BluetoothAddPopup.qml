@@ -69,14 +69,11 @@ PopupBase {
 
   Column {
     width: parent.width
-    spacing: 12
+    spacing: 16
     PopupHeader {
       title: "Pair a device"
-      role: "heading"
-      icon: R1Icon { glyph: "󰂯"; font.pixelSize: Tokens.textHeading; color: Colors.primary }
+      icon: R1Icon { glyph: "󰂯"; font.pixelSize: Tokens.textTitle; color: Colors.primary }
     }
-    Label { width: parent.width; text: "Choose a nearby device to start pairing."; role: "caption"; wrapMode: Text.Wrap }
-    Label { text: root.discovering ? "DISCOVERING NEARBY DEVICES" : "NEARBY DEVICES"; role: "section" }
     ScrollList {
       maxHeight: 176
       Repeater {
@@ -85,16 +82,15 @@ PopupBase {
           required property var modelData
           readonly property bool isBusy: root.busyPath === modelData.path
           title: modelData.name || "Unknown device"
-          subtitle: isBusy ? root.statusText : "Ready to pair"
+          subtitle: isBusy ? root.statusText : ""
           busy: isBusy
           enabled: root.radioAllowed && !root.busyPath
           onClicked: root.activate(modelData)
           leading: R1Icon { glyph: modelData.icon; color: isBusy ? Tokens.on_primary_container : Tokens.on_surface_variant; anchors.centerIn: parent }
         }
       }
-      Label { visible: root.pairableDevices.length === 0; text: root.discovering ? "Scanning for devices…" : "No nearby devices found"; role: "hint" }
+      Label { visible: root.pairableDevices.length === 0; text: root.discovering ? "Scanning…" : "No devices found"; role: "hint" }
     }
     Label { visible: root.errorText !== ""; width: parent.width; text: root.errorText; role: "error" }
-    Label { width: parent.width; text: "You may be asked to confirm a PIN or passkey."; role: "caption"; wrapMode: Text.Wrap }
   }
 }

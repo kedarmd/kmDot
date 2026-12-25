@@ -5,8 +5,8 @@ import qs
 Item {
   id: root
   width: parent ? parent.width : 0
-  height: 76
-  implicitHeight: 76
+  height: 64
+  implicitHeight: 64
 
   required property var modelData
   property bool isInput: false
@@ -93,7 +93,7 @@ Item {
     Label {
       role: "subtitle"
       font.weight: Font.DemiBold
-      width: parent.width - 56 - ((!root.nodeReady || root.active || root.switching) ? 76 : 0)
+      width: parent.width - 56 - ((!root.nodeReady || root.switching) ? 76 : 0)
       text: root.shownName
       color: root.shownActive ? Colors.text : Colors.text_alt
       elide: Text.ElideRight
@@ -101,19 +101,19 @@ Item {
     }
 
     Rectangle {
-      width: !root.nodeReady ? 76 : ((root.active || root.switching) ? (root.switching && !root.active ? 76 : 64) : 0)
+      width: 76
       height: 20
-      radius: 10
-      color: root.nodeReady ? Colors.pill : Colors.surface_highest
-      visible: !root.nodeReady || root.active || root.switching
+      radius: 8
+      color: Colors.surface_highest
+      visible: !root.nodeReady || (root.switching && !root.active)
       anchors.verticalCenter: parent.verticalCenter
 
       Label {
         anchors.fill: parent
         role: "caption"
         font.weight: Font.DemiBold
-        text: !root.nodeReady ? "Updating…" : (root.switching && !root.active ? "Switching…" : "Default")
-        color: root.nodeReady ? Colors.on_pill : Colors.text_alt
+        text: !root.nodeReady ? "Updating…" : "Switching…"
+        color: Colors.text_alt
         horizontalAlignment: Text.AlignHCenter
         verticalAlignment: Text.AlignVCenter
       }
@@ -123,16 +123,16 @@ Item {
       width: 56
       role: "caption"
       text: Math.round(root.shownLevel * 100) + "%"
-      color: root.shownMuted ? Colors.warning : Colors.primary
+      color: root.shownMuted ? Colors.warning : Colors.text_alt
       horizontalAlignment: Text.AlignRight
       verticalAlignment: Text.AlignVCenter
     }
   }
 
   Row {
-    y: 36
+    y: 28
     width: parent.width
-    height: 40
+    height: 36
     spacing: 24
 
     ThumbSlider {

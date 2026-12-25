@@ -71,14 +71,16 @@ PopupBase {
 
     PopupHeader {
       title: "Battery"
-      icon: R1Icon { glyph: root.batteryGlyph(); font.pixelSize: Tokens.textTitle; color: Colors.primary }
+      icon: R1Icon { glyph: root.batteryGlyph(); font.pixelSize: Tokens.textTitle; color: root.charging ? Colors.success : Colors.primary }
     }
 
-    Column {
+    // Dominant figure left, compact metadata right.
+    Item {
       width: parent.width
-      spacing: 4
+      height: percentRow.implicitHeight
       Row {
-        spacing: 8
+        id: percentRow
+        spacing: 6
         Label {
           id: percentValue
           text: root.present ? root.percent.toString() : "—"
@@ -92,122 +94,97 @@ PopupBase {
           color: root.charging ? Colors.success : Colors.text_alt
         }
       }
-      Label {
-        width: parent.width
-        role: "subtitle"
-        font.weight: root.charging ? Font.DemiBold : Font.Normal
-        text: !root.present ? "No battery detected" : root.charging ? "Charging" : (root.full ? "Fully charged" : "Until your next recharge")
-      }
-      Label {
-        role: "caption"
-        width: parent.width
-        visible: root.present && !root.full
-        text: "About " + (Format.formatDuration(root.charging ? battery.timeToFull : battery.timeToEmpty) || "—")
-          + (root.charging ? " until full · Charging at " : " remaining · Using ") + root.rate.toFixed(1) + " W"
+      Column {
+        anchors.right: parent.right
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: 2
+        Label {
+          anchors.right: parent.right
+          visible: !root.present || root.charging || root.full
+          role: "subtitle"
+          color: root.charging ? Colors.success : Colors.text
+          text: !root.present ? "No battery" : root.charging ? "Charging" : "Full"
+        }
+        Label {
+          anchors.right: parent.right
+          visible: root.present && !root.full
+          role: "caption"
+          text: (Format.formatDuration(root.charging ? battery.timeToFull : battery.timeToEmpty) || "—") + " · " + root.rate.toFixed(1) + " W"
+        }
       }
     }
 
     Rectangle {
       width: parent.width
-      visible: root.present && !root.charging
-      radius: 16
-      color: Colors.surface_alt
-      implicitHeight: chartColumn.implicitHeight + 32
-      Column {
-        id: chartColumn
-        anchors { left: parent.left; right: parent.right; top: parent.top; margins: 16 }
-        spacing: 8
-        Label { role: "section"; text: "LAST 12 HOURS" }
-        Item {
-          width: parent.width
-          height: 102
-          Label {
-            role: "caption"
-            anchors.centerIn: parent
-            visible: root.points.length < 2
-            text: "No charge history yet"
-          }
-          Row {
-            anchors.fill: parent
-            spacing: 6
-            Column {
-              width: 24
-              height: parent.height - 8
-              spacing: 14
-              Label { role: "caption"; text: "100" }
-              Label { role: "caption"; text: "50" }
-              Label { role: "caption"; text: "0" }
-            }
-            Canvas {
-              id: graphCanvas
-              width: parent.width - 30
-              height: parent.height
-              onPaint: {
-                const ctx = getContext("2d")
-                if (!ctx) return
-                ctx.clearRect(0, 0, width, height)
-                const pts = root.points
-                const area = BatteryLib.plotArea(width, height)
-                ctx.lineWidth = 1
-                ctx.strokeStyle = Colors.outline_variant
-                for (const val of [0, 50, 100]) {
-                  const y = BatteryLib.yForPct(val, area)
-                  ctx.beginPath(); ctx.moveTo(area.left, y); ctx.lineTo(area.left + area.width, y); ctx.stroke()
-                }
-                if (pts.length < 2) return
-                ctx.beginPath()
-                ctx.moveTo(BatteryLib.xForEpoch(pts, pts[0].epoch, area), BatteryLib.yForPct(pts[0].pct, area))
-                for (let n = 1; n < pts.length; n++) {
-                  ctx.lineTo(BatteryLib.xForEpoch(pts, pts[n].epoch, area), BatteryLib.yForPct(pts[n].pct, area))
-                }
-                ctx.strokeStyle = Colors.primary; ctx.lineWidth = 2; ctx.stroke()
-                const last = pts[pts.length - 1]
-                const lx = BatteryLib.xForEpoch(pts, last.epoch, area)
-                const ly = BatteryLib.yForPct(last.pct, area)
-                ctx.fillStyle = Colors.primary; ctx.beginPath(); ctx.arc(lx, ly, 2, 0, Math.PI * 2); ctx.fill()
-                ctx.font = Tokens.textCaption + 'px "' + Tokens.fontUi + '"'; ctx.fillStyle = Colors.primary
-                ctx.fillText(Math.round(last.pct) + "%", Math.max(2, Math.min(width - 30, lx - 18)), Math.min(height - 1, ly + 18))
-              }
-            }
-          }
-        }
-        Item {
-          width: parent.width; height: nowText.implicitHeight
-          Label { role: "caption"; text: root.points.length > 0 ? Format.formatHourMinute(root.points[0].epoch) : "" }
-          Label { id: nowText; anchors.right: parent.right; role: "caption"; text: "Now" }
-        }
+      height: 4
+      radius: 2
+      visible: root.present
+      color: Colors.surface_high
+      Rectangle {
+        width: parent.width * root.percent / 100
+        height: parent.height
+        radius: parent.radius
+        color: root.charging ? Colors.success : root.percent <= 15 && !root.full ? Colors.error : Colors.primary
       }
     }
 
-    Label { role: "section"; text: "POWER PROFILE" }
-    Row {
+    // Compact 12h sparkline: no label, axes or caption.
+    Canvas {
+      id: graphCanvas
       width: parent.width
-      spacing: 8
-      Repeater {
-        model: [
-          { label: "Saver", value: PowerProfile.PowerSaver, enabled: true },
-          { label: "Balanced", value: PowerProfile.Balanced, enabled: true },
-          { label: "Performance", value: PowerProfile.Performance, enabled: PowerProfiles.hasPerformanceProfile }
-        ]
-        delegate: PillButton {
-          required property var modelData
-          buttonStyle: "pill"
-          width: (parent.width - 16) / 3
-          filled: true
-          active: PowerProfiles.profile === modelData.value
-          enabled: modelData.enabled
-          text: modelData.label
-          onClicked: PowerProfiles.profile = modelData.value
+      height: 32
+      visible: root.present && !root.charging && root.points.length >= 2
+      onPaint: {
+        const ctx = getContext("2d")
+        if (!ctx) return
+        ctx.clearRect(0, 0, width, height)
+        const pts = root.points
+        if (pts.length < 2) return
+        const area = { left: 2, top: 3, width: width - 4, height: height - 6 }
+        ctx.beginPath()
+        ctx.moveTo(BatteryLib.xForEpoch(pts, pts[0].epoch, area), BatteryLib.yForPct(pts[0].pct, area))
+        for (let n = 1; n < pts.length; n++) {
+          ctx.lineTo(BatteryLib.xForEpoch(pts, pts[n].epoch, area), BatteryLib.yForPct(pts[n].pct, area))
         }
+        ctx.strokeStyle = Colors.primary; ctx.lineWidth = 1.5; ctx.stroke()
+        const last = pts[pts.length - 1]
+        ctx.fillStyle = Colors.primary; ctx.beginPath()
+        ctx.arc(BatteryLib.xForEpoch(pts, last.epoch, area), BatteryLib.yForPct(last.pct, area), 2, 0, Math.PI * 2); ctx.fill()
       }
     }
-    Label {
-      role: "caption"
+
+    // Slim 3-segment power profile control.
+    Rectangle {
       width: parent.width
-      text: !PowerProfiles.hasPerformanceProfile ? "Performance is unavailable on this device."
-        : PowerProfiles.profile === PowerProfile.PowerSaver ? "Lower power use for longer battery life."
-        : PowerProfiles.profile === PowerProfile.Performance ? "More power for demanding tasks."
-        : "Balanced power for everyday work."
+      height: 32
+      radius: 8
+      color: Colors.surface_alt
+      Row {
+        anchors.fill: parent
+        anchors.margins: 2
+        spacing: 2
+        Repeater {
+          model: [
+            { label: "Saver", value: PowerProfile.PowerSaver, enabled: true },
+            { label: "Balanced", value: PowerProfile.Balanced, enabled: true },
+            { label: "Performance", value: PowerProfile.Performance, enabled: PowerProfiles.hasPerformanceProfile }
+          ]
+          delegate: PillButton {
+            required property var modelData
+            width: (parent.width - 4) / 3
+            height: parent.height
+            implicitHeight: 28
+            radius: 6
+            filled: true
+            inactiveFillColor: Colors.surface_alt
+            textSize: Tokens.textCaption
+            active: PowerProfiles.profile === modelData.value
+            enabled: modelData.enabled
+            text: modelData.label
+            onClicked: PowerProfiles.profile = modelData.value
+          }
+        }
+      }
     }
   }
 }

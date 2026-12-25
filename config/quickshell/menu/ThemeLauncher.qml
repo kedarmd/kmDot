@@ -39,7 +39,7 @@ LauncherBase {
       label: root.themeLabel(theme),
       theme: theme,
       glyph: root.themeGlyph(theme),
-      subtitle: active ? "The current color palette" : "Preview · Enter to apply",
+      subtitle: "",
       meta: active ? "Active" : "",
       swatches: [],
       active: active,

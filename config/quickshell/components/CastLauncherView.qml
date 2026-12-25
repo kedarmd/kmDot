@@ -76,10 +76,10 @@ PanelWindow {
     z: 2
     objectName: "castLauncherCard"
     anchors.centerIn: parent
-    width: Math.min(680, parent.width - 32)
+    width: Math.min(view.controller.cardWidth, parent.width - 32)
     height: Math.min(view.controller.cardHeight, parent.height - 32)
     radius: 20
-    color: Colors.surface_high
+    color: Colors.surface
     border.width: 1
     border.color: Colors.outline_variant
     opacity: view.controller.opened ? 1 : 0
@@ -337,20 +337,20 @@ PanelWindow {
           width: ListView.view.width
           height: 34
           radius: 8
-          color: index === view.headerMenuSelectedIndex ? Colors.primary_container : "transparent"
+          color: index === view.headerMenuSelectedIndex ? Colors.surface_highest : "transparent"
           Text {
             anchors { left: parent.left; leftMargin: 10; verticalCenter: parent.verticalCenter }
             text: modelData.title
             font.family: view.uiFont
             font.pixelSize: 14
-            color: index === view.headerMenuSelectedIndex ? Colors.on_primary_container : Colors.text
+            color: Colors.text
           }
           R1Icon {
             anchors { right: parent.right; rightMargin: 10; verticalCenter: parent.verticalCenter }
             visible: modelData.id === view.controller.headerActionValue
             glyph: "\uf00c"
             font.pixelSize: 13
-            color: index === view.headerMenuSelectedIndex ? Colors.on_primary_container : Colors.primary
+            color: Colors.primary
           }
           MouseArea {
             anchors.fill: parent
@@ -371,7 +371,7 @@ PanelWindow {
         objectName: "castLauncherSection"
         anchors { top: parent.top; left: parent.left; leftMargin: 12 }
         height: visible ? 30 : 0
-        visible: !view.controller.promptMode && !view.controller.detailMode && view.controller.bodyContent === null
+        visible: false
         verticalAlignment: Text.AlignVCenter
         text: view.controller.headerTitle.toUpperCase()
         font.family: view.uiFont
@@ -447,7 +447,9 @@ PanelWindow {
         objectName: "castLauncherResults"
         anchors {
           top: view.controller.themePreview ? themePreviewPanel.bottom : sectionLabel.bottom
-          left: parent.left; right: parent.right; bottom: parent.bottom
+          left: parent.left; bottom: parent.bottom
+          right: previewHost.visible ? previewHost.left : parent.right
+          rightMargin: previewHost.visible ? 12 : 0
           topMargin: view.controller.themePreview ? 8 : 0
         }
         clip: true
@@ -463,17 +465,38 @@ PanelWindow {
           function onQueryChanged() { pointerGate.reset() }
         }
 
-        delegate: Rectangle {
+        delegate: Item {
           id: resultRow
           required property var modelData
           required property int index
           readonly property bool selected: view.controller.selectedIndex === index
           readonly property string bodyText: view.controller.itemBody(resultRow.modelData.item)
+          readonly property string sectionText: {
+            const current = view.controller.itemSection(resultRow.modelData.item)
+            if (current === "") return ""
+            if (resultRow.index > 0 && view.controller.itemSection(view.controller.results[resultRow.index - 1].item) === current) return ""
+            return current
+          }
+          readonly property real sectionHeight: sectionText === "" ? 0 : 30
           objectName: "castLauncherRow"
           width: ListView.view.width
-          height: bodyText === "" ? 56 : Math.max(92, rowText.implicitHeight + 20)
-          radius: 10
-          color: selected ? Colors.primary_container : "transparent"
+          height: sectionHeight + (bodyText === "" ? 52 : Math.max(88, rowText.implicitHeight + 20))
+
+          Text {
+            visible: resultRow.sectionText !== ""
+            anchors { left: parent.left; leftMargin: 12; top: parent.top; topMargin: 4 }
+            text: resultRow.sectionText
+            font.family: view.uiFont
+            font.pixelSize: 11
+            font.weight: Font.DemiBold
+            color: Colors.text_alt
+          }
+
+          Rectangle {
+          id: rowBg
+          anchors { left: parent.left; right: parent.right; bottom: parent.bottom; top: parent.top; topMargin: resultRow.sectionHeight }
+          radius: 12
+          color: resultRow.selected ? Colors.surface_high : "transparent"
 
           R1Icon {
             id: glyph
@@ -483,7 +506,7 @@ PanelWindow {
             visible: view.controller.itemIcon(resultRow.modelData.item) === ""
             glyph: view.controller.itemGlyph(resultRow.modelData.item)
             font.pixelSize: 20
-            color: resultRow.selected ? Colors.on_primary_container : Colors.text_alt
+            color: Colors.text_alt
           }
           Image {
             id: rowImage
@@ -518,7 +541,7 @@ PanelWindow {
               font.family: view.uiFont
               font.pixelSize: 15
               font.weight: Font.Medium
-              color: resultRow.selected ? Colors.on_primary_container : Colors.text
+              color: Colors.text
               elide: Text.ElideRight
             }
             Text {
@@ -529,8 +552,7 @@ PanelWindow {
               textFormat: Text.PlainText
               font.family: view.uiFont
               font.pixelSize: 12
-              color: resultRow.selected ? Colors.on_primary_container : Colors.text_alt
-              opacity: resultRow.selected ? 0.7 : 1
+              color: Colors.text_alt
               elide: Text.ElideRight
             }
             Text {
@@ -541,8 +563,7 @@ PanelWindow {
               textFormat: Text.PlainText
               font.family: view.uiFont
               font.pixelSize: 12
-              color: resultRow.selected ? Colors.on_primary_container : Colors.text_alt
-              opacity: resultRow.selected ? 0.7 : 1
+              color: Colors.text_alt
               wrapMode: Text.Wrap
             }
           }
@@ -557,7 +578,7 @@ PanelWindow {
               text: view.controller.itemMeta(resultRow.modelData.item)
               font.family: view.uiFont
               font.pixelSize: 12
-              color: resultRow.selected ? Colors.on_primary_container : Colors.text_alt
+              color: Colors.text_alt
             }
             Cast.KeyHint {
               id: shortcutKeys
@@ -565,7 +586,7 @@ PanelWindow {
               visible: view.controller.metaAsKeys
               keys: view.controller.itemMeta(resultRow.modelData.item)
               fontFamily: view.uiFont
-              color: resultRow.selected ? Colors.on_primary_container : Colors.text
+              color: Colors.text
             }
           }
           Item {
@@ -576,7 +597,7 @@ PanelWindow {
             LoadingSpinner {
               anchors.centerIn: parent
               visible: parent.width > 0
-              color: resultRow.selected ? Colors.on_primary_container : Colors.primary
+              color: Colors.primary
               size: 16
               running: rowStatus.width > 0 && view.controller.itemStatusGlyph(resultRow.modelData.item) === "\uf110"
             }
@@ -591,7 +612,7 @@ PanelWindow {
               width: parent.width * Math.max(0, Math.min(1, view.controller.itemProgress(resultRow.modelData.item)))
               height: parent.height
               radius: parent.radius
-              color: resultRow.selected ? Colors.on_primary_container : Colors.primary
+              color: Colors.primary
             }
           }
           MouseArea {
@@ -602,12 +623,13 @@ PanelWindow {
             }
             onClicked: view.controller.activateAt(resultRow.index)
           }
+          }
         }
       }
       Rectangle {
         objectName: "castLauncherScrollbar"
         visible: resultsList.visible && resultsList.contentHeight > resultsList.height
-        anchors.right: parent.right
+        anchors.right: resultsList.right
         width: 2
         height: Math.max(24, resultsList.height * resultsList.height / Math.max(1, resultsList.contentHeight))
         y: sectionLabel.height + (themePreviewPanel.visible ? themePreviewPanel.height + 10 : 0)
@@ -615,6 +637,21 @@ PanelWindow {
         radius: 1
         color: Colors.text_alt
         opacity: 0.25
+      }
+      Rectangle {
+        id: previewHost
+        objectName: "castLauncherPreview"
+        visible: view.controller.previewPane !== null && !view.controller.detailMode && !view.controller.promptMode && view.controller.bodyContent === null
+        anchors { top: parent.top; right: parent.right; bottom: parent.bottom }
+        width: view.controller.previewPaneWidth
+        radius: 12
+        color: Colors.surface_alt
+        clip: true
+        Loader {
+          anchors { fill: parent; margins: 14 }
+          active: previewHost.visible
+          sourceComponent: view.controller.previewPane
+        }
       }
       Loader {
         objectName: "castLauncherDetail"
@@ -672,15 +709,6 @@ PanelWindow {
           horizontalAlignment: Text.AlignHCenter
         }
         Text {
-          width: parent.width
-          text: "Enter the network password to connect."
-          font.family: view.uiFont
-          font.pixelSize: 14
-          color: Colors.text_alt
-          wrapMode: Text.Wrap
-          horizontalAlignment: Text.AlignHCenter
-        }
-        Text {
           objectName: "castLauncherPromptError"
           width: parent.width
           visible: view.controller.promptError !== ""
@@ -718,10 +746,10 @@ PanelWindow {
         objectName: "castLauncherFooterContext"
         anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
         spacing: 8
-        Cast.BrandMark { width: 18; height: 18; anchors.verticalCenter: parent.verticalCenter }
         Text {
           anchors.verticalCenter: parent.verticalCenter
-          text: view.controller.headerTitle + (view.controller.countShown ? " · " + view.controller.resultCount : "")
+          visible: view.controller.countShown
+          text: view.controller.resultCount + " " + view.controller.countNoun + (view.controller.resultCount === 1 ? "" : "s")
           font.family: view.uiFont
           font.pixelSize: 12
           color: Colors.text_alt

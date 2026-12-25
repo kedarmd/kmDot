@@ -68,8 +68,8 @@ LauncherBase {
       let subtitle
       if (d.connected) subtitle = "Connected" + root.batterySuffix(d)
       else if (d.pairing || (BluetoothStore.busyPath === d.path && BluetoothStore.busyAction === "pair")) subtitle = "Pairing…"
-      else if (d.paired) subtitle = "Paired · Not connected"
-      else subtitle = "Available to pair"
+      else if (d.paired) subtitle = "Paired"
+      else subtitle = ""
       if (BluetoothStore.busyPath === d.path && BluetoothStore.busyAction === "connect") subtitle = "Connecting…"
       else if (BluetoothStore.busyPath === d.path && BluetoothStore.busyAction === "disconnect") subtitle = "Disconnecting…"
       items.push({
