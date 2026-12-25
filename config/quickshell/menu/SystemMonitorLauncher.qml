@@ -266,9 +266,8 @@ LauncherBase {
             width: (parent.width - parent.spacing) * 0.72
             height: parent.height
             radius: 14
-            color: Colors.surface
-            border.width: 1
-            border.color: Colors.outline_variant
+            color: Colors.surface_alt
+            border.width: 0
 
             Column {
               anchors.fill: parent
@@ -320,7 +319,7 @@ LauncherBase {
                   width: parent.width - 96
                   height: 58
                   anchors.verticalCenter: parent.verticalCenter
-                  Rectangle { anchors.fill: parent; radius: 8; color: Colors.surface_alt }
+                  Rectangle { anchors.fill: parent; radius: 8; color: Colors.surface }
                   Canvas {
                     id: cpuTrend
                     anchors.fill: parent
@@ -368,7 +367,7 @@ LauncherBase {
                     width: Math.floor((coreFlow.width - (dashboard.coreColumns - 1) * dashboard.coreGap) / dashboard.coreColumns)
                     height: dashboard.coreTileHeight
                     radius: 7
-                    color: Colors.surface_alt
+                    color: Colors.surface
 
                     Item {
                       anchors.fill: parent
@@ -431,9 +430,8 @@ LauncherBase {
             width: parent.width - cpuCard.width - parent.spacing
             height: parent.height
             radius: 14
-            color: Colors.surface
-            border.width: 1
-            border.color: Colors.outline_variant
+            color: Colors.surface_alt
+            border.width: 0
 
             Item {
               anchors.fill: parent
@@ -487,7 +485,7 @@ LauncherBase {
                     width: 52
                     anchors { top: memValue.bottom; bottom: parent.bottom; horizontalCenter: parent.horizontalCenter; topMargin: 12; bottomMargin: 8 }
                     radius: 9
-                    color: Colors.surface_alt
+                    color: Colors.surface
                     Rectangle {
                       width: parent.width
                       height: parent.height * Math.max(0, Math.min(1, SystemStatsState.memPercent / 100))
@@ -543,9 +541,8 @@ LauncherBase {
           width: parent.width
           height: Math.max(148, dashboard.height - summaryRow.height - dashboardColumn.spacing)
           radius: 14
-          color: Colors.surface
-          border.width: 1
-          border.color: Colors.outline_variant
+          color: Colors.surface_alt
+          border.width: 0
 
           Column {
             anchors.fill: parent

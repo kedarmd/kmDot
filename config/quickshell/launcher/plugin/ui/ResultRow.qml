@@ -147,8 +147,10 @@ Item {
     anchors.fill: parent
     anchors.topMargin: row.px(2)
     anchors.bottomMargin: row.px(2)
-    radius: row.px(10)
+    radius: row.px(12)
     color: row.selected ? row.look.selectedBackground : "transparent"
+    border.width: row.selected ? 1 : 0
+    border.color: row.look.border
     opacity: row.disabled ? 0.45 : 1
     Behavior on color { ColorAnimation { duration: Style.reducedMotion ? 0 : 100 } }
 

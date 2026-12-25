@@ -269,7 +269,7 @@ PanelWindow {
           onClicked: view.openHeaderMenu()
         }
       }
-      Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 1; color: Colors.divider }
+      Rectangle { anchors { left: parent.left; right: parent.right; bottom: parent.bottom } height: 1; color: Colors.divider; opacity: 0.6 }
     }
 
     Item {
@@ -497,35 +497,40 @@ PanelWindow {
           anchors { left: parent.left; right: parent.right; bottom: parent.bottom; top: parent.top; topMargin: resultRow.sectionHeight }
           radius: 12
           color: resultRow.selected ? Colors.surface_high : "transparent"
+          border.width: resultRow.selected ? 1 : 0
+          border.color: Colors.outline_variant
 
-          R1Icon {
-            id: glyph
-            width: 26
-            height: 26
-            anchors { left: parent.left; leftMargin: 12; verticalCenter: parent.verticalCenter }
-            visible: view.controller.itemIcon(resultRow.modelData.item) === ""
-            glyph: view.controller.itemGlyph(resultRow.modelData.item)
-            font.pixelSize: 20
-            color: Colors.text_alt
-          }
-          Image {
-            id: rowImage
-            objectName: "castLauncherRowImage"
-            width: 40
-            height: 40
+          Item {
+            id: rowLeading
+            width: 36
+            height: 36
             anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
-            visible: view.controller.itemIcon(resultRow.modelData.item) !== ""
-            source: view.controller.itemIcon(resultRow.modelData.item)
-            sourceSize: Qt.size(80, 80)
-            fillMode: Image.PreserveAspectCrop
-            asynchronous: true
-            cache: true
-            clip: true
+
+            R1Icon {
+              id: glyph
+              anchors.centerIn: parent
+              visible: view.controller.itemIcon(resultRow.modelData.item) === ""
+              glyph: view.controller.itemGlyph(resultRow.modelData.item)
+              font.pixelSize: 20
+              color: resultRow.selected ? Colors.primary : Colors.text_alt
+            }
+            Image {
+              id: rowImage
+              objectName: "castLauncherRowImage"
+              anchors.fill: parent
+              visible: view.controller.itemIcon(resultRow.modelData.item) !== ""
+              source: view.controller.itemIcon(resultRow.modelData.item)
+              sourceSize: Qt.size(72, 72)
+              fillMode: Image.PreserveAspectCrop
+              asynchronous: true
+              cache: true
+              clip: true
+            }
           }
           Column {
             id: rowText
             anchors {
-              left: rowImage.visible ? rowImage.right : glyph.right
+              left: rowLeading.right
               right: rowMeta.left
               verticalCenter: resultRow.bodyText === "" ? parent.verticalCenter : undefined
               top: resultRow.bodyText !== "" ? parent.top : undefined
@@ -540,7 +545,7 @@ PanelWindow {
               textFormat: Text.PlainText
               font.family: view.uiFont
               font.pixelSize: 15
-              font.weight: Font.Medium
+              font.weight: resultRow.selected ? Font.DemiBold : Font.Medium
               color: Colors.text
               elide: Text.ElideRight
             }
@@ -569,7 +574,7 @@ PanelWindow {
           }
           Item {
             id: rowMeta
-            anchors { right: rowStatus.left; rightMargin: rowStatus.width > 0 ? 8 : 12; verticalCenter: parent.verticalCenter }
+            anchors { right: rowStatus.left; rightMargin: rowStatus.width > 0 ? 8 : 16; verticalCenter: parent.verticalCenter }
             width: view.controller.metaAsKeys ? shortcutKeys.implicitWidth : metaText.implicitWidth
             height: view.controller.metaAsKeys ? shortcutKeys.implicitHeight : metaText.implicitHeight
             Text {
@@ -741,7 +746,7 @@ PanelWindow {
       objectName: "castLauncherFooter"
       anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 1 }
       height: 40
-      Rectangle { anchors { top: parent.top; left: parent.left; right: parent.right } height: 1; color: Colors.divider }
+      Rectangle { anchors { top: parent.top; left: parent.left; right: parent.right } height: 1; color: Colors.divider; opacity: 0.6 }
       Row {
         objectName: "castLauncherFooterContext"
         anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }

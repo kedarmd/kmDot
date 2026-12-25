@@ -251,11 +251,11 @@ Item {
         role: "section"
         id: sectionLabel
         objectName: "wallpaperLauncherSection"
-        anchors { top: header.bottom; left: parent.left; topMargin: 8; leftMargin: 24 }
-        height: 30
+        visible: false
+        anchors { top: header.bottom; left: parent.left; topMargin: 0; leftMargin: 24 }
+        height: 12
         text: "WALLPAPERS"
         font.family: root.uiFont
-
         font.letterSpacing: 0.7
       }
 
@@ -340,8 +340,8 @@ Item {
             height: 154
             radius: 12
             color: root.selectedIndex === index ? Colors.surface_high : "transparent"
-            border.width: 1
-            border.color: root.selectedIndex === index ? Colors.primary : Colors.outline_variant
+            border.width: root.selectedIndex === index ? 1 : 0
+            border.color: Colors.outline_variant
 
             // Reserve the widest (selected) outline permanently. Selection must not
             // resize the image/sourceSize: that triggers an asynchronous reload.
@@ -476,6 +476,7 @@ Item {
         }
 
         Row {
+          visible: false
           anchors { left: parent.left; leftMargin: 14; verticalCenter: parent.verticalCenter }
           spacing: 8
           Cast.BrandMark { width: 18; height: 18; anchors.verticalCenter: parent.verticalCenter }
