@@ -44,8 +44,9 @@ Item {
 
   Rectangle {
     anchors.fill: parent
-    radius: 16
-    color: Colors.surface_alt
+    radius: 8
+    color: "transparent"
+    border.width: 0
   }
 
   function workspace(id) {

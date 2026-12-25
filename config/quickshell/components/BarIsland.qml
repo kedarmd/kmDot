@@ -6,8 +6,9 @@ Rectangle {
 
   width: row.implicitWidth
   height: Tokens.barIslandHeight
-  radius: height / 2
-  color: Colors.surface_alt
+  radius: 8
+  color: "transparent"
+  border.width: 0
 
   Row {
     id: row

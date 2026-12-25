@@ -15,9 +15,8 @@ Rectangle {
   property bool hovered: false
   property bool pressed: false
 
-  border.width: !root.disabled && (root.pressed || (root.active && root.hovered)) ? 1 : 0
-  border.color: Colors.focus
-  radius: height / 2
+  border.width: 0
+  radius: 8
   color: root.disabled ? "transparent" : root.active ? root.fill
     : root.hovered || root.pressed ? Colors.surface_high : "transparent"
 

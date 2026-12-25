@@ -8,15 +8,17 @@ Item {
   implicitHeight: 32
   width: 44
 
-  ModulePill {
+  Rectangle {
     id: pill
     anchors.centerIn: parent
     width: 44
     height: 32
-    active: true
-    fill: Colors.surface_alt
-    hovered: mouse.containsMouse
-    pressed: mouse.pressed
+    radius: 8
+    color: mouse.containsMouse || mouse.pressed ? Colors.surface_high : "transparent"
+    border.width: 0
+    Behavior on color {
+      ColorAnimation { duration: Tokens.motionFast; easing.type: Tokens.motionEasing }
+    }
 
     KmdotMark {
       id: label

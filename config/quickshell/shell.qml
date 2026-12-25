@@ -196,10 +196,15 @@ PanelWindow {
           right: true
         }
 
-        color: "transparent"
-        // Hyprland's outer gap supplies the spacing below the islands.
+        color: Colors.surface
         implicitHeight: Tokens.barHeight
         exclusionMode: ExclusionMode.Auto
+
+        Rectangle {
+          anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+          height: 1
+          color: Colors.outline_variant
+        }
 
       IpcHandler {
         target: "notifications"
@@ -233,20 +238,19 @@ PanelWindow {
         anchors {
           left: parent.left
           leftMargin: 12
-          top: parent.top
-          topMargin: Tokens.barGap
+          verticalCenter: parent.verticalCenter
         }
-        spacing: 12
+        spacing: 8
 
         Kmdot {}
+        Rectangle { width: 1; height: 16; color: Colors.muted; opacity: 0.65; anchors.verticalCenter: parent.verticalCenter }
         Workspaces {}
       }
 
       BarIsland {
         anchors {
           horizontalCenter: parent.horizontalCenter
-          top: parent.top
-          topMargin: Tokens.barGap
+          verticalCenter: parent.verticalCenter
         }
         Clock {
           popupRef: calendarPopup
@@ -258,22 +262,26 @@ PanelWindow {
         anchors {
           right: parent.right
           rightMargin: 12
-          top: parent.top
-          topMargin: Tokens.barGap
+          verticalCenter: parent.verticalCenter
         }
-        spacing: 8
+        spacing: 4
 
         BarIsland {
           visible: SystemStatsState.anyEnabled
           SystemStats { launcherRef: systemMonitorLauncher }
         }
+        Rectangle { visible: SystemStatsState.anyEnabled; width: 1; height: 16; color: Colors.muted; opacity: 0.65; anchors.verticalCenter: parent.verticalCenter }
         BarIsland {
           SubscriptionQuota { popupRef: subscriptionQuotaPopup; active: subscriptionQuotaPopup.opened }
         }
+        Rectangle { width: 1; height: 16; color: Colors.muted; opacity: 0.65; anchors.verticalCenter: parent.verticalCenter }
         BarIsland {
           Network { popupRef: wifiDropdown; active: wifiDropdown.opened }
           Audio { popupRef: volumePopup; active: volumePopup.opened }
           Battery { popupRef: batteryPopup; active: batteryPopup.opened }
+        }
+        Rectangle { width: 1; height: 16; color: Colors.muted; opacity: 0.65; anchors.verticalCenter: parent.verticalCenter }
+        BarIsland {
           Dnd {
             id: dndModule
             hasNotifications: shellRoot.hasNotifications
