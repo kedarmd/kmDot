@@ -41,6 +41,10 @@ PanelWindow {
   readonly property var look: ({
     background: Commons.Color.menu.background,
     elevatedBackground: Commons.Color.palette.surface_high || Commons.Color.menu.background,
+    surfaceAlt: Commons.Color.palette.surface_alt || Commons.Color.menu.background,
+    raisedSelectedBackground: Commons.Color.palette.surface_highest || Commons.Color.menu.selectedBackground,
+    border: Commons.Color.menu.border,
+    divider: Commons.Color.palette.divider || Commons.Color.menu.border,
     foreground: Commons.Color.menu.text,
     secondaryForeground: Commons.Color.palette.text_alt || Commons.Color.menu.text,
     accent: Commons.Color.palette.primary,
@@ -689,12 +693,12 @@ PanelWindow {
             required property int index
             readonly property string value: window.argValues[modelData.name] || ""
             readonly property bool focused: window.argFocus === index
-            height: window.px(27)
-            width: Math.min(window.px(155), pillText.implicitWidth + window.px(18))
-            radius: window.px(7)
-            color: Util.alpha(window.look.foreground, focused ? 0.11 : 0.055)
+            height: window.px(32)
+            width: Math.min(window.px(155), pillText.implicitWidth + window.px(20))
+            radius: window.px(8)
+            color: focused ? window.look.elevatedBackground : window.look.surfaceAlt
             border.width: 1
-            border.color: focused ? window.look.accent : Util.alpha(window.look.foreground, 0.13)
+            border.color: focused ? window.look.accent : window.look.border
             Text {
               id: pillText
               anchors.fill: parent
@@ -720,21 +724,32 @@ PanelWindow {
         anchors.right: parent.right
         anchors.rightMargin: window.px(16)
         anchors.verticalCenter: parent.verticalCenter
-        width: filterLabel.implicitWidth + window.px(20)
-        height: window.px(27)
-        radius: window.px(7)
-        color: Util.alpha(window.look.foreground, window.dropdownOpen ? 0.11 : 0.05)
+        width: filterRow.implicitWidth + window.px(20)
+        height: window.px(32)
+        radius: window.px(8)
+        color: window.dropdownOpen ? window.look.elevatedBackground : window.look.surfaceAlt
         border.width: 1
-        border.color: Util.alpha(window.look.foreground, 0.13)
-        Text {
-          id: filterLabel
+        border.color: window.look.border
+        Row {
+          id: filterRow
           anchors.centerIn: parent
-          textFormat: Text.PlainText
-          text: (RootSearch.FILTERS.filter(function(f) { return f.id === window.rootFilter })[0] || RootSearch.FILTERS[0]).title + "  ▾"
-          color: window.look.foreground
-          opacity: window.rootFilter === "all" ? 0.65 : 0.95
-          font.family: window.look.fontFamily
-          font.pixelSize: Math.round(Style.font.bodySmall * window.zoom)
+          spacing: window.px(6)
+          Text {
+            id: filterLabel
+            anchors.verticalCenter: parent.verticalCenter
+            textFormat: Text.PlainText
+            text: (RootSearch.FILTERS.filter(function(f) { return f.id === window.rootFilter })[0] || RootSearch.FILTERS[0]).title
+            color: window.rootFilter === "all" && !window.dropdownOpen ? window.look.secondaryForeground : window.look.foreground
+            font.family: window.look.fontFamily
+            font.pixelSize: Math.round(Style.font.bodySmall * window.zoom)
+          }
+          Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: "\udb80\udd40"
+            color: window.look.secondaryForeground
+            font.family: Style.iconFamily
+            font.pixelSize: Math.round(14 * window.zoom)
+          }
         }
         MouseArea { anchors.fill: parent; cursorShape: Qt.PointingHandCursor; onClicked: { window.toggleDropdown(); keyCatcher.forceActiveFocus() } }
       }
@@ -744,7 +759,8 @@ PanelWindow {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
         height: Style.spacing.hairline
-        color: Util.alpha(window.look.foreground, 0.12)
+        color: window.look.divider
+        opacity: 0.6
         visible: !window.compact
 
         Rectangle {

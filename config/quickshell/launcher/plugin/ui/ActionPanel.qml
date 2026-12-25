@@ -41,7 +41,7 @@ Rectangle {
   radius: px(14)
   color: look.elevatedBackground
   border.width: 1
-  border.color: Util.alpha(look.foreground, 0.15)
+  border.color: look.border
 
   MouseArea { anchors.fill: parent }
 
@@ -70,7 +70,8 @@ Rectangle {
         anchors.top: parent.top
         anchors.topMargin: panel.px(4)
         height: 1
-        color: Util.alpha(panel.look.foreground, 0.1)
+        color: panel.look.divider
+        opacity: 0.6
       }
 
       Rectangle {
@@ -79,7 +80,9 @@ Rectangle {
         anchors.bottom: parent.bottom
         height: panel.px(34)
         radius: panel.px(8)
-        color: index === panel.selectedIndex ? panel.look.selectedBackground : "transparent"
+        color: index === panel.selectedIndex ? panel.look.raisedSelectedBackground : "transparent"
+        border.width: index === panel.selectedIndex ? 1 : 0
+        border.color: panel.look.border
 
         Text {
           id: actionIcon
@@ -137,7 +140,8 @@ Rectangle {
     anchors.right: parent.right
     anchors.bottom: searchRow.top
     height: 1
-    color: Util.alpha(panel.look.foreground, 0.1)
+    color: panel.look.divider
+    opacity: 0.6
   }
 
   Item {

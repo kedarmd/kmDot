@@ -230,16 +230,16 @@ PanelWindow {
         objectName: "castLauncherHeaderAction"
         anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter }
         visible: view.hasHeaderAction && !view.hasHeaderMenu
-        height: 28
-        radius: 7
+        height: 32
+        radius: 8
         text: view.controller.listStatusActionText || view.controller.footerActionText
         glyph: view.controller.footerActionGlyph
         fontFamily: view.uiFont
-        textSize: 12
+        textSize: 13
         active: view.controller.footerActionActive
         filled: true
-        fillColor: Colors.primary_container
-        activeTextColor: Colors.on_primary_container
+        fillColor: Colors.button
+        activeTextColor: Colors.on_button
         onClicked: view.controller.footerActionClicked()
       }
       Rectangle {
@@ -247,21 +247,32 @@ PanelWindow {
         objectName: "castLauncherHeaderMenuButton"
         anchors { right: parent.right; rightMargin: 18; verticalCenter: parent.verticalCenter }
         visible: view.hasHeaderAction && view.hasHeaderMenu
-        width: menuButtonLabel.implicitWidth + 20
-        height: 27
-        radius: 7
-        color: Colors.surface_alt
+        width: menuButtonRow.implicitWidth + 20
+        height: 32
+        radius: 8
+        color: view.controller.headerMenuOpen ? Colors.surface_high : Colors.surface_alt
         border.width: 1
         border.color: Colors.outline_variant
         z: view.controller.headerMenuOpen ? 6 : 0
-        Text {
-          id: menuButtonLabel
+        Row {
+          id: menuButtonRow
           anchors.centerIn: parent
-          text: (view.controller.headerMenuLabel || view.controller.listStatusActionText || view.controller.footerActionText) + "  ▾"
-          textFormat: Text.PlainText
-          font.family: view.uiFont
-          font.pixelSize: 12
-          color: view.controller.headerMenuOpen ? Colors.text : Colors.text_alt
+          spacing: 6
+          Text {
+            anchors.verticalCenter: parent.verticalCenter
+            text: view.controller.headerMenuLabel || view.controller.listStatusActionText || view.controller.footerActionText
+            textFormat: Text.PlainText
+            font.family: view.uiFont
+            font.pixelSize: 13
+            color: view.controller.headerMenuOpen ? Colors.text : Colors.text_alt
+          }
+          R1Icon {
+            anchors.verticalCenter: parent.verticalCenter
+            iconName: "chevron"
+            rotation: 90
+            font.pixelSize: 14
+            color: Colors.text_alt
+          }
         }
         MouseArea {
           anchors.fill: parent
@@ -449,7 +460,7 @@ PanelWindow {
           top: view.controller.themePreview ? themePreviewPanel.bottom : sectionLabel.bottom
           left: parent.left; bottom: parent.bottom
           right: previewHost.visible ? previewHost.left : parent.right
-          rightMargin: previewHost.visible ? 12 : 0
+          rightMargin: previewHost.visible ? 20 : 10
           topMargin: view.controller.themePreview ? 8 : 0
         }
         clip: true
@@ -635,6 +646,7 @@ PanelWindow {
         objectName: "castLauncherScrollbar"
         visible: resultsList.visible && resultsList.contentHeight > resultsList.height
         anchors.right: resultsList.right
+        anchors.rightMargin: -7
         width: 2
         height: Math.max(24, resultsList.height * resultsList.height / Math.max(1, resultsList.contentHeight))
         y: sectionLabel.height + (themePreviewPanel.visible ? themePreviewPanel.height + 10 : 0)
