@@ -11,7 +11,7 @@ open_pacman_terminal() {
     echo "Terminal not found: $terminal" >&2
     return 1
   }
-  local script='sudo pacman '"$transaction"' --noconfirm -- "$1"; result=$?; printf "\nPacman exited with status %s. Press Enter to close this window. " "$result"; read -r _; exit "$result"'
+  local script='sudo pacman '"$transaction"' --noconfirm -- "$1"; result=$?; if (( result == 0 )) && pgrep -x quickshell >/dev/null 2>&1 && ! quickshell ipc call lockscreen isLocked 2>/dev/null | grep -q true; then pkill -x quickshell || true; for _ in 1 2 3 4 5 6 7 8 9 10 11 12 13 14 15 16 17 18 19 20; do pgrep -x quickshell >/dev/null 2>&1 || break; sleep 0.1; done; setsid nohup quickshell >/dev/null 2>&1 </dev/null & fi; printf "\nPacman exited with status %s. Press Enter to close this window. " "$result"; read -r _; exit "$result"'
   setsid nohup "$terminal" -e bash -lc "$script" kmdot-pacman "$target" </dev/null >/dev/null 2>&1 &
   echo "Opened Pacman in $terminal. Complete authentication and review the transaction there."
 }
