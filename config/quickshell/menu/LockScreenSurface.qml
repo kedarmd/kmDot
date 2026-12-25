@@ -67,8 +67,8 @@ WlSessionLockSurface {
       anchors.horizontalCenter: parent.horizontalCenter
       width: 36
       height: 36
-      primary: Colors.text
-      accent: Colors.primary
+      primary: Colors.primary
+      accent: Colors.primary_alt
     }
     Item { width: 1; height: 24 }
 

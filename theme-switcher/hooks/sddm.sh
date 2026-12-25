@@ -20,7 +20,7 @@ fi
   printf '%s\n' 'fontFamily=JetBrainsMono Nerd Font Propo'
   while IFS='=' read -r key value; do
     case "$key" in
-      base|surface|surface_alt|text|text_alt|border|primary|on_primary|error)
+      base|surface|surface_alt|text|text_alt|border|primary|primary_alt|on_primary|error)
         printf '%s=%s\n' "$key" "$value"
         ;;
     esac

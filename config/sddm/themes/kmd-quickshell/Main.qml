@@ -16,6 +16,7 @@ Rectangle {
   property color secondaryColor: config.text_alt || "#a9b1d6"
   property color borderColor: config.outline_variant || config.border || "#3b4261"
   property color primaryColor: config.primary || "#7aa2f7"
+  property color primaryAltColor: config.primary_alt || primaryColor
   property color errorColor: config.error || "#f7768e"
   property color selectionColor: config.text_selection || "#283457"
   property color selectedTextColor: config.on_text_selection || textColor
@@ -69,14 +70,14 @@ Rectangle {
 
         ShapePath {
           fillColor: "transparent"
-          strokeColor: root.textColor
+          strokeColor: root.primaryColor
           strokeWidth: 1.8
           capStyle: ShapePath.RoundCap
           joinStyle: ShapePath.RoundJoin
           PathSvg { path: "M2 5V19M2 12L7.5 5M7.5 19V5L11 10L14.5 5V19M2 12L7.5 19M14.5 5H17L19 8V16L17 19H14.5" }
         }
         ShapePath {
-          fillColor: root.primaryColor
+          fillColor: root.primaryAltColor
           strokeWidth: -1
           PathAngleArc {
             centerX: 22
