@@ -12,9 +12,6 @@ PopupBase {
   id: root
   sockName: "kmdot-battery"
   cardWidth: 424
-  cardRadius: 20
-  cardBorderWidth: 1
-  cardBorderColor: Colors.outline_variant
   cardMinHeight: 0
 
   // anchorItem seam: set by the bar module before toggling (see PopupBase).
@@ -114,42 +111,94 @@ PopupBase {
       }
     }
 
+    // Single 12h charge chart inside a tonal well (replaces the redundant progress bar).
     Rectangle {
+      id: graphWell
       width: parent.width
-      height: 4
-      radius: 2
-      visible: root.present
-      color: Colors.surface_high
-      Rectangle {
-        width: parent.width * root.percent / 100
-        height: parent.height
-        radius: parent.radius
-        color: root.charging ? Colors.success : root.percent <= 15 && !root.full ? Colors.error : Colors.primary
-      }
-    }
+      height: 112
+      radius: 12
+      color: Colors.surface_alt
+      visible: root.present && root.points.length >= 2
 
-    // Compact 12h sparkline: no label, axes or caption.
-    Canvas {
-      id: graphCanvas
-      width: parent.width
-      height: 32
-      visible: root.present && !root.charging && root.points.length >= 2
-      onPaint: {
-        const ctx = getContext("2d")
-        if (!ctx) return
-        ctx.clearRect(0, 0, width, height)
-        const pts = root.points
-        if (pts.length < 2) return
-        const area = { left: 2, top: 3, width: width - 4, height: height - 6 }
-        ctx.beginPath()
-        ctx.moveTo(BatteryLib.xForEpoch(pts, pts[0].epoch, area), BatteryLib.yForPct(pts[0].pct, area))
-        for (let n = 1; n < pts.length; n++) {
-          ctx.lineTo(BatteryLib.xForEpoch(pts, pts[n].epoch, area), BatteryLib.yForPct(pts[n].pct, area))
+      readonly property color accentColor: root.charging ? Colors.success
+        : root.percent <= 15 && !root.full ? Colors.error
+        : Colors.primary
+      onAccentColorChanged: graphCanvas.requestPaint()
+
+      Canvas {
+        id: graphCanvas
+        anchors { fill: parent; leftMargin: 12; rightMargin: 12; topMargin: 12; bottomMargin: 26 }
+        onPaint: {
+          const ctx = getContext("2d")
+          if (!ctx) return
+          ctx.clearRect(0, 0, width, height)
+          const pts = root.points
+          if (pts.length < 2) return
+          const area = { left: 2, top: 4, width: width - 4, height: height - 8 }
+
+          // Subtle horizontal reference hairlines at 100%, 50%, and 0%.
+          ctx.strokeStyle = Colors.outline_variant
+          ctx.lineWidth = 1
+          ctx.globalAlpha = 0.45
+          for (const level of [0, 50, 100]) {
+            const y = Math.round(BatteryLib.yForPct(level, area)) + 0.5
+            ctx.beginPath()
+            ctx.moveTo(area.left, y)
+            ctx.lineTo(area.left + area.width, y)
+            ctx.stroke()
+          }
+          ctx.globalAlpha = 1
+
+          const strokeCol = graphWell.accentColor
+          const bottomY = area.top + area.height
+          const firstX = BatteryLib.xForEpoch(pts, pts[0].epoch, area)
+          const lastPt = pts[pts.length - 1]
+          const lastX = BatteryLib.xForEpoch(pts, lastPt.epoch, area)
+          const lastY = BatteryLib.yForPct(lastPt.pct, area)
+
+          // Soft vertical gradient area fill under the line.
+          const grad = ctx.createLinearGradient(0, area.top, 0, bottomY)
+          grad.addColorStop(0, Qt.rgba(strokeCol.r, strokeCol.g, strokeCol.b, 0.24))
+          grad.addColorStop(1, Qt.rgba(strokeCol.r, strokeCol.g, strokeCol.b, 0.02))
+          ctx.beginPath()
+          ctx.moveTo(firstX, bottomY)
+          for (let n = 0; n < pts.length; n++) {
+            ctx.lineTo(BatteryLib.xForEpoch(pts, pts[n].epoch, area), BatteryLib.yForPct(pts[n].pct, area))
+          }
+          ctx.lineTo(lastX, bottomY)
+          ctx.closePath()
+          ctx.fillStyle = grad
+          ctx.fill()
+
+          // Crisp primary line.
+          ctx.beginPath()
+          ctx.lineJoin = "round"
+          ctx.lineCap = "round"
+          ctx.moveTo(firstX, BatteryLib.yForPct(pts[0].pct, area))
+          for (let n = 1; n < pts.length; n++) {
+            ctx.lineTo(BatteryLib.xForEpoch(pts, pts[n].epoch, area), BatteryLib.yForPct(pts[n].pct, area))
+          }
+          ctx.strokeStyle = strokeCol
+          ctx.lineWidth = 2
+          ctx.stroke()
+
+          // Terminal dot.
+          ctx.fillStyle = Colors.surface_alt
+          ctx.beginPath()
+          ctx.arc(lastX, lastY, 4.5, 0, Math.PI * 2)
+          ctx.fill()
+          ctx.fillStyle = strokeCol
+          ctx.beginPath()
+          ctx.arc(lastX, lastY, 2.75, 0, Math.PI * 2)
+          ctx.fill()
         }
-        ctx.strokeStyle = Colors.primary; ctx.lineWidth = 1.5; ctx.stroke()
-        const last = pts[pts.length - 1]
-        ctx.fillStyle = Colors.primary; ctx.beginPath()
-        ctx.arc(BatteryLib.xForEpoch(pts, last.epoch, area), BatteryLib.yForPct(last.pct, area), 2, 0, Math.PI * 2); ctx.fill()
+      }
+
+      Item {
+        anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 12; rightMargin: 12; bottomMargin: 7 }
+        height: timeLabelLeft.implicitHeight
+        Label { id: timeLabelLeft; role: "hint"; text: "12h ago"; font.pixelSize: 11 }
+        Label { anchors.right: parent.right; role: "hint"; text: "now"; font.pixelSize: 11 }
       }
     }
 
