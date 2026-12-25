@@ -1,0 +1,8 @@
+{
+  "preset": "Catppuccin",
+  "background": "#1e1e2e",
+  "foregroundOverride": "#cdd6f4",
+  "primary": "#cba6f7",
+  "primaryForegroundOverride": "#1e1e2e",
+  "codeForegroundOverride": "#cba6f7"
+}

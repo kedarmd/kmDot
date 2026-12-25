@@ -30,6 +30,7 @@ fi
 . "$SCRIPT_DIR/hooks/opencode.sh" "$THEME"
 . "$SCRIPT_DIR/hooks/pi.sh" "$THEME"
 . "$SCRIPT_DIR/hooks/zed.sh" "$THEME"
+. "$SCRIPT_DIR/hooks/antigravity.sh" "$THEME"
 # Headless runs (SSH, fresh --all before first login) have no notification
 # daemon; the theme files are all written by now, so never fail here.
 notify-send "$THEME theme applied" 2>/dev/null || true

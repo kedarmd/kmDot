@@ -1,0 +1,8 @@
+{
+  "preset": "Tokyo Night",
+  "background": "#1a1b26",
+  "foregroundOverride": "#c0caf5",
+  "primary": "#7aa2f7",
+  "primaryForegroundOverride": "#15161e",
+  "codeForegroundOverride": "#7aa2f7"
+}

@@ -1,0 +1,8 @@
+{
+  "preset": "Nord",
+  "background": "#2e3440",
+  "foregroundOverride": "#d8dee9",
+  "primary": "#88c0d0",
+  "primaryForegroundOverride": "#2e3440",
+  "codeForegroundOverride": "#88c0d0"
+}
