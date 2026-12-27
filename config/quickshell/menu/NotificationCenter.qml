@@ -18,7 +18,7 @@ PopupBase {
   cardBorderWidth: 1
   cardBorderColor: Colors.outline_variant
   cardChrome: 48
-  readonly property real panelHeight: Math.min(760, root.height - 80)
+  readonly property real panelHeight: Math.min(760, root.availableHeight - 80)
   cardMinHeight: panelHeight
   cardMaxHeight: panelHeight
 

@@ -88,7 +88,7 @@ Scope {
   assert.equal(wifi.cancel.height, 34)
   assert.equal(wifi.cancel.radius, 8)
   assert.equal(wifi.selected, 0)
-  const capture = (name, s) => execFileSync('grim', ['-g', `${s.card.globalX},${s.card.globalY} ${s.card.width}x${s.card.height}`, path.join(os.tmpdir(), name)])
+  const capture = (name, s) => execFileSync('grim', ['-g', `${Math.round(s.card.globalX)},${Math.round(s.card.globalY)} ${s.card.width}x${s.card.height}`, path.join(os.tmpdir(), name)])
   capture('kmdot-confirmation-wifi.png', wifi)
   await key('-k', 'Return')
   assert.equal(state().confirmed, 0)

@@ -15,6 +15,7 @@ Scope {
   property var openingSurface: null
   property bool hasNotifications: false
   property var pendingNotificationRefreshes: ({})
+  property BarPopupHost barPopupHost: BarPopupHost { bars: barWindows.instances }
   property var overlaySurfaces: []
 
   function registerSurface(surface) {
@@ -27,7 +28,7 @@ Scope {
   property ConnectionsLauncher connectionsLauncher: ConnectionsLauncher { scope: shellRoot }
   property WifiLauncher wifiLauncher: WifiLauncher { scope: shellRoot }
   property BluetoothLauncher bluetoothLauncher: BluetoothLauncher { scope: shellRoot }
-  property WifiDropdown wifiDropdown: WifiDropdown { scope: shellRoot }
+  property WifiDropdown wifiDropdown: WifiDropdown { scope: shellRoot; barHost: shellRoot.barPopupHost }
   property BluetoothDropdown bluetoothDropdown: BluetoothDropdown { scope: shellRoot }
   property WifiAddPopup wifiAddPopup: WifiAddPopup { scope: shellRoot }
   property BluetoothAddPopup bluetoothAddPopup: BluetoothAddPopup { scope: shellRoot }
@@ -39,14 +40,14 @@ Scope {
   property PackageManagerLauncher packageInstallLauncher: PackageManagerLauncher { scope: shellRoot; uninstallMode: false }
   property PackageManagerLauncher packageRemoveLauncher: PackageManagerLauncher { scope: shellRoot; uninstallMode: true }
   property SystemUpgradeLauncher systemUpgradeLauncher: SystemUpgradeLauncher { scope: shellRoot }
-  property BatteryPopup batteryPopup: BatteryPopup { scope: shellRoot }
-  property VolumePopup volumePopup: VolumePopup { scope: shellRoot }
-  property CalendarPopup calendarPopup: CalendarPopup { scope: shellRoot }
+  property BatteryPopup batteryPopup: BatteryPopup { scope: shellRoot; barHost: shellRoot.barPopupHost }
+  property VolumePopup volumePopup: VolumePopup { scope: shellRoot; barHost: shellRoot.barPopupHost }
+  property CalendarPopup calendarPopup: CalendarPopup { scope: shellRoot; barHost: shellRoot.barPopupHost }
   property ServerModeDropdown serverModeDropdown: ServerModeDropdown { scope: shellRoot }
-  property AiUsagePopup aiUsagePopup: AiUsagePopup { scope: shellRoot }
-  property BarMorePopup barMorePopup: BarMorePopup { scope: shellRoot }
+  property AiUsagePopup aiUsagePopup: AiUsagePopup { scope: shellRoot; barHost: shellRoot.barPopupHost }
+  property BarMorePopup barMorePopup: BarMorePopup { scope: shellRoot; barHost: shellRoot.barPopupHost }
   property DisplayPopup displayPopup: DisplayPopup { scope: shellRoot }
-  property NotificationCenter notificationCenter: NotificationCenter { scope: shellRoot }
+  property NotificationCenter notificationCenter: NotificationCenter { scope: shellRoot; barHost: shellRoot.barPopupHost }
   property NotificationPopup notificationPopup: NotificationPopup { scope: shellRoot }
   property NotificationReplyPopup notificationReplyPopup: NotificationReplyPopup { scope: shellRoot }
   property OSDBase volumeOsd: OSDBase { sockName: "kmdot-osd-volume"; kind: "volume" }
@@ -182,10 +183,12 @@ Scope {
   }
 
   Variants {
+    id: barWindows
     model: Quickshell.screens
 
 PanelWindow {
         id: barWindow
+        readonly property var dropdownTriggers: [clockModule, usageModule, networkModule, audioModule, batteryModule, dndModule, moreModule]
         required property var modelData
         screen: modelData
 
@@ -252,6 +255,7 @@ PanelWindow {
           verticalCenter: parent.verticalCenter
         }
         Clock {
+          id: clockModule
           popupRef: calendarPopup
         }
       }
@@ -271,22 +275,24 @@ PanelWindow {
         }
         Rectangle { visible: SystemStatsState.anyEnabled; width: 1; height: 16; color: Colors.muted; opacity: 0.65; anchors.verticalCenter: parent.verticalCenter }
         BarIsland {
-          AiUsage { popupRef: aiUsagePopup; active: aiUsagePopup.opened }
+          AiUsage { id: usageModule; popupRef: aiUsagePopup; active: aiUsagePopup.opened }
         }
         Rectangle { width: 1; height: 16; color: Colors.muted; opacity: 0.65; anchors.verticalCenter: parent.verticalCenter }
         BarIsland {
-          Network { popupRef: wifiDropdown; active: wifiDropdown.opened }
-          Audio { popupRef: volumePopup; active: volumePopup.opened }
-          Battery { popupRef: batteryPopup; active: batteryPopup.opened }
+          Network { id: networkModule; popupRef: wifiDropdown; active: wifiDropdown.opened }
+          Audio { id: audioModule; popupRef: volumePopup; active: volumePopup.opened }
+          Battery { id: batteryModule; popupRef: batteryPopup; active: batteryPopup.opened }
         }
         Rectangle { width: 1; height: 16; color: Colors.muted; opacity: 0.65; anchors.verticalCenter: parent.verticalCenter }
         BarIsland {
           Dnd {
             id: dndModule
             hasNotifications: shellRoot.hasNotifications
+            popupRef: notificationCenter
             panelOpened: notificationCenter.opened
           }
           BarModule {
+            id: moreModule
             glyph: "\uf141"
             popupRef: barMorePopup
             sock: "kmdot-bar-more"

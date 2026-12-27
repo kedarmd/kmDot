@@ -9,7 +9,13 @@ import "../components/popuppos.js" as Pos
 PanelWindow {
   id: root
 
-  visible: root.presentationVisible
+  property BarPopupHost barHost: null
+  readonly property real availableHeight: barHost ? barHost.height : height
+  readonly property real pageHeight: Math.max(0, Math.min(availableHeight - 80,
+    cardMaxHeight > 0 ? cardMaxHeight : Infinity, Math.max(cardMinHeight,
+      body.implicitHeight + footerSlot.height + (footerSlot.children.length ? 16 : 0) + cardChrome)))
+
+  visible: !root.barHost && root.presentationVisible
   color: Qt.rgba(0, 0, 0, 0)
   focusable: true
 
@@ -102,8 +108,9 @@ PanelWindow {
   }
 
   function open() {
-    if (root.scope && root.scope.closeAllExcept) root.scope.closeAllExcept(root)
     root.applyAnchor()
+    if (root.barHost) root.barHost.present(root)
+    if (root.scope && root.scope.closeAllExcept) root.scope.closeAllExcept(root)
     root.opened = true
     focusTimer.start()
     root.refreshItems()
@@ -178,10 +185,29 @@ PanelWindow {
     }
   }
 
-  Item {
+  function slide(direction, entering) {
+    slideAnimation.stop()
+    if (entering) offset.x = direction * 42
+    if (!direction) return
+    slideAnimation.to = entering ? 0 : direction * 42
+    slideAnimation.restart()
+  }
+
+  // Keep the visual tree attached to its final window throughout its lifetime.
+  property Item pageBody: FocusScope {
     id: content
+    parent: root.barHost ? root.barHost.viewport : root.contentItem
     anchors.fill: parent
-    focus: true
+    visible: !root.barHost || root.presentationVisible
+    enabled: !root.barHost || root.opened
+    focus: root.opened
+    transform: Translate { id: offset }
+    NumberAnimation {
+      id: slideAnimation
+      target: offset; property: "x"
+      duration: Tokens.motionEmphasized
+      easing.type: Tokens.motionEasing
+    }
     Keys.onEscapePressed: if (root.escapeCloses) root.close()
     Keys.onTabPressed: function(event) {
       if (!root.tabNavigation) return
@@ -205,6 +231,7 @@ PanelWindow {
 
     MouseArea {
       anchors.fill: parent
+      enabled: !root.barHost
       onClicked: root.close()
     }
 
@@ -212,12 +239,10 @@ PanelWindow {
       id: card
       objectName: "popupCard"
       width: root.cardWidth
-      height: Math.min(parent.height - 80, root.cardMaxHeight > 0
-        ? Math.min(Math.max(body.implicitHeight + footerSlot.height + (footerSlot.children.length > 0 ? 16 : 0) + root.cardChrome, root.cardMinHeight), root.cardMaxHeight)
-        : Math.max(body.implicitHeight + footerSlot.height + (footerSlot.children.length > 0 ? 16 : 0) + root.cardChrome, root.cardMinHeight))
+      height: root.pageHeight
       radius: root.cardRadius
-      color: Colors.surface
-      border.width: root.cardBorderWidth
+      color: root.barHost ? "transparent" : Colors.surface
+      border.width: root.barHost ? 0 : root.cardBorderWidth
       border.color: root.cardBorderColor
       opacity: root.opened ? 1 : 0
 
@@ -226,8 +251,8 @@ PanelWindow {
       Behavior on opacity {
         NumberAnimation { duration: root.animatePresentation ? Tokens.motionStandard : 0; easing.type: Tokens.motionEasing }
       }
-      y: root.centerCard ? (parent.height - card.height) / 2 : Tokens.barHeight + Tokens.barGap
-      x: root.centerCard
+      y: root.barHost ? 0 : root.centerCard ? (parent.height - card.height) / 2 : Tokens.barHeight + Tokens.barGap
+      x: root.barHost ? (parent.width - width) / 2 : root.centerCard
         ? (parent.width - card.width) / 2
         : root.anchorX >= 0
         ? Pos.cardXFor(root.anchorX, card.width, root.screen, root.anchorGlobal)

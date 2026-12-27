@@ -7,6 +7,7 @@ Item {
   id: root
   implicitHeight: 32
   width: 44
+  required property var popupRef
   property bool panelOpened: false
   required property bool hasNotifications
 
@@ -49,15 +50,20 @@ Item {
     }
   }
 
+  function openPopup() {
+    root.popupRef.anchorItem = root
+    notifCenterProc.exec(["sh", "-c",
+      "qs ipc call notifications togglePanel 2>/dev/null || " +
+      "$HOME/.config/kmdot/quickshell/scripts/toggle.sh kmdot-notifications"])
+  }
+
   MouseArea {
     id: mouse
     anchors.fill: parent
     hoverEnabled: true
     acceptedButtons: Qt.LeftButton
     cursorShape: Qt.PointingHandCursor
-    onClicked: notifCenterProc.exec(["sh", "-c",
-      "qs ipc call notifications togglePanel 2>/dev/null || " +
-      "$HOME/.config/kmdot/quickshell/scripts/toggle.sh kmdot-notifications"])
+    onClicked: root.openPopup()
   }
 
   Process {
