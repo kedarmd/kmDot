@@ -9,8 +9,8 @@ PopupBase {
   id: root
   sockName: "kmdot-subscription-quotas"
   cardWidth: 448
-  // Keep the header, tab strip and footer stationary across pages and refreshes.
-  cardMinHeight: 632
+  // Keep the header and tab strip stationary across pages and refreshes.
+  cardMinHeight: 587
   cardMaxHeight: cardMinHeight
   property int page: 0
   readonly property bool refreshing: discovery.running || (page === 0 ? plans.refreshing : activity.loading)
@@ -70,10 +70,32 @@ PopupBase {
     }
   }
 
-  PopupHeader {
-    title: "AI usage"
-    role: "heading"
-    icon: R1Icon { iconName: "ai-agent"; font.pixelSize: Tokens.textHeading; color: Tokens.primary }
+  Item {
+    width: parent.width
+    height: 32
+    PopupHeader {
+      width: implicitWidth
+      anchors.verticalCenter: parent.verticalCenter
+      title: "AI usage"
+      role: "heading"
+      icon: R1Icon { iconName: "ai-agent"; font.pixelSize: Tokens.textHeading; color: Tokens.primary }
+    }
+    Label {
+      anchors.right: refreshAction.left
+      anchors.rightMargin: 8
+      anchors.verticalCenter: parent.verticalCenter
+      role: "hint"
+      text: root.page === 0 || !activity.report ? "" : "Updated " + Qt.formatDateTime(new Date(activity.report.generatedAt), "h:mm AP")
+    }
+    HeaderAction {
+      id: refreshAction
+      anchors { right: parent.right; rightMargin: 36; verticalCenter: parent.verticalCenter }
+      iconName: "refresh"
+      Accessible.name: "Refresh AI usage"
+      busy: root.refreshing
+      enabled: !busy
+      onClicked: root.discover(true)
+    }
   }
 
   Row {
@@ -118,23 +140,5 @@ PopupBase {
     modelsView: root.page === 2
     agents: root.installed || []
     onCheckAgents: root.discover(false)
-  }
-
-  bottomContent: Item {
-    width: parent.width
-    height: 34
-    Label {
-      anchors.verticalCenter: parent.verticalCenter
-      role: "hint"
-      text: root.page === 0 || !activity.report ? "" : "Updated " + Qt.formatDateTime(new Date(activity.report.generatedAt), "h:mm AP")
-    }
-    PillButton {
-      anchors.right: parent.right
-      width: 120
-      text: root.refreshing ? "Refreshing…" : "Refresh"
-      filled: true
-      enabled: !root.refreshing
-      onClicked: root.discover(true)
-    }
   }
 }
