@@ -26,48 +26,51 @@ function formatUpdated(value) {
 }
 
 function agentName(agents, id) {
-  const found = (agents || []).find(function(agent) { return agent.id === id })
-  return found ? found.name : "AI agent"
+  return agents?.find(agent => agent.id === id)?.name || "AI agent"
 }
 
 function parseAgents(text, currentSelected) {
   try {
-    const parsed = JSON.parse(String(text).trim())
-    const agents = parsed.agents || []
-    let selected = currentSelected
-    if (!agents.some(function(agent) { return agent.id === selected }) && agents.length) {
-      selected = agents[0].id
+    const { agents } = JSON.parse(text)
+    if (Array.isArray(agents)) {
+      const selected = agents.find(agent => agent.id === currentSelected) || agents[0]
+      return { ok: true, agents, selectedAgent: selected?.id || "" }
     }
-    return { ok: true, agents: agents, selectedAgent: selected }
-  } catch (e) {
-    return { ok: false, agents: [], selectedAgent: currentSelected }
-  }
+  } catch (_) { /* Failed discovery is distinct from an empty installation. */ }
+  return { ok: false, agents: [], selectedAgent: currentSelected }
 }
 
 function parseReport(text) {
-  const trimmed = String(text || "").trim()
-  if (trimmed === "") return { report: null, errorText: "Could not read usage data" }
+  if (!String(text || "").trim()) return { report: null, errorText: "Could not read usage data" }
   try {
-    const parsed = JSON.parse(trimmed)
-    return {
-      report: parsed.ok ? parsed : null,
-      errorText: parsed.ok ? "" : (parsed.error || "Could not load usage")
-    }
-  } catch (e) {
+    const report = JSON.parse(text)
+    if (report.ok) return { report, errorText: "" }
+    return { report: null, errorText: report.error || "Could not load usage" }
+  } catch (_) {
     return { report: null, errorText: "Could not parse usage data" }
   }
 }
 
+// Local Codex snapshots can arrive before live data. Never roll a cache back or
+// mark an old reading as fresh on a failed request.
+function parseQuota(line, previous) {
+  const failure = { snapshot: previous, errorText: "Could not read quota data" }
+  try {
+    const next = JSON.parse(line)
+    if (next.error) return { snapshot: previous, errorText: next.error }
+    if (!Array.isArray(next.rows) || !next.rows.length || !Number.isFinite(next.updatedAt)) return failure
+    return { snapshot: next.updatedAt > (previous.updatedAt || 0) ? next : previous, errorText: "" }
+  } catch (_) { return failure }
+}
+
 function maxDayTokens(report) {
-  let max = 1
-  const days = report && report.days ? report.days : []
-  for (let i = 0; i < days.length; i++) max = Math.max(max, days[i][report.dayMetric || "tokens"] || 0)
-  return max
+  const metric = report?.dayMetric || "tokens"
+  return (report?.days || []).reduce((max, day) => Math.max(max, day[metric] || 0), 1)
 }
 
 if (typeof module !== "undefined" && module.exports) {
   module.exports = {
     formatTokens, formatCost, formatModelName, formatUpdated,
-    agentName, parseAgents, parseReport, maxDayTokens
+    agentName, parseAgents, parseReport, parseQuota, maxDayTokens
   }
 }

@@ -39,6 +39,21 @@ test("discovery requires executable CLIs, not stale transcripts, files or direct
   assert.deepEqual(list(), ["opencode", "codex"]);
 });
 
+test("Pi counts UTF-8 rows split across blocks and a final row without a newline", t => {
+  const { root, run } = fixture(t, "pi");
+  const dir = join(root, ".pi", "agent", "sessions");
+  mkdirSync(dir, { recursive: true });
+  const row = JSON.stringify({ type: "message", message: {
+    role: "assistant", model: "π", timestamp: Date.now(), usage: { totalTokens: 12, cost: { total: 0.25 } }
+  } });
+  const padding = " ".repeat(256 * 1024 - row.indexOf("π") - 1);
+  writeFileSync(join(dir, "example.jsonl"), padding + row + "\n" + row);
+  const report = run();
+  assert.deepEqual(report.total, { tokens: 24, cost: 0.5 });
+  assert.deepEqual(report.models, [{ model: "π", tokens: 24, cost: 0.5 }]);
+  assert.equal(report.days.at(-1).tokens, 24);
+});
+
 test("Codex activity counts repeated quota events once, tolerates partial writes and excludes older days", t => {
   const { root, run } = fixture(t, "codex");
   mkdirSync(join(root, "sessions"));

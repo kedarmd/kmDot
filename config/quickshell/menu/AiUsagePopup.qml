@@ -3,7 +3,7 @@ import Quickshell
 import Quickshell.Io
 import qs
 import "../components"
-import "../components/usageformat.js" as UsageFmt
+import "../components/format.js" as Format
 
 PopupBase {
   id: root
@@ -13,38 +13,13 @@ PopupBase {
   cardMinHeight: 587
   cardMaxHeight: cardMinHeight
   property int page: 0
-  readonly property bool refreshing: discovery.running || (page === 0 ? plans.refreshing : activity.loading)
-  property var installed: null
-  property bool discoveryFailed: false
+  AiUsageState { id: usage; opened: root.opened; showingPlans: root.page === 0 }
 
-  function refreshItems() { discover(false) }
-
-  function discover(force) {
-    if (discovery.running) return
-    discovery.forceRefresh = force
-    discovery.exec(["node", activity.helper, "--list"])
-  }
-
-  Process {
-    id: discovery
-    property bool forceRefresh: false
-    stdout: StdioCollector {
-      onStreamFinished: {
-        const result = UsageFmt.parseAgents(String(this.text), activity.selectedAgent)
-        root.discoveryFailed = !result.ok
-        if (JSON.stringify(root.installed) !== JSON.stringify(result.agents))
-          root.installed = result.agents
-        activity.selectedAgent = result.agents.length ? result.selectedAgent : ""
-        if (!root.opened || !result.ok) return
-        if (root.page === 0) plans.refreshQuotas(discovery.forceRefresh)
-        else activity.loadReport(discovery.forceRefresh)
-      }
-    }
-  }
+  function refreshItems() { usage.discover() }
 
   function showPage(index) {
     page = index
-    if (opened) refreshItems()
+    if (opened) usage.refresh()
     else open()
   }
 
@@ -85,16 +60,16 @@ PopupBase {
       anchors.rightMargin: 8
       anchors.verticalCenter: parent.verticalCenter
       role: "hint"
-      text: root.page === 0 || !activity.report ? "" : "Updated " + Qt.formatDateTime(new Date(activity.report.generatedAt), "h:mm AP")
+      text: usage.updatedAt ? "Updated " + Format.formatHourMinute(usage.updatedAt / 1000) : ""
     }
     HeaderAction {
       id: refreshAction
       anchors { right: parent.right; rightMargin: 36; verticalCenter: parent.verticalCenter }
       iconName: "refresh"
       Accessible.name: "Refresh AI usage"
-      busy: root.refreshing
+      busy: usage.busy
       enabled: !busy
-      onClicked: root.discover(true)
+      onClicked: usage.discover(true)
     }
   }
 
@@ -123,22 +98,17 @@ PopupBase {
     width: parent.width
     role: "hint"
     wrapMode: Text.WordWrap
-    visible: root.installed !== null && (root.page === 0 ? !plans.providers.length : !root.installed.length)
-    text: root.discoveryFailed ? "Could not check installed agents"
-      : root.page === 0 ? "Install Codex or Antigravity to see plan usage." : "No supported agents installed."
+    visible: text !== ""
+    text: usage.discoveryError || (usage.busy ? ""
+      : usage.showingPlans && !usage.plans.length ? "Install Codex or Antigravity to see plan usage."
+      : !usage.agents.length ? "No supported agents installed." : "")
   }
-  PlanUsage {
-    id: plans
-    width: parent.width
-    visible: root.page === 0
-    providers: (root.installed || []).filter(agent => agent.id === "codex" || agent.id === "antigravity")
-  }
+  PlanUsage { width: parent.width; visible: usage.showingPlans; providers: usage.plans }
   AgentActivity {
     id: activity
     width: parent.width
-    visible: root.page !== 0 && agents.length > 0
+    visible: !usage.showingPlans && usage.agents.length > 0
     modelsView: root.page === 2
-    agents: root.installed || []
-    onCheckAgents: root.discover(false)
+    usageState: usage
   }
 }

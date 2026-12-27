@@ -36,6 +36,20 @@ test("parseAgents and agentName resolve agent list and fallback", () => {
   assert.equal(bad.selectedAgent, "opencode");
 });
 
+test("only newer valid quota readings advance the displayed timestamp", () => {
+  const previous = { updatedAt: 200, rows: [{ usedPercent: 7 }] };
+  const stale = fmt.parseQuota('{"updatedAt":100,"rows":[{"usedPercent":90}]}', previous);
+  assert.equal(stale.snapshot, previous);
+  for (const bad of ["{", '{"error":"Offline"}', '{"updatedAt":300,"rows":[]}']) {
+    const result = fmt.parseQuota(bad, previous);
+    assert.equal(result.snapshot, previous);
+    assert.ok(result.errorText);
+  }
+  const live = fmt.parseQuota('{"updatedAt":300,"rows":[{"usedPercent":8}]}', previous);
+  assert.equal(live.snapshot.updatedAt, 300);
+  assert.equal(live.errorText, "");
+});
+
 test("parseReport and maxDayTokens shape valid, error, and empty reports", () => {
   assert.deepEqual(fmt.parseReport("   "), { report: null, errorText: "Could not read usage data" });
   assert.deepEqual(fmt.parseReport("{"), { report: null, errorText: "Could not parse usage data" });

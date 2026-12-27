@@ -1,28 +1,14 @@
 #!/usr/bin/env node
 
 import { execFileSync, spawn } from "node:child_process";
-import { closeSync, fstatSync, openSync, readdirSync, readSync, statSync } from "node:fs";
-import { homedir } from "node:os";
-import { join } from "node:path";
+import { closeSync, fstatSync, openSync, readSync } from "node:fs";
+import { codexSessions, sessionFiles } from "./usage-logs.mjs";
 import { createInterface } from "node:readline";
 
 const quotaKey = Buffer.from('"rate_limits"');
 const empty = Buffer.alloc(0);
 const blockSize = 64 * 1024;
 const maxQuotaLine = 256 * 1024;
-
-function* sessionFiles(dir, depth = 0) {
-  if (depth > 6) return;
-  let entries;
-  try { entries = readdirSync(dir, { withFileTypes: true }); } catch { return; }
-  for (const entry of entries) {
-    const path = join(dir, entry.name);
-    if (entry.isDirectory()) yield* sessionFiles(path, depth + 1);
-    else if (entry.isFile() && entry.name.endsWith(".jsonl")) {
-      try { yield { path, modified: statSync(path).mtimeMs }; } catch { /* Session moved or deleted. */ }
-    }
-  }
-}
 
 function snapshot(head, tail) {
   // A null tail marks an oversized row (e.g. an embedded image), not a quota event.
@@ -67,7 +53,7 @@ function readSessionTail(path) {
 }
 
 function codexQuota() {
-  const files = [...sessionFiles(join(process.env.CODEX_HOME || join(homedir(), ".codex"), "sessions"))];
+  const files = [...sessionFiles(codexSessions)];
   files.sort((a, b) => b.modified - a.modified);
   let latest = null;
   for (const { path, modified } of files) {
