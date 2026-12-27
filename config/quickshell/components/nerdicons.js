@@ -46,6 +46,7 @@ var glyphs = {
   "chevron-down": codePoint(0xF0140), "lock-open": codePoint(0xF033F),
   "eye-off": codePoint(0xF0209), eye: codePoint(0xF0208),
   loading: codePoint(0xF0772), code: codePoint(0xF0174),
+  "ai-agent": codePoint(0xF167A),
   tune: codePoint(0xF062E), undo: codePoint(0xF054C),
   "skip-previous": codePoint(0xF04AE), calculator: codePoint(0xF00EC),
   history: codePoint(0xF02DA), cog: codePoint(0xF0493),

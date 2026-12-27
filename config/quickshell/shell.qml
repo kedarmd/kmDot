@@ -43,8 +43,7 @@ Scope {
   property VolumePopup volumePopup: VolumePopup { scope: shellRoot }
   property CalendarPopup calendarPopup: CalendarPopup { scope: shellRoot }
   property ServerModeDropdown serverModeDropdown: ServerModeDropdown { scope: shellRoot }
-  property OpenCodeUsagePopup openCodeUsagePopup: OpenCodeUsagePopup { scope: shellRoot }
-  property SubscriptionQuotaPopup subscriptionQuotaPopup: SubscriptionQuotaPopup { scope: shellRoot }
+  property AiUsagePopup aiUsagePopup: AiUsagePopup { scope: shellRoot }
   property BarMorePopup barMorePopup: BarMorePopup { scope: shellRoot }
   property DisplayPopup displayPopup: DisplayPopup { scope: shellRoot }
   property NotificationCenter notificationCenter: NotificationCenter { scope: shellRoot }
@@ -272,7 +271,7 @@ PanelWindow {
         }
         Rectangle { visible: SystemStatsState.anyEnabled; width: 1; height: 16; color: Colors.muted; opacity: 0.65; anchors.verticalCenter: parent.verticalCenter }
         BarIsland {
-          SubscriptionQuota { popupRef: subscriptionQuotaPopup; active: subscriptionQuotaPopup.opened }
+          AiUsage { popupRef: aiUsagePopup; active: aiUsagePopup.opened }
         }
         Rectangle { width: 1; height: 16; color: Colors.muted; opacity: 0.65; anchors.verticalCenter: parent.verticalCenter }
         BarIsland {

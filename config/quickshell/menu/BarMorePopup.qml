@@ -80,14 +80,6 @@ PopupBase {
         }
       }
 
-      PillButton {
-        width: parent.width
-        implicitHeight: 48
-        filled: true
-        glyph: "\uf121"
-        text: "AI usage"
-        onClicked: root.showPanel(root.scope.openCodeUsagePopup)
-      }
     }
   }
 }

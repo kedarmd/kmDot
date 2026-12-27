@@ -61,7 +61,7 @@ function parseReport(text) {
 function maxDayTokens(report) {
   let max = 1
   const days = report && report.days ? report.days : []
-  for (let i = 0; i < days.length; i++) max = Math.max(max, days[i].tokens || 0)
+  for (let i = 0; i < days.length; i++) max = Math.max(max, days[i][report.dayMetric || "tokens"] || 0)
   return max
 }
 

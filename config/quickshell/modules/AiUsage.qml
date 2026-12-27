@@ -5,7 +5,7 @@ import "../components"
 BarModule {
   id: root
   sock: "kmdot-subscription-quotas"
-  glyph: "\uf121"
+  iconName: "ai-agent"
   iconSize: 19
-  tooltipText: "Plan usage · Codex + Antigravity"
+  tooltipText: "AI usage · Plans, daily activity and models"
 }

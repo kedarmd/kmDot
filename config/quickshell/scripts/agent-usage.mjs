@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 
 import { execFileSync } from "node:child_process";
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { accessSync, constants, existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import { homedir } from "node:os";
 import { join } from "node:path";
 
@@ -9,12 +9,18 @@ const home = homedir();
 const providers = [
   { id: "opencode", name: "OpenCode", bin: "opencode" },
   { id: "codex", name: "Codex", bin: "codex" },
-  { id: "pi", name: "Pi", bin: "pi" }
+  { id: "pi", name: "Pi", bin: "pi" },
+  { id: "antigravity", name: "Antigravity", bin: "agy" }
 ];
-const available = providers.filter(provider => {
-  try { execFileSync("which", [provider.bin], { stdio: "ignore" }); return true; }
-  catch { return false; }
-});
+const antigravityRoots = ["antigravity", "antigravity-cli"].map(name => join(home, ".gemini", name, "brain"));
+const searchPath = (process.env.PATH || "").split(":").filter(Boolean);
+const available = providers.filter(provider => searchPath.some(dir => {
+  const path = join(dir, provider.bin);
+  try {
+    accessSync(path, constants.X_OK);
+    return statSync(path).isFile();
+  } catch { return false; }
+}));
 const dateKey = date => `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, "0")}-${String(date.getDate()).padStart(2, "0")}`;
 const makeDays = () => Array.from({ length: 7 }, (_, index) => {
   const date = new Date(); date.setHours(0, 0, 0, 0); date.setDate(date.getDate() - (6 - index));
@@ -30,68 +36,124 @@ const jsonlFiles = (dir, maxDepth = 5, depth = 0) => {
   }
   return out;
 };
-const readRows = path => {
-  try { return readFileSync(path, "utf8").split("\n").filter(Boolean).map(line => JSON.parse(line)); }
-  catch { return []; }
-};
+function* readRows(path, since, filter = null) {
+  let contents;
+  try {
+    if (statSync(path).mtimeMs < since) return;
+    contents = readFileSync(path, "utf8");
+  } catch { return; }
+  for (const line of contents.split("\n")) {
+    if (!line || (filter && !filter.test(line))) continue;
+    try { yield JSON.parse(line); } catch { /* Ignore partial writes. */ }
+  }
+}
+const startOfRange = days => new Date(days[0].date + "T00:00:00").getTime();
 const finish = (days, models, total, extra = {}) => process.stdout.write(JSON.stringify({
   ok: true, days, models: [...models.values()].sort((a, b) => b.tokens - a.tokens), total,
   generatedAt: Date.now(), ...extra
 }));
 
 function opencode() {
-  const stats = JSON.parse(execFileSync("opencode", ["stats", "--days", "7", "--json", "--cost", "--models"], { encoding: "utf8", maxBuffer: 8 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] }));
+  // OpenCode reports daily steps, not daily token counts.
+  const stats = JSON.parse(execFileSync("opencode", ["stats", "--days", "7", "--json", "--cost", "--models", "--limit", "1000"],
+    { encoding: "utf8", timeout: 15000, maxBuffer: 8 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] }));
   const days = makeDays();
   const byDate = new Map(days.map(day => [day.date, day]));
-  const models = new Map();
-  const sessionList = JSON.parse(execFileSync("opencode", ["api", "session.list"], { encoding: "utf8", maxBuffer: 8 * 1024 * 1024, stdio: ["ignore", "pipe", "pipe"] }));
-  for (const session of sessionList.data || []) {
-    const date = dateKey(new Date(Number(session.time?.updated || session.time?.created || 0)));
-    if (!byDate.has(date)) continue;
-    const usage = session.tokens || {};
-    const tokens = Number(usage.input || 0) + Number(usage.output || 0) + Number(usage.reasoning || 0) + Number(usage.cache?.read || 0) + Number(usage.cache?.write || 0);
-    byDate.get(date).tokens += tokens;
-    const model = String(session.model?.id || session.model?.providerID || "Unknown model");
-    const entry = models.get(model) || { model, tokens: 0, cost: 0 };
-    entry.tokens += tokens;
-    entry.cost += Number(session.cost || 0);
-    models.set(model, entry);
+  for (const item of stats.activity || []) {
+    if (byDate.has(item.date)) byDate.get(item.date).steps = Number(item.steps || 0);
   }
-  const sum = value => Number(value?.input || 0) + Number(value?.output || 0) + Number(value?.reasoning || 0) + Number(value?.cache?.read || 0) + Number(value?.cache?.write || 0);
-  finish(days, models, { tokens: sum(stats.tokens), cost: Number(stats.cost || 0) });
+  const sum = value => Number(value?.input || 0) + Number(value?.output || 0) + Number(value?.reasoning || 0)
+    + Number(value?.cache?.read || 0) + Number(value?.cache?.write || 0);
+  const models = (stats.models || []).map(item => ({
+    model: item.model?.id || item.model, tokens: sum(item.tokens), cost: Number(item.cost || 0)
+  }));
+  finish(days, models, { tokens: sum(stats.tokens), cost: Number(stats.cost || 0) }, { dayMetric: "steps" });
 }
 
 function codex() {
   const days = makeDays();
   const byDate = new Map(days.map(day => [day.date, day]));
   const models = new Map();
-  let weeklyLimit = null;
-  const root = join(home, ".codex", "sessions");
+  const root = join(process.env.CODEX_HOME || join(home, ".codex"), "sessions");
+  const since = startOfRange(days);
   for (const path of jsonlFiles(root, 6)) {
-    for (const row of readRows(path)) {
-      const date = String(row.timestamp || "").slice(0, 10);
-      if (row.type === "token_usage_record" && byDate.has(date)) {
-        const usage = row.payload?.usage || {};
-        byDate.get(date).tokens += Number(usage.total_tokens || 0);
-        const model = String(row.payload?.model || "Codex");
-        const entry = models.get(model) || { model, tokens: 0, cost: 0 };
-        entry.tokens += Number(usage.total_tokens || 0); models.set(model, entry);
+    let model = "Codex";
+    let previousTotal = null;
+    for (const row of readRows(path, since, /"token_usage_record"|"token_count"|"turn_context"/)) {
+      if (row.type === "turn_context") {
+        model = row.payload?.model || model;
+        continue;
       }
-      if (row.type === "event_msg" && row.payload?.type === "token_count") {
-        const limit = row.payload.info?.rate_limits?.secondary;
-        if (limit && Number.isFinite(Number(limit.used_percent))) weeklyLimit = { usedPercent: Math.round(Number(limit.used_percent)), windowMinutes: Number(limit.window_minutes || 10080), resetsAt: Number(limit.resets_at || 0) };
+      let tokens;
+      if (row.type === "token_usage_record") {
+        tokens = row.payload?.usage?.total_tokens;
+      } else if (row.type === "event_msg" && row.payload?.type === "token_count") {
+        const info = row.payload.info;
+        // Quota-only events can repeat the last completion.
+        const total = info?.total_token_usage?.total_tokens;
+        if (total != null && total === previousTotal) continue;
+        if (total != null) previousTotal = total;
+        tokens = info?.last_token_usage?.total_tokens;
+      }
+      if (!Number.isFinite(tokens) || tokens <= 0) continue;
+      const day = byDate.get(dateKey(new Date(row.timestamp)));
+      if (!day) continue;
+      day.tokens += tokens;
+      const name = row.payload?.model || model;
+      const entry = models.get(name) || { model: name, tokens: 0 };
+      entry.tokens += tokens;
+      models.set(name, entry);
+    }
+  }
+  finish(days, models, { tokens: days.reduce((sum, day) => sum + day.tokens, 0), costAvailable: false });
+}
+
+function antigravity() {
+  const days = makeDays();
+  const since = startOfRange(days);
+  const byDate = new Map(days.map(day => [day.date, day]));
+  const models = new Map();
+  const seen = new Set();
+  let found = false;
+  for (const root of antigravityRoots) {
+    if (!existsSync(root)) continue;
+    for (const conversation of readdirSync(root)) {
+      const logs = join(root, conversation, ".system_generated", "logs");
+      const current = join(logs, "transcript.jsonl");
+      // Full transcripts mirror the compact ones; archived chunks may overlap the current file.
+      const files = jsonlFiles(join(logs, "chunks", "transcript"), 0);
+      if (existsSync(current)) files.unshift(current);
+      if (files.length) found = true;
+      for (const file of files) {
+        for (const row of readRows(file, since, /"PLANNER_RESPONSE"/)) {
+          if (row.type !== "PLANNER_RESPONSE" || !row.model) continue;
+          const day = byDate.get(dateKey(new Date(row.created_at)));
+          if (!day) continue;
+          const tokens = ["input_tokens", "cache_read_tokens", "cache_write_tokens", "output_tokens"]
+            .reduce((sum, key) => sum + Number(row[key] || 0), 0);
+          if (!Number.isFinite(tokens) || tokens <= 0) continue;
+          const key = conversation + ":" + (row.step_index ?? row.response_id);
+          if (row.step_index != null || row.response_id) {
+            if (seen.has(key)) continue;
+            seen.add(key);
+          }
+          day.tokens += tokens;
+          const entry = models.get(row.model) || { model: row.model, tokens: 0 };
+          entry.tokens += tokens;
+          models.set(row.model, entry);
+        }
       }
     }
   }
-  for (const day of days) day.tokens = Number(day.tokens || 0);
-  finish(days, models, { tokens: days.reduce((sum, day) => sum + day.tokens, 0), cost: 0, costAvailable: false }, { weeklyLimit });
+  if (!found) throw new Error("No local Antigravity transcripts found");
+  finish(days, models, { tokens: days.reduce((sum, day) => sum + day.tokens, 0), costAvailable: false });
 }
 
 function pi() {
   const days = makeDays(); const byDate = new Map(days.map(day => [day.date, day]));
   const models = new Map(); let cost = 0; let tokens = 0;
   for (const path of jsonlFiles(join(home, ".pi", "agent", "sessions"), 6)) {
-    for (const row of readRows(path)) {
+    for (const row of readRows(path, startOfRange(days))) {
       if (row.type !== "message" || row.message?.role !== "assistant" || !row.message?.usage) continue;
       const timestamp = Number(row.message.timestamp || Date.parse(row.timestamp || ""));
       const date = dateKey(new Date(timestamp)); const usage = row.message.usage;
@@ -117,6 +179,7 @@ try {
     if (id === "opencode") opencode();
     else if (id === "codex") codex();
     else if (id === "pi") pi();
+    else if (id === "antigravity") antigravity();
   }
 } catch (error) {
   const detail = error.stderr ? String(error.stderr).split("\n").find(Boolean) : error.message;
