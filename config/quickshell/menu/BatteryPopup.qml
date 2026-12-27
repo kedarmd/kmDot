@@ -202,38 +202,15 @@ PopupBase {
       }
     }
 
-    // Slim 3-segment power profile control.
-    Rectangle {
+    SegmentedControl {
       width: parent.width
-      height: 32
-      radius: 8
-      color: Colors.surface_alt
-      Row {
-        anchors.fill: parent
-        anchors.margins: 2
-        spacing: 2
-        Repeater {
-          model: [
-            { label: "Saver", value: PowerProfile.PowerSaver, enabled: true },
-            { label: "Balanced", value: PowerProfile.Balanced, enabled: true },
-            { label: "Performance", value: PowerProfile.Performance, enabled: PowerProfiles.hasPerformanceProfile }
-          ]
-          delegate: PillButton {
-            required property var modelData
-            width: (parent.width - 4) / 3
-            height: parent.height
-            implicitHeight: 28
-            radius: 6
-            filled: true
-            inactiveFillColor: Colors.surface_alt
-            textSize: Tokens.textCaption
-            active: PowerProfiles.profile === modelData.value
-            enabled: modelData.enabled
-            text: modelData.label
-            onClicked: PowerProfiles.profile = modelData.value
-          }
-        }
-      }
+      options: [
+        { label: "Saver", value: PowerProfile.PowerSaver },
+        { label: "Balanced", value: PowerProfile.Balanced },
+        { label: "Performance", value: PowerProfile.Performance, enabled: PowerProfiles.hasPerformanceProfile }
+      ]
+      currentValue: PowerProfiles.profile
+      onActivated: value => PowerProfiles.profile = value
     }
   }
 }

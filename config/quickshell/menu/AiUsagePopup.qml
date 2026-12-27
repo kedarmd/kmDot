@@ -73,25 +73,15 @@ PopupBase {
     }
   }
 
-  Row {
+  SegmentedControl {
     width: parent.width
-    spacing: 8
-    Repeater {
-      id: tabs
-      model: ["Plans", "Daily", "Models"]
-      delegate: PillButton {
-        required property int index
-        required property string modelData
-        width: (parent.width - 16) / 3
-        text: modelData
-        textSize: 13
-        filled: true
-        active: root.page === index
-        onClicked: root.showPage(index)
-        Keys.onLeftPressed: tabs.itemAt((index + 2) % 3).forceActiveFocus()
-        Keys.onRightPressed: tabs.itemAt((index + 1) % 3).forceActiveFocus()
-      }
-    }
+    options: [
+      { label: "Plans", value: 0 },
+      { label: "Daily", value: 1 },
+      { label: "Models", value: 2 }
+    ]
+    currentValue: root.page
+    onActivated: value => root.showPage(value)
   }
 
   Label {
