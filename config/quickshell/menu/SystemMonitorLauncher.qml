@@ -266,7 +266,7 @@ LauncherBase {
             width: (parent.width - parent.spacing) * 0.72
             height: parent.height
             radius: 14
-            color: Colors.surface_alt
+            color: Glass.well
             border.width: 0
 
             Column {
@@ -430,7 +430,7 @@ LauncherBase {
             width: parent.width - cpuCard.width - parent.spacing
             height: parent.height
             radius: 14
-            color: Colors.surface_alt
+            color: Glass.well
             border.width: 0
 
             Item {
@@ -541,7 +541,7 @@ LauncherBase {
           width: parent.width
           height: Math.max(148, dashboard.height - summaryRow.height - dashboardColumn.spacing)
           radius: 14
-          color: Colors.surface_alt
+          color: Glass.well
           border.width: 0
 
           Column {

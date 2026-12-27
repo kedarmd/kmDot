@@ -69,6 +69,10 @@ Or via the quickshell theme launcher (Super+T, after sync):
 ~/.config/kmdot/quickshell/scripts/toggle.sh kmdot-theme
 ```
 
+In **Appearance** (Super+T), click **Transparency** or press **Tab** to switch
+between frosted and opaque surfaces. The choice takes effect immediately and
+persists across theme changes and restarts.
+
 Themes: catppuccin, everforest, nord, tokyonight
 
 ## Tmux

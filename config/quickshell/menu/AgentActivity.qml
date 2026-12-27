@@ -69,7 +69,7 @@ Column {
       id: plot
       implicitHeight: 298
       radius: 12
-      color: Tokens.surfaceContainer
+      color: Glass.well
       readonly property string metric: root.report?.dayMetric || "tokens"
       readonly property real maximum: Usage.maxDayTokens(root.report)
       Label {
@@ -122,7 +122,7 @@ Column {
     Rectangle {
       implicitHeight: rows.implicitHeight + 16
       radius: 12
-      color: Tokens.surfaceContainer
+      color: Glass.well
       Column {
         id: rows
         x: 14; y: 8

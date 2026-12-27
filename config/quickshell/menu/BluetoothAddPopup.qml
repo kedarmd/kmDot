@@ -9,7 +9,6 @@ PopupBase {
   cardMinHeight: 0
   cardRadius: 20
   cardBorderWidth: 1
-  cardBorderColor: Colors.outline_variant
   socketEnabled: false
 
   // Thin adapter over the BluetoothStore singleton (issue #61): the device

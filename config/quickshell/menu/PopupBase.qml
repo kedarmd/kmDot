@@ -6,7 +6,7 @@ import qs
 import "../components"
 import "../components/popuppos.js" as Pos
 
-PanelWindow {
+GlassWindow {
   id: root
 
   property BarPopupHost barHost: null
@@ -16,7 +16,6 @@ PanelWindow {
       body.implicitHeight + footerSlot.height + (footerSlot.children.length ? 16 : 0) + cardChrome)))
 
   visible: !root.barHost && root.presentationVisible
-  color: Qt.rgba(0, 0, 0, 0)
   focusable: true
 
   // NOTE: Pos.primaryScreen (indexed), not .values — the .values snapshot does
@@ -50,7 +49,8 @@ PanelWindow {
   // Opt-in chrome lets individual popups migrate without restyling siblings.
   property real cardRadius: 20
   property real cardBorderWidth: 1
-  property color cardBorderColor: Colors.outline_variant
+  glassCard: root.barHost ? null : card
+  property color cardBorderColor: Glass.edge
   property bool closeButtonVisible: true
   property bool dimBackground: false
   property bool centerCard: false
@@ -241,7 +241,7 @@ PanelWindow {
       width: root.cardWidth
       height: root.pageHeight
       radius: root.cardRadius
-      color: root.barHost ? "transparent" : Colors.surface
+      color: root.barHost ? "transparent" : Glass.panel
       border.width: root.barHost ? 0 : root.cardBorderWidth
       border.color: root.cardBorderColor
       opacity: root.opened ? 1 : 0

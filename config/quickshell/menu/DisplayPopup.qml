@@ -90,7 +90,7 @@ PopupBase {
       }
       Rectangle {
         width: parent.width; height: 200; radius: 16
-        color: Colors.surface_alt
+        color: Glass.well
         clip: true
         Item {
           id: layoutCanvas

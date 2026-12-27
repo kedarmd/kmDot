@@ -8,7 +8,7 @@ import qs
 import "./popuppos.js" as Pos
 
 // Shared, short-lived on-screen display for media-key feedback.
-PanelWindow {
+GlassWindow {
   id: root
   required property string sockName
   required property string kind // "volume", "brightness", or "microphone"
@@ -30,11 +30,11 @@ PanelWindow {
   }
 
   visible: opened
-  color: "transparent"
   focusable: false
   screen: Pos.focusedWorkspaceScreen(Quickshell.screens, Hyprland.monitorFor,
     Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.monitor : Hyprland.focusedMonitor)
   WlrLayershell.layer: WlrLayer.Overlay
+  glassCard: card
   WlrLayershell.exclusionMode: ExclusionMode.Ignore
   anchors { top: true; bottom: true; left: true; right: true }
 
@@ -74,8 +74,8 @@ PanelWindow {
     width: Math.min(360, parent.width - 32)
     height: 84
     radius: 20
-    color: Colors.surface
-    border.color: Colors.outline_variant
+    color: Glass.panel
+    border.color: Glass.edge
     border.width: 1
     opacity: root.opened ? 1 : 0
 

@@ -15,6 +15,9 @@ LauncherBase {
   themePreview: true
   themePreviewPalette: root.selectedItem ? root.selectedItem.palette : null
   searchEnabled: false
+  footerActionText: Glass.enabled ? "Transparency: On" : "Transparency: Off"
+  footerActionActive: Glass.enabled
+  onFooterActionClicked: Glass.enabled = !Glass.enabled
   footerHint: "\u2191\u2193 preview \u00b7 \u23ce apply"
 
   property var _themeRows: []

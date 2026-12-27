@@ -16,7 +16,6 @@ PopupBase {
   cardWidth: 424
   cardRadius: 20
   cardBorderWidth: 1
-  cardBorderColor: Colors.outline_variant
   cardChrome: 48
   readonly property real panelHeight: Math.min(760, root.availableHeight - 80)
   cardMinHeight: panelHeight
@@ -367,7 +366,7 @@ PopupBase {
           width: groupsContent.width
           height: 32 + groupHeader.height + 16 + (groupData.expanded ? entries.implicitHeight : collapsed.implicitHeight)
           radius: 16
-          color: Colors.surface_alt
+          color: Glass.well
           border.width: 1
           border.color: Colors.outline_variant
           clip: true

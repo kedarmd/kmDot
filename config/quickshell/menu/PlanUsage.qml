@@ -18,7 +18,7 @@ Column {
       width: parent.width
       height: cardColumn.implicitHeight + 30
       radius: 12
-      color: Tokens.surfaceContainer
+      color: Glass.well
       Column {
         id: cardColumn
         anchors.fill: parent

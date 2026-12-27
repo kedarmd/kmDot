@@ -107,7 +107,7 @@ WlSessionLockSurface {
       width: Math.min(320, parent.width)
       height: 48
       radius: 12
-      color: Colors.surface
+      color: Glass.panel
       border.width: password.activeFocus || root.shell.lockError ? 2 : 1
       border.color: root.shell.lockError ? Colors.error : password.activeFocus ? Colors.focus : Colors.outline_variant
       opacity: root.busy ? 0.6 : 1

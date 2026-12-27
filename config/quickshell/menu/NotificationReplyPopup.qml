@@ -70,7 +70,7 @@ PopupBase {
   }
 
   Rectangle {
-    width: parent.width; height: 88; radius: 12; color: Tokens.surfaceContainer
+    width: parent.width; height: 88; radius: 12; color: Glass.well
     ListView {
       id: messageList
       anchors { fill: parent; margins: 16 }

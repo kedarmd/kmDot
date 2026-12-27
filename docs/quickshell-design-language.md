@@ -15,14 +15,26 @@ for provenance and the integration boundary).
   and a footer. Remove filler copy ("Until your next recharge"), hints that
   restate a visible control, and status prose that duplicates an indicator.
   Empty subtitles collapse (`ListCard`, `SettingToggleRow`, launcher rows).
-- **Solid and semantic.** Use `Colors` and `Tokens` roles only. No one-off
-  colors, no transparency, glass, or blur. Fonts stay `Tokens.fontUi` /
-  `Tokens.fontGlyph`.
+- **Theme-driven surfaces.** Use `Colors` and `Tokens` roles. Apply translucency
+  through `Glass` to backgrounds only, never to a container's contents.
+  Fonts stay `Tokens.fontUi` / `Tokens.fontGlyph`.
 - **Tight inside groups, generous between them.** Related pairs sit close;
   distinct groups get clear negative space. Never pad without a content or
   alignment reason.
 - **Respect motion.** Animations use `Tokens.motion*` and honor
   `Tokens.reducedMotion`.
+
+## Transparency
+
+Appearance (Super+T → Tab) switches between glass and opaque surfaces. `Glass.qml`
+owns the persisted setting and maps `bar`, `launcher`, `panel`, `well` and `edge`
+to theme colors. Use those roles instead of local alpha values. Keep text,
+selection, focus and status colors readable in both modes.
+
+Reuse `PopupBase` or `LauncherBase`. A new standalone `GlassWindow` should set
+`glassCard` to the visible rectangle, or `glassRegion` for a custom shape.
+Never blur the fullscreen input layer. Place `CardShadow` immediately before its
+target when needed. The lock and unlock covers must always conceal the desktop.
 
 ## Tonal ladder
 

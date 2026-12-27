@@ -7,9 +7,10 @@ import "../components/popuppos.js" as Pos
 
 // One mapped surface for the bar dropdowns. Pages keep their own natural
 // dimensions; only the viewport interpolates, so text never reflows in flight.
-PanelWindow {
+GlassWindow {
   id: host
   property var current: null
+  glassCard: frame
   readonly property bool opened: !!current?.opened
   readonly property alias viewport: frame
   readonly property bool moving: settle.running && !Tokens.reducedMotion
@@ -20,7 +21,6 @@ PanelWindow {
   screen: current?.screen ?? Pos.primaryScreen(Quickshell.screens)
   SurfacePresentation { id: presentation; opened: host.opened }
   visible: presentation.presented
-  color: "transparent"
   focusable: true
   WlrLayershell.layer: WlrLayer.Overlay
   WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
@@ -75,6 +75,7 @@ PanelWindow {
   MouseArea { anchors.fill: parent; onClicked: host.current.close() }
 
   component Morph: NumberAnimation { duration: Tokens.motionEmphasized; easing.type: Tokens.motionEasing }
+  CardShadow { targetCard: frame; visible: Glass.enabled }
   Rectangle {
     id: frame
     x: host.targetX
@@ -82,9 +83,9 @@ PanelWindow {
     width: host.current?.cardWidth ?? 0
     height: host.current?.pageHeight ?? 0
     radius: host.current?.cardRadius ?? 20
-    color: Colors.surface
+    color: Glass.panel
     border.width: host.current?.cardBorderWidth ?? 1
-    border.color: host.current?.cardBorderColor ?? Colors.outline_variant
+    border.color: host.current?.cardBorderColor ?? Glass.edge
     clip: true
     opacity: host.opened ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: Tokens.motionStandard; easing.type: Tokens.motionEasing } }

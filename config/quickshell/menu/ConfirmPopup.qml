@@ -11,7 +11,6 @@ PopupBase {
   cardMinHeight: 0
   cardRadius: 20
   cardBorderWidth: 1
-  cardBorderColor: Colors.outline_variant
   closeButtonVisible: false
   dimBackground: true
   centerCard: true

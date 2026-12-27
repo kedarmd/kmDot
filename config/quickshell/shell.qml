@@ -186,7 +186,7 @@ Scope {
     id: barWindows
     model: Quickshell.screens
 
-PanelWindow {
+GlassWindow {
         id: barWindow
         readonly property var dropdownTriggers: [clockModule, usageModule, networkModule, audioModule, batteryModule, dndModule, moreModule]
         required property var modelData
@@ -198,14 +198,15 @@ PanelWindow {
           right: true
         }
 
-        color: Colors.surface
+        color: Glass.bar
+        glassRegion: Region { item: barWindow.contentItem }
         implicitHeight: Tokens.barHeight
         exclusionMode: ExclusionMode.Auto
 
         Rectangle {
           anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
           height: 1
-          color: Colors.outline_variant
+          color: Glass.edge
         }
 
       IpcHandler {

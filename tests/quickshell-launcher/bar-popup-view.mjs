@@ -15,6 +15,7 @@ try {
   const shell = join(temp, 'shell.qml')
   writeFileSync(shell, `import QtQuick
 import Quickshell
+import Quickshell.Wayland
 import QtTest
 import "menu"
 Scope {
@@ -37,6 +38,12 @@ Scope {
     onTriggered: {
       const frame = host.viewport
       console.log("VIEW", JSON.stringify([step, host.visible, a.opened, b.opened, frame.x, frame.width, frame.height, a.pageBody.visible, b.pageBody.visible]))
+      if (step === 1) {
+        const material = () => [Glass.enabled, frame.color.a < 1, !!host.BackgroundEffect.blurRegion]
+        console.log("MATERIAL", JSON.stringify(material()))
+        Glass.enabled = !Glass.enabled
+        console.log("MATERIAL", JSON.stringify(material()))
+      }
       switch (step++) {
         case 0: a.open(); break
         case 1: b.open(); interval = 80; break
@@ -52,10 +59,14 @@ Scope {
 }`)
   for (const reduced of ['0', '1']) {
     const log = execFileSync('quickshell', ['--no-color', '-p', shell], {
-      env: { ...process.env, KMDOT_REDUCED_MOTION: reduced }, encoding: 'utf8', timeout: 8000,
+      env: { ...process.env, XDG_STATE_HOME: join(temp, 'state'), KMDOT_REDUCED_MOTION: reduced }, encoding: 'utf8', timeout: 8000,
       stdio: ['ignore', 'pipe', 'pipe']
     })
     const states = [...log.matchAll(/VIEW (\[.*?\])/g)].map(m => JSON.parse(m[1]))
+    // The second launch must restore the first launch's opaque setting.
+    const glass = [true, true, true], opaque = [false, false, false]
+    const materials = [...log.matchAll(/MATERIAL (\[.*?\])/g)].map(m => JSON.parse(m[1]))
+    assert.deepEqual(materials, reduced === '0' ? [glass, opaque] : [opaque, glass], log)
     assert.equal(states.length, 8, log)
     const [, first, mid, reversed, skipped, second, returned, closed] = states
     assert.deepEqual(first.slice(1), [true, true, false, 50, 300, 180, true, false])

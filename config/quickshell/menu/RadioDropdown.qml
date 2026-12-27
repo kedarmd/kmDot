@@ -9,7 +9,6 @@ PopupBase {
   id: root
   cardRadius: 20
   cardBorderWidth: 1
-  cardBorderColor: Colors.outline_variant
   cardMinHeight: !root.radioEnabled || root.loading ? 280 : 0
   escapeCloses: true
 
@@ -83,7 +82,7 @@ PopupBase {
       Repeater {
         model: 3
         Rectangle {
-          width: parent.width; height: 52; radius: 12; color: Colors.surface_alt
+          width: parent.width; height: 52; radius: 12; color: Glass.well
           Rectangle { x: 52; y: 15; width: parent.width - 152; height: 8; radius: 4; color: Colors.outline_variant }
           Rectangle { x: 52; y: 31; width: parent.width - 224; height: 6; radius: 3; color: Colors.outline_variant }
         }

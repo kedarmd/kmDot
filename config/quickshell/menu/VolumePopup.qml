@@ -11,7 +11,6 @@ PopupBase {
   cardWidth: 424
   cardRadius: 20
   cardBorderWidth: 1
-  cardBorderColor: Colors.outline_variant
 
   // anchorItem seam: set by the bar module before toggling (see PopupBase).
   property var sinks: []
@@ -207,7 +206,7 @@ PopupBase {
       width: parent.width
       height: nowPlaying.implicitHeight + 24
       radius: 12
-      color: Colors.surface_alt
+      color: Glass.well
       NowPlaying { id: nowPlaying; active: root.opened; anchors { left: parent.left; right: parent.right; top: parent.top; margins: 12 } }
     }
 

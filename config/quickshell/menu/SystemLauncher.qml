@@ -99,7 +99,7 @@ PopupBase {
             width: root.gridSize
             height: root.gridSize
             radius: 12
-            color: tile.selected || tile.hovered ? Colors.surface_high : Colors.surface_alt
+            color: tile.selected || tile.hovered ? Colors.surface_high : Glass.well
             border.width: tile.selected ? 1 : 0
             border.color: Colors.outline_variant
 
@@ -148,7 +148,7 @@ PopupBase {
         width: root.sideWidth
         height: root.bentoHeight
         radius: 12
-        color: shutdownTile.selected || shutdownTile.hovered ? Colors.surface_high : Colors.surface_alt
+        color: shutdownTile.selected || shutdownTile.hovered ? Colors.surface_high : Glass.well
         border.width: shutdownTile.selected ? 1 : 0
         border.color: Colors.error
 

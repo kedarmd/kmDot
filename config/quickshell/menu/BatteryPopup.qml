@@ -117,7 +117,7 @@ PopupBase {
       width: parent.width
       height: 112
       radius: 12
-      color: Colors.surface_alt
+      color: Glass.well
       visible: root.present && root.points.length >= 2
 
       readonly property color accentColor: root.charging ? Colors.success

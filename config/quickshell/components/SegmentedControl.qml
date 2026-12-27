@@ -10,7 +10,7 @@ Rectangle {
 
   implicitHeight: 32
   radius: 8
-  color: Colors.surface_alt
+  color: Glass.well
 
   // Moving focus must not apply a power profile. PillButton handles activation.
   function moveFocus(index, step) {
@@ -39,6 +39,7 @@ Rectangle {
         implicitHeight: 28
         radius: 6
         filled: true
+        inactiveFillColor: "transparent"
         textSize: Tokens.textCaption
         text: modelData.label
         enabled: modelData.enabled !== false

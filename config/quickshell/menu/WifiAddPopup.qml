@@ -9,7 +9,6 @@ PopupBase {
   cardWidth: 424
   cardRadius: 20
   cardBorderWidth: 1
-  cardBorderColor: Colors.outline_variant
   cardMinHeight: 0
   socketEnabled: false
   focusItem: root.enteringSsid ? ssidInput : passwordInput

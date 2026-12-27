@@ -1,5 +1,4 @@
 import QtQuick
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Hyprland
@@ -10,7 +9,7 @@ import "./popuppos.js" as Pos
 
 // Opt-in presentation for LauncherBase. Search, selection and activation remain
 // in the existing controller; no desktop commands are owned by this view.
-PanelWindow {
+GlassWindow {
   id: view
   required property var controller
   readonly property string uiFont: CastCompat.Style.font.menuFamily
@@ -46,9 +45,9 @@ PanelWindow {
   screen: Pos.focusedWorkspaceScreen(Quickshell.screens, Hyprland.monitorFor,
     Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.monitor : Hyprland.focusedMonitor)
   anchors { top: true; bottom: true; left: true; right: true }
-  color: "transparent"
   exclusionMode: ExclusionMode.Ignore
   WlrLayershell.namespace: controller.sockName
+  glassCard: card
   WlrLayershell.layer: WlrLayer.Overlay
   WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
@@ -71,6 +70,7 @@ PanelWindow {
     onPressed: view.controller.closeLauncher()
   }
 
+  CardShadow { targetCard: card }
   Rectangle {
     id: card
     z: 2
@@ -79,18 +79,11 @@ PanelWindow {
     width: Math.min(view.controller.cardWidth, parent.width - 32)
     height: Math.min(view.controller.cardHeight, parent.height - 32)
     radius: 20
-    color: Colors.surface
+    color: Glass.launcher
     border.width: 1
-    border.color: Colors.outline_variant
+    border.color: Glass.edge
     opacity: view.controller.opened ? 1 : 0
     Behavior on opacity { NumberAnimation { duration: Tokens.motionStandard; easing.type: Tokens.motionEasing } }
-    layer.enabled: true
-    layer.effect: MultiEffect {
-      shadowEnabled: true
-      shadowColor: "#50000000"
-      shadowBlur: 0.6
-      shadowVerticalOffset: 8
-    }
     MouseArea { anchors.fill: parent }
 
     Item {

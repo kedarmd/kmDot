@@ -173,12 +173,11 @@ Item {
     }
   }
 
-  PanelWindow {
+  GlassWindow {
     id: launcherWin
     visible: root.presentationVisible
     screen: Pos.focusedWorkspaceScreen(Quickshell.screens, Hyprland.monitorFor,
       Hyprland.focusedWorkspace ? Hyprland.focusedWorkspace.monitor : Hyprland.focusedMonitor)
-    color: Qt.rgba(0, 0, 0, 0)
     focusable: true
 
     anchors {
@@ -192,6 +191,7 @@ Item {
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
     WlrLayershell.exclusionMode: ExclusionMode.Ignore
     WlrLayershell.namespace: root.sockName
+    glassCard: card
 
     Rectangle {
       anchors.fill: parent
@@ -207,6 +207,7 @@ Item {
       onClicked: root.closeLauncher()
     }
 
+    CardShadow { targetCard: card }
     Rectangle {
       id: card
       objectName: "wallpaperLauncherCard"
@@ -214,20 +215,13 @@ Item {
       height: Math.min(520, parent.height - 32)
       anchors.centerIn: parent
       radius: 20
-      color: Colors.surface
+      color: Glass.launcher
       border.width: 1
-      border.color: Colors.outline_variant
+      border.color: Glass.edge
       opacity: root.opened ? 1 : 0
 
       Behavior on opacity {
         NumberAnimation { duration: Tokens.motionStandard; easing.type: Tokens.motionEasing }
-      }
-      layer.enabled: true
-      layer.effect: MultiEffect {
-        shadowEnabled: true
-        shadowColor: "#50000000"
-        shadowBlur: 0.6
-        shadowVerticalOffset: 8
       }
 
       MouseArea {

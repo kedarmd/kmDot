@@ -1,8 +1,8 @@
 import QtQuick
-import QtQuick.Effects
 import Quickshell
 import Quickshell.Hyprland
 import Quickshell.Wayland
+import qs as KmDot
 import "../../../components/nerdicons.js" as NerdIcons
 import "../compat"
 import "../compat" as Commons
@@ -10,7 +10,7 @@ import "../core/Agent.js" as Agent
 import "../core/RootSearch.js" as RootSearch
 
 // Standalone layer surface; desktop services remain owned by kmDot.
-PanelWindow {
+KmDot.GlassWindow {
   id: window
 
   required property var backend
@@ -24,9 +24,9 @@ PanelWindow {
   screen: Quickshell.screens.find(function(s) { return Hyprland.focusedMonitor && s.name === Hyprland.focusedMonitor.name }) || Quickshell.screens[0] || null
   visible: window.shown
   anchors { top: true; bottom: true; left: true; right: true }
-  color: "transparent"
   exclusionMode: ExclusionMode.Ignore
   WlrLayershell.namespace: "kmdot-launcher"
+  glassCard: card
   WlrLayershell.layer: WlrLayer.Overlay
   WlrLayershell.keyboardFocus: WlrKeyboardFocus.Exclusive
 
@@ -53,7 +53,7 @@ PanelWindow {
     selectedBackground: Commons.Color.menu.selectedBackground,
     fontFamily: Style.font.menuFamily
   })
-  readonly property var borderSpec: ({ color: Commons.Color.menu.border, width: 1 })
+  readonly property var borderSpec: ({ color: KmDot.Glass.enabled ? KmDot.Glass.edge : Commons.Color.menu.border, width: 1 })
 
   property var stack: [{ kind: "root", title: "kmDot", query: "" }]
   readonly property var view: window.stack[window.stack.length - 1]
@@ -566,6 +566,7 @@ PanelWindow {
     onClicked: if (!window.backend.config.keepVisibleOnFocusLoss) window.dismissRequested()
   }
 
+  KmDot.CardShadow { targetCard: card }
   BorderSurface {
     id: card
     width: window.cardWidth
@@ -573,15 +574,8 @@ PanelWindow {
     radius: window.px(20)
     anchors.horizontalCenter: parent.horizontalCenter
     anchors.verticalCenter: parent.verticalCenter
-    color: window.look.background
+    color: KmDot.Glass.enabled ? KmDot.Glass.launcher : window.look.background
     borderSpec: window.borderSpec
-    layer.enabled: true
-    layer.effect: MultiEffect {
-      shadowEnabled: true
-      shadowColor: "#50000000"
-      shadowBlur: 0.6
-      shadowVerticalOffset: 8
-    }
 
     MouseArea { anchors.fill: parent; onClicked: { window.closePopups(); keyCatcher.forceActiveFocus() } }
 

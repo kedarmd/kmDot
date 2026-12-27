@@ -9,10 +9,9 @@ import "../components/notificationidentity.js" as Identity
 import "../components/format.js" as Format
 import "../components/popuppos.js" as Pos
 
-PanelWindow {
+GlassWindow {
   id: root
   visible: root.presentationVisible
-  color: Qt.rgba(0, 0, 0, 0)
   focusable: false
 
   // Keep an active toast stack on the monitor where its first notification
@@ -32,11 +31,21 @@ PanelWindow {
     right: true
   }
 
-  // Union of actual card rectangles: gaps and the desktop remain click-through.
+  // Reuse the rounded input mask so gaps neither blur nor intercept clicks.
+  component ToastRegion: Region {
+    required property int slot
+    radius: item?.radius ?? 0
+    item: {
+      // Re-evaluate after ListView has laid out newly inserted delegates.
+      const height = popupColumn.contentHeight
+      return slot < popupModel.count && height > 0 ? popupColumn.itemAtIndex(slot) : null
+    }
+  }
+  glassRegion: root.mask
   mask: Region {
-    Region { item: { const count = popupModel.count; const height = popupColumn.contentHeight; return count > 0 ? popupColumn.itemAtIndex(0) : null } }
-    Region { item: { const count = popupModel.count; const height = popupColumn.contentHeight; return count > 1 ? popupColumn.itemAtIndex(1) : null } }
-    Region { item: { const count = popupModel.count; const height = popupColumn.contentHeight; return count > 2 ? popupColumn.itemAtIndex(2) : null } }
+    ToastRegion { slot: 0 }
+    ToastRegion { slot: 1 }
+    ToastRegion { slot: 2 }
   }
 
   property bool opened: false
@@ -238,9 +247,9 @@ PanelWindow {
         width: popupColumn.width
         height: cardBody.implicitHeight + 32
         radius: 20
-        color: Colors.surface
+        color: Glass.panel
         border.width: 1
-        border.color: modelData.urgency === 2 ? Colors.error : Colors.outline_variant
+        border.color: modelData.urgency === 2 ? Colors.error : Glass.edge
         enabled: root.opened && index >= 0
 
         HoverHandler {
